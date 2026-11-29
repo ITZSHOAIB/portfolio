@@ -118,6 +118,10 @@ Each listed subagent becomes a tool, `delegate_access` and `delegate_onboarding`
 
 The guardrails from the last section are built in. `maxDelegations` caps calls per run (8 by default). Validation rejects unknown agents and cycles. A subagent can declare an `output` schema, so it returns data instead of prose. Every delegation is a child run with its own events. If a subagent's tool needs approval, the request shows up on the root run too, so a person approves it in one place.
 
+Here's the two-intent message as a scripted run in Plico Studio. Two child runs sit under the main one, and the timeline shows control going out and coming back twice before the single reply:
+
+![Plico Studio showing a completed run with two child runs, onboarding and access. The timeline lists tool.call delegate_onboarding, agent.called, agent.returned and tool.result, then the same four events for delegate_access, then one assistant.output that answers both parts.](/images/blog/intent-routing/studio-child-runs.png "Each delegation is a child run, and its result comes back to the main agent.")
+
 Plico doesn't do handoffs or parallel subagents yet. Its docs say so, and for this post that's fine: the point is control coming back.
 
 ## When routing is still right
