@@ -1,9 +1,12 @@
 // Runs after `vite build`: moves the SvelteKit worker out of the published
 // folder and puts a `_worker.js` in its place that adds markdown negotiation
 // (scripts/lib/markdown-negotiation.ts), and routes the pages it covers through
-// the worker. Cloudflare Pages bundles the imports.
+// the worker, plus Link headers on the home page (scripts/lib/home-links.ts).
+// Cloudflare Pages bundles the imports.
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { site } from "../content/site.ts";
+import { homeLinks } from "./lib/home-links.ts";
 import { markdownAssetPath } from "./lib/markdown-negotiation.ts";
 
 const out = ".svelte-kit/cloudflare";
@@ -32,8 +35,12 @@ writeFileSync(
   `${marker}
 import worker from "../cloudflare-tmp/sveltekit-worker.js";
 import { withMarkdownNegotiation } from "../../scripts/lib/markdown-negotiation.ts";
+import { withHomeLinks } from "../../scripts/lib/home-links.ts";
 
-export default withMarkdownNegotiation(worker);
+export default withHomeLinks(
+  withMarkdownNegotiation(worker),
+  ${JSON.stringify(homeLinks(site.features))},
+);
 `,
 );
 // The adapter excludes prerendered pages from the worker, so Pages would serve
