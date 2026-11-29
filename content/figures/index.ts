@@ -5,7 +5,7 @@ import LayoutChange from "./LayoutChange.svelte";
 import RatchetLoop from "./RatchetLoop.svelte";
 import RouterVsLoop from "./RouterVsLoop.svelte";
 import StructuredResults from "./StructuredResults.svelte";
-import TicketOnly from "./TicketOnly.svelte";
+import WorkOrder from "./WorkOrder.svelte";
 
 // Figures a post can place with `::figure <id>` on a line of its own.
 // An unknown id fails the build. Each figure needs a component and a caption
@@ -17,7 +17,7 @@ export const figureComponents: Record<string, Component> = {
   "layout-change": LayoutChange,
   "router-vs-loop": RouterVsLoop,
   "structured-results": StructuredResults,
-  "ticket-only": TicketOnly,
+  "work-order": WorkOrder,
 };
 
 export const figures: Record<string, FigureMeta> = {
@@ -46,9 +46,9 @@ export const figures: Record<string, FigureMeta> = {
     description:
       "Two kitchens send you a salad with a detail that matters: the nuts were swapped for seeds. Shouted, then retold: the salad station shouts \"swapped nuts for seeds!\", the salad reaches the pass, and the head chef retells it as \"here's your salad\". The detail is lost and you have to ask whether it has nuts. Written on the plate: the station puts a \"no nuts\" note on the plate, the note travels with the plate through the pass, and the chef passes it on as it is. Every detail arrives because nothing was retold. In agent terms, a prose result gets paraphrased by the main agent; a structured output keeps its fields.",
   },
-  "ticket-only": {
-    caption: "The station knows only what the ticket says, and a \"can't\" comes back to the chef like any other result.",
+  "work-order": {
+    caption: "The electrician knows only what the work order says, and a \"can't\" comes back to the contractor like any other result.",
     description:
-      "One kitchen with your table, a head chef at the pass and three stations: pastry, salad and grill. You ask the chef for a birthday dessert with no nuts. The chef writes a ticket, \"cake · no nuts\", and sends it to pastry. Pastry can't hear your table, so the ticket is all it knows. Pastry is out of cream and says so. That answer comes back to the chef like any other result, and nothing crashes. The chef picks another dessert and sends a new ticket, \"fruit · no nuts\", to the salad station, which makes it from the ticket. You get your dessert. In agent terms, the ticket is the task a subagent receives (it never sees the conversation), and the station's \"can't\" is a tool error the main agent reads and acts on.",
+      "A homeowner on the left, a contractor at a desk in the middle, and three trades on the right: wiring, pipes and paint. You ask the contractor for an outlet by the sofa, and to leave the brick wall alone. The contractor writes a work order, \"outlet · keep brick\", and sends it to the electrician, who never met you, so the order is all they know. The fuse panel is full, so the outlet can't go in, and the electrician calls back to say so. That call comes back to the contractor like any other result. The contractor changes the plan and sends a new order, \"new panel, then outlet\", which the electrician does exactly as written. You get the outlet and the brick wall is untouched. In agent terms, the work order is the task a subagent receives (it never sees the conversation), and the electrician's \"can't\" is a tool error the main agent reads and acts on.",
   },
 };

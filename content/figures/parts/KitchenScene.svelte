@@ -51,6 +51,12 @@
     <path d="M-7 7h14l-2-9h-10z" class="ks-cake" /><circle cx="0" cy="-5" r="2.5" class="ks-cherry" />
   {:else if name === "bar"}
     <path d="M-6-8h12l-6 8zM0 0v8M-4 8h8" class="ks-glass" />
+  {:else if name === "wiring"}
+    <path d="M2-9l-8 10h5l-2 8 8-10h-5z" class="ks-bolt" />
+  {:else if name === "pipes"}
+    <path d="M0-8c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" class="ks-leaf" />
+  {:else if name === "paint"}
+    <path d="M-1-9h2v8h-2z" class="ks-glass" /><path d="M-5-1h10l-1 8h-8z" class="ks-flame" />
   {/if}
 {/snippet}
 
@@ -134,6 +140,9 @@
             <circle cx="-6" cy="-44" r="6" class="ks-hat" /><circle cx="6" cy="-44" r="6" class="ks-hat" /><circle cx="0" cy="-48" r="6.5" class="ks-hat" />
           {:else if actor.look === "cook"}
             <rect x="-8" y="-40" width="16" height="8" class="ks-hat" />
+          {:else if actor.look === "hardhat"}
+            <path d="M-10-27a10 10 0 0 1 20 0z" class="ks-hardhat" />
+            <rect x="-13" y="-28" width="26" height="3" class="ks-hardhat" />
           {:else if actor.look === "waiter"}
             <path d="M-6-14l6 3-6 3zM6-14l-6 3 6 3z" class="ks-bow" />
           {/if}
@@ -237,6 +246,7 @@
   .ks-body.diner { fill: #b9c6c0; }
   .ks-hat { fill: #f4f7f5; stroke: var(--ink); }
   .ks-bow { fill: var(--red); }
+  .ks-hardhat, .ks-bolt { fill: #fde68a; stroke: var(--ink); }
 
   .ks-ticket { fill: #f4f7f5; stroke: var(--ink); }
   .ks-ticket-lines { stroke: var(--muted); }

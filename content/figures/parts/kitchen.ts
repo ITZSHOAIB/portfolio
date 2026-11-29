@@ -11,8 +11,8 @@ export type Actor = {
   x: number;
   y: number;
   label?: string;
-  look?: "diner" | "chef" | "waiter" | "cook";
-  icon?: "grill" | "salad" | "pastry" | "bar";
+  look?: "diner" | "chef" | "waiter" | "cook" | "hardhat";
+  icon?: "grill" | "salad" | "pastry" | "bar" | "wiring" | "pipes" | "paint";
   food?: "steak" | "salad" | "cake" | "burnt" | "nuts";
   text?: string;
   hidden?: boolean;

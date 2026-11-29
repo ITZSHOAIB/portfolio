@@ -58,9 +58,9 @@ A tool call has one input. In Plico, every `delegate_<id>` tool takes the same s
 }
 ```
 
-That description is the most important sentence in the feature. The subagent sees its own instructions, its skills and the task. It never sees the parent's messages. If the user said "no nuts" three turns ago, and the main agent doesn't write it into the task, the subagent never hears it.
+That description is the most important sentence in the feature. The subagent sees its own instructions, its skills and the task. It never sees the parent's messages. If the user said "leave the brick wall alone" three turns ago, and the main agent doesn't write it into the task, the subagent never hears it.
 
-::figure ticket-only
+::figure work-order
 
 That's a choice, not a limit we couldn't fix. The other option is a forked context, where the child starts with the parent's conversation. Deep Agents offers both, with isolated as the default. The cost is real: an isolated child may redo reading the parent already did. We kept isolation for three reasons. The child's context stays small. Its behaviour depends on one string you can read in the trace. And a task that's too vague to work alone is a bug you can see, not one hidden in a shared history.
 
