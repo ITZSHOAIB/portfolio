@@ -65,6 +65,8 @@ Each one made the router better at choosing. None of them let the system change 
 
 When the fixes all improve the same decision and the system still fails, the problem isn't that decision. It's that there's only one.
 
+It wasn't the framework's fault, either. Graph frameworks such as LangGraph run a supervisor loop just as happily as a one-way graph. We chose the one-way graph. The design was the problem.
+
 ## Keep the loop
 
 What replaced it was a loop. One main agent owns the conversation. Specialists are tools: the agent calls one, gets the result back, and decides what to do next. Routing doesn't go away. It becomes a decision the agent can make again at every step.
@@ -81,7 +83,7 @@ One honest caveat. LangChain benchmarked a supervisor against a swarm in 2025 an
 
 Yes. A loop makes more model calls than one classification does. But what users notice isn't the total time. It's the wait with nothing on screen.
 
-A good harness shows the work as it happens: "Checking your access…", "Reading the onboarding policy…". The main agent can start answering with what it already knows. Where your harness supports it, subagents can keep working in the background while the conversation goes on, the way Claude Code runs them. Built like that, the loop feels faster than a router that goes quiet and then answers the wrong question.
+A good harness shows the work as it happens: "Checking your access…", "Reading the onboarding policy…". The main agent can start answering with what it already knows. Where your harness supports it, subagents can keep working in the background while the conversation goes on. Built like that, the loop feels faster than a router that goes quiet and then answers the wrong question.
 
 Cost is the fair worry. Cap how many times an agent can delegate, reject cycles such as `a → b → a` before anything runs, and log every child call so you can see where the tokens went.
 
@@ -116,7 +118,7 @@ Answer every part of the request. Use `access` for anything about permissions an
 
 Each listed subagent becomes a tool, `delegate_access` and `delegate_onboarding`. The subagent runs its own loop with its own instructions and tools, and its answer comes back as the tool result. When it fails, the main agent gets a tool error and can recover. That recovery is exactly what the one-way router never had.
 
-The guardrails from the last section are built in. `maxDelegations` caps calls per run (8 by default). Validation rejects unknown agents and cycles. A subagent can declare an `output` schema, so it returns data instead of prose. Every delegation is a child run with its own events. If a subagent's tool needs approval, the request shows up on the root run too, so a person approves it in one place.
+The guardrails from the last section are built in. `maxDelegations` caps how many times each agent can delegate in a run (8 by default). Validation rejects unknown agents and cycles. A subagent can declare an `output` schema, so it returns data instead of prose. Every delegation is a child run with its own events. If a subagent's tool needs approval, the request shows up on the root run too, so a person approves it in one place.
 
 Here's the two-intent message as a scripted run in Plico Studio. Two child runs sit under the main one, and the timeline shows control going out and coming back twice before the single reply:
 
