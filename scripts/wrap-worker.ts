@@ -1,8 +1,10 @@
 // Runs after `vite build`: moves the SvelteKit worker out of the published
 // folder and puts a `_worker.js` in its place that adds markdown negotiation
-// (scripts/lib/markdown-negotiation.ts). Cloudflare Pages bundles the imports.
+// (scripts/lib/markdown-negotiation.ts), and routes the pages it covers through
+// the worker. Cloudflare Pages bundles the imports.
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { markdownAssetPath } from "./lib/markdown-negotiation.ts";
 
 const out = ".svelte-kit/cloudflare";
 const tmp = ".svelte-kit/cloudflare-tmp";
@@ -34,4 +36,11 @@ import { withMarkdownNegotiation } from "../../scripts/lib/markdown-negotiation.
 export default withMarkdownNegotiation(worker);
 `,
 );
+// The adapter excludes prerendered pages from the worker, so Pages would serve
+// them without asking it. Send the pages that have a markdown twin through it.
+const routesFile = join(out, "_routes.json");
+const routes = JSON.parse(readFileSync(routesFile, "utf8")) as { exclude: string[] };
+routes.exclude = routes.exclude.filter((path) => markdownAssetPath(path) === null);
+writeFileSync(routesFile, `${JSON.stringify(routes, null, "\t")}\n`);
+
 console.log("wrap-worker: added markdown negotiation to _worker.js");
