@@ -12,6 +12,7 @@ import {
   contactMarkdown,
   blogMarkdown,
   findPost,
+  mcpUrl,
   type SectionName,
 } from "$lib/agent/knowledge";
 import { postMarkdown } from "$lib/content/agent-markdown";
@@ -232,6 +233,20 @@ function readResource(uri: string) {
   return null;
 }
 
+const capabilities = { tools: {}, resources: {} };
+const serverInfo = {
+  name: `${site.handle}-portfolio`,
+  title: `${profile.name} portfolio`,
+  version: "1.0.0",
+  websiteUrl: site.url,
+};
+
+const toolList = () =>
+  tools.map(({ run: _run, ...tool }) => ({
+    ...tool,
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }));
+
 const instructions = `Read-only information about ${profile.name}, ${profile.role}, published from ${site.url}. Use the tools to look up experience, shipped work, projects, skills, blog posts, and contact details. The data is the same as the public website.`;
 
 class RpcError extends Error {
@@ -255,25 +270,15 @@ function handle(message: JsonRpcMessage): unknown {
           : SUPPORTED_VERSIONS[0];
       return {
         protocolVersion,
-        capabilities: { tools: {}, resources: {} },
-        serverInfo: {
-          name: `${site.handle}-portfolio`,
-          title: `${profile.name} portfolio`,
-          version: "1.0.0",
-          websiteUrl: site.url,
-        },
+        capabilities,
+        serverInfo,
         instructions,
       };
     }
     case "ping":
       return {};
     case "tools/list":
-      return {
-        tools: tools.map(({ run: _run, ...tool }) => ({
-          ...tool,
-          annotations: { readOnlyHint: true, openWorldHint: false },
-        })),
-      };
+      return { tools: toolList() };
     case "tools/call": {
       const tool = tools.find((candidate) => candidate.name === params.name);
       if (!tool) throw new RpcError(-32602, `Unknown tool: ${String(params.name)}`);
@@ -335,3 +340,18 @@ export function processPayload(payload: unknown): unknown {
   if (!responses.length) return null;
   return batch ? responses : responses[0];
 }
+
+// The MCP Server Card (SEP-1649 draft) at /.well-known/mcp/server-card.json:
+// what initialize and tools/list would say, readable without connecting.
+export const serverCard = () => ({
+  serverInfo,
+  description: instructions,
+  protocolVersion: SUPPORTED_VERSIONS[0],
+  supportedProtocolVersions: SUPPORTED_VERSIONS,
+  transport: { type: "streamable-http", endpoint: mcpUrl },
+  capabilities,
+  authentication: { required: false },
+  instructions,
+  tools: toolList(),
+  resources,
+});
