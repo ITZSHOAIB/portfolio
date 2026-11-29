@@ -59,8 +59,13 @@ We tried nearly every standard fix:
 - A clarify route that asked the user a question.
 - Rule-based routing ahead of the LLM, with agent cards.
 - Structured output, so the graph could pick the next node reliably.
+- A queue for messages with more than one intent. The router emitted a list of jobs, one per agent, and a small processor ran them in turn, taking control back after each one.
 
-Each one made the router better at choosing. None of them let the system change its mind. The clarify route just moved the work to the user. And every edge case we fixed for one intent added weight to a prompt that every other intent shared.
+Each one made the router better at choosing. None of them let the system change its mind.
+
+The queue came closest. Control did come back after every job, which looks like a loop. But all that came back was "done". The list was fixed when the message arrived. If the first job's result changed what the second should do, or showed a job was missing, nothing could rewrite the list. It was a loop over a plan made in advance, and nobody looked at the results before running the next job.
+
+The clarify route just moved the work to the user. And every edge case we fixed for one intent added weight to a prompt that every other intent shared.
 
 When the fixes all improve the same decision and the system still fails, the problem isn't that decision. It's that there's only one.
 
@@ -74,7 +79,7 @@ What replaced it was a loop. One main agent owns the conversation. Specialists a
 
 OpenAI's Agents SDK docs draw the same line. Use agents as tools "when the main agent should stay responsible for the final answer and call specialists as helpers." Handoffs are "the clearest fit when a specialist should own the next response rather than merely helping behind the scenes." The one-way router quietly makes the second choice for every message, including the ones that need the first.
 
-With the loop, the two-intent message becomes two calls and one reply. The dashboard request becomes a check, and then the right call. When a specialist fails, the main agent sees the error and tries something else. When it's unsure, it can validate its own answer before sending it. That last part matters more than it sounds: a loop gives the model room to make a mistake and fix it.
+With the loop, the two-intent message becomes two calls and one reply. Unlike our queue, the agent reads each result before it picks the next call. The dashboard request becomes a check, and then the right call. When a specialist fails, the main agent sees the error and tries something else. When it's unsure, it can validate its own answer before sending it. That last part matters more than it sounds: a loop gives the model room to make a mistake and fix it.
 
 One honest caveat. LangChain benchmarked a supervisor against a swarm in 2025 and found "the swarm architecture slightly outperforms supervisor architecture across the board." The cause was the "translation" the supervisor does, because "the sub agents cannot respond to the user directly." The supervisor also used more tokens. That's worth taking seriously, but notice that neither design was a one-way router: in their swarm, each agent "can hand-off any other agent in the group." The lesson I take is narrower. Don't make your main agent paraphrase. Have specialists return structured results it can pass on, not prose it has to retell.
 
