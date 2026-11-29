@@ -3,6 +3,7 @@ import type { FigureMeta } from "$lib/content/figures";
 import HarnessAnatomy from "./HarnessAnatomy.svelte";
 import LayoutChange from "./LayoutChange.svelte";
 import RatchetLoop from "./RatchetLoop.svelte";
+import RouterVsLoop from "./RouterVsLoop.svelte";
 
 // Figures a post can place with `::figure <id>` on a line of its own.
 // An unknown id fails the build. Each figure needs a component and a caption
@@ -12,6 +13,7 @@ export const figureComponents: Record<string, Component> = {
   "harness-anatomy": HarnessAnatomy,
   "ratchet-loop": RatchetLoop,
   "layout-change": LayoutChange,
+  "router-vs-loop": RouterVsLoop,
 };
 
 export const figures: Record<string, FigureMeta> = {
@@ -29,5 +31,10 @@ export const figures: Record<string, FigureMeta> = {
     caption: "The same change in both layouts: five files either way, in five folders or in one.",
     description:
       "A request to add discount codes to checkout touches five files: a controller, a service, a repository, a schema and a test. In a layered tree they sit in five folders (controllers, services, repositories, schemas, tests), each mixed in with other features' files. In a feature tree they sit together in one checkout folder, next to the cart and billing folders.",
+  },
+  "router-vs-loop": {
+    caption: "The same two-intent message through a one-way router and through a loop.",
+    description:
+      "The message is: I'm moving to the payments team on Monday. What do I need to do, and can you get me into their Jira? With a one-way router, the router picks the onboarding intent, the onboarding agent replies with first-week steps, and the Jira access request is never handled: one guess, made before any work. With a loop, the main agent calls delegate_onboarding and gets first-week steps back, then calls delegate_access and gets back that the request was filed, then replies to both parts: control comes back after every call.",
   },
 };
