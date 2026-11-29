@@ -74,9 +74,15 @@ What replaced it was a loop. One main agent owns the conversation. Specialists a
 
 OpenAI's Agents SDK docs draw the same line. Use agents as tools "when the main agent should stay responsible for the final answer and call specialists as helpers." Handoffs are "the clearest fit when a specialist should own the next response rather than merely helping behind the scenes." The one-way router quietly makes the second choice for every message, including the ones that need the first.
 
+::figure tools-vs-handoff
+
 With the loop, the two-intent message becomes two calls and one reply. The dashboard request becomes a check, and then the right call. When a specialist fails, the main agent sees the error and tries something else. When it's unsure, it can validate its own answer before sending it. That last part matters more than it sounds: a loop gives the model room to make a mistake and fix it.
 
+::figure loop-recovers
+
 One honest caveat. LangChain benchmarked a supervisor against a swarm in 2025 and found "the swarm architecture slightly outperforms supervisor architecture across the board." The cause was the "translation" the supervisor does, because "the sub agents cannot respond to the user directly." The supervisor also used more tokens. That's worth taking seriously, but notice that neither design was a one-way router: in their swarm, each agent "can hand-off any other agent in the group." The lesson I take is narrower. Don't make your main agent paraphrase. Have specialists return structured results it can pass on, not prose it has to retell.
+
+::figure structured-results
 
 ## "Isn't a loop slower?"
 
