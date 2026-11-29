@@ -40,42 +40,32 @@ That's fine, as long as you know that's what you built. The trouble starts when 
 
 The problem isn't that the classifier is bad. It's that it gets **one guess, made before any work is done, and nothing ever checks it.**
 
-**Ambiguous requests.** "I can't get into the finance dashboard." Is that a broken login, or a missing permission? The router has to pick before anyone has looked. An agent that can check whether the account is locked, then check the user's roles, finds out which it is. A router can only guess.
+It showed first in messages that asked for two things. "I'm moving to the payments team on Monday. What do I need to do, and can you get me into their Jira?" That's an onboarding question and an access request. A router returns one label, so one half gets answered. A 2026 DoorDash case study on query intent puts the limit bluntly: "Traditional classifiers force a winner-takes-all assignment." Their fix was to have the model emit "an ordered multi-intent set" instead of a single label. Notice what that is: a list of jobs. Now something has to work through the list.
 
-**Two intents in one message.** "I'm moving to the payments team on Monday. What do I need to do, and can you get me into their Jira?" That's an onboarding question and an access request. A router returns one label, so one half gets answered. A 2026 DoorDash case study on query intent puts the limit bluntly: "Traditional classifiers force a winner-takes-all assignment." Their fix was to have the model emit "an ordered multi-intent set" instead of a single label. Notice what that is: a list of jobs. Now something has to work through the list.
+The other failures have the same root:
 
-**The conversation moves.** Turn three asks about something the chosen specialist doesn't own. It refuses, or guesses, or you route again and lose what the first agent learned.
+- **Ambiguous requests.** "I can't get into the finance dashboard." A broken login, or a missing permission? The router has to pick before anyone has looked.
+- **The conversation moves.** Turn three asks about something the chosen specialist doesn't own. It refuses, or guesses, or you route again and lose what the first agent learned.
+- **Mistakes are final.** If the specialist fails, nobody is left to try another way.
+- **Nobody checks the answer.** No step looks at the reply before the user does.
 
-**Mistakes are final.** If the specialist fails, or lacks a fact, nobody is left to try another way. The user starts again.
+## What we tried
 
-**Nobody checks the answer.** No step looks at the reply before the user does.
+First, we made the router better. More few-shot examples, a confidence threshold, a clarify route that asked the user, rules ahead of the LLM with agent cards, structured output so the graph could pick the next node reliably. Each one made the router better at choosing. None of them let the system change its mind. The clarify route just moved the work to the user, and every edge case we fixed for one intent added weight to a prompt that every other intent shared.
 
-### What we tried
+Then, for messages with more than one intent, we built the list. The router emitted a list of jobs, one per agent, and a small processor worked through it: send the first job to its agent, take control back when the agent finishes, send the next, and end when the list is empty.
 
-We tried nearly every standard fix:
+It fixed the half answers, and it came closest of anything we tried. Control did come back after every job, which looks like a loop. But all that came back was "done". The list was fixed when the message arrived. If the first job's result changed what the second should do, or showed that it had failed, nothing could rewrite the list. It was a loop over a plan made in advance, and nobody looked at a result before running the next job.
 
-- More few-shot examples in the router prompt.
-- A confidence threshold.
-- A clarify route that asked the user a question.
-- Rule-based routing ahead of the LLM, with agent cards.
-- Structured output, so the graph could pick the next node reliably.
-- A queue for messages with more than one intent. The router emitted a list of jobs, one per agent, and a small processor ran them in turn, taking control back after each one.
+::figure router-vs-loop
 
-Each one made the router better at choosing. None of them let the system change its mind.
-
-The queue came closest. Control did come back after every job, which looks like a loop. But all that came back was "done". The list was fixed when the message arrived. If the first job's result changed what the second should do, or showed a job was missing, nothing could rewrite the list. It was a loop over a plan made in advance, and nobody looked at the results before running the next job.
-
-The clarify route just moved the work to the user. And every edge case we fixed for one intent added weight to a prompt that every other intent shared.
-
-When the fixes all improve the same decision and the system still fails, the problem isn't that decision. It's that there's only one.
+Every fix improved the plan made at the start. None of them let the system look at what happened and make a new one.
 
 It wasn't the framework's fault, either. Graph frameworks such as LangGraph run a supervisor loop just as happily as a one-way graph. We chose the one-way graph. The design was the problem.
 
 ## Keep the loop
 
 What replaced it was a loop. One main agent owns the conversation. Specialists are tools: the agent calls one, gets the result back, and decides what to do next. Routing doesn't go away. It becomes a decision the agent can make again at every step.
-
-::figure router-vs-loop
 
 OpenAI's Agents SDK docs draw the same line. Use agents as tools "when the main agent should stay responsible for the final answer and call specialists as helpers." Handoffs are "the clearest fit when a specialist should own the next response rather than merely helping behind the scenes." The one-way router quietly makes the second choice for every message, including the ones that need the first.
 
