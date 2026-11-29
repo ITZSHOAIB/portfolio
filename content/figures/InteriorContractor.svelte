@@ -5,16 +5,19 @@
 
   let { paused = false, stepper = { step: 0, total: 0 } }: { paused?: boolean; stepper?: Stepper } = $props();
 
-  // One contractor fits out a new house with four trades. Each trade gets a work order and
-  // nothing else, every result goes back to the contractor, and a "can't" changes the plan.
-  // The people and work orders run on the kitchen engine; the house is drawn below and
-  // fills in as the jobs come back.
+  // One contractor fits out a new house with four trades. Each work order flies out from
+  // the contractor, and each result flies back and lands under the plan, which changes
+  // in the same step. A "can't" comes back the same way and changes the plan.
   const LIVING = 200;
   const KITCHEN = 255;
-  const DESK = { x: 90, y: 132 };
-  const at = (x: number) => ({ x, y: 140, hidden: false });
+  const OUT = { x: 90, y: 140 };
+  const LAND = { x: 70, y: 116 };
   const worker = (icon: Actor["icon"], label: string, x: number): Actor => ({ kind: "person", look: "hardhat", icon, label, x, y: 188, hidden: true });
-  const order = (text: string): Actor => ({ kind: "tag", text, ...DESK, hidden: true });
+  const order = (text: string): Actor => ({ kind: "tag", text, ...OUT, hidden: true, fly: true });
+  const result = (text: string, x: number, reply: "ok" | "bad" = "ok"): Actor => ({ kind: "tag", text, x, y: 140, hidden: true, fly: true, reply });
+  const send = (x: number) => ({ x, y: 140, hidden: false });
+  const back = { ...LAND, hidden: false };
+  const gone = { hidden: true };
 
   const cast: Record<string, Actor> = {
     client: { kind: "person", look: "diner", x: 28, y: 188, label: "client" },
@@ -23,40 +26,55 @@
     plumber: worker("pipes", "plumber", KITCHEN),
     painter: worker("paint", "painter", LIVING),
     carpenter: worker("chair", "carpenter", KITCHEN),
-    o1: order("wire it, not brick"),
+    o1: order("outlets · brick bare"),
     o2: order("sink in island"),
     o3: order("sink on wall"),
-    o4: order("paint, not brick"),
+    o4: order("paint · brick bare"),
     o5: order("island, no sink"),
+    r1: result("done: 6 outlets", LIVING),
+    r2: result("✗ no drain there", KITCHEN, "bad"),
+    r3: result("done: sink in", KITCHEN),
+    r4: result("done: painted", LIVING),
+    r5: result("done: island", KITCHEN),
   };
   const say = (x: number, text: string, tone?: "bad" | "good") => ({ x, y: 148, text, tone });
 
   const frames: Frame[] = [
-    { say: "The client tells the contractor what they want: a kitchen and a living room, with the brick wall left bare.", set: { boss: { tone: "lit" } }, bubbles: [say(28, "keep the brick wall")] },
+    { say: "The client tells the contractor what they want: a kitchen, a living room, and the brick wall kept bare.", set: { client: { tone: "lit" } }, bubbles: [say(28, "keep the brick bare")] },
     { say: "The contractor turns it into a plan. None of the trades will ever hear the client.", set: { boss: { tone: "lit" } } },
-    { say: "Work order 1 goes to the electrician. It's all they know about the job.", set: { o1: at(LIVING), electrician: { hidden: false } } },
-    { say: "The electrician wires the house and reports back.", set: { o1: { hidden: true } }, bubbles: [say(LIVING, "done: 6 outlets")] },
-    { say: "The result goes back to the contractor, who ticks it off and picks the next job.", set: { electrician: { hidden: true }, boss: { tone: "lit" } } },
-    { say: "Work order 2: put the sink in the island.", set: { o2: at(KITCHEN), plumber: { hidden: false } } },
-    { say: "✗ There's no drain under the island, so the plumber calls back.", tone: "bad", set: { o2: { hidden: true }, plumber: { tone: "bad" } }, bubbles: [say(KITCHEN, "no drain there!", "bad")] },
-    { say: "That call is just another result. The contractor changes the plan and writes a new order.", set: { o3: at(KITCHEN), boss: { tone: "lit" } }, bubbles: [say(90, "on the wall, then")] },
-    { say: "The plumber fits the sink on the wall.", set: { o3: { hidden: true }, plumber: { hidden: true } } },
-    { say: "Work order 3: paint every wall except the brick.", set: { o4: at(LIVING), painter: { hidden: false } } },
-    { say: "The painter does exactly that, and reports back.", set: { o4: { hidden: true }, painter: { hidden: true } } },
-    { say: "Work order 4: build the island, with no sink cut-out.", set: { o5: at(KITCHEN), carpenter: { hidden: false } } },
-    { say: "The carpenter builds it, and the last job is ticked off.", set: { o5: { hidden: true }, carpenter: { hidden: true } } },
-    { say: "✓ The client walks into a finished house. Every result went through the contractor, who changed the plan when one failed.", tone: "good", set: { client: { tone: "good" } }, bubbles: [say(28, "perfect", "good")] },
+    { say: "Work order 1 goes out. It's all the electrician knows, so \"brick bare\" has to be written on it.", set: { o1: send(LIVING), electrician: { hidden: false } } },
+    { say: "The electrician does the job, and the result comes back to the contractor, who ticks it off.", set: { o1: gone, electrician: gone, r1: back, boss: { tone: "lit" } } },
+    { say: "Only then does work order 2 go out: put the sink in the island.", set: { r1: gone, o2: send(KITCHEN), plumber: { hidden: false } } },
+    { say: "✗ There's no drain under the island. The failure comes back like any other result.", tone: "bad", set: { o2: gone, r2: back, boss: { tone: "bad" } } },
+    { say: "The contractor reads it, changes the plan and sends a new order.", set: { r2: gone, o3: send(KITCHEN), boss: { tone: "lit" } } },
+    { say: "The plumber fits the sink on the wall and calls back.", set: { o3: gone, plumber: gone, r3: back, boss: { tone: "lit" } } },
+    { say: "Work order 3: paint every wall, brick bare. Again, written on the order.", set: { r3: gone, o4: send(LIVING), painter: { hidden: false } } },
+    { say: "Painted, and the result comes back.", set: { o4: gone, painter: gone, r4: back, boss: { tone: "lit" } } },
+    { say: "Work order 4: build the island, with no sink.", set: { r4: gone, o5: send(KITCHEN), carpenter: { hidden: false } } },
+    { say: "Built, and the last job is ticked off.", set: { o5: gone, carpenter: gone, r5: back, boss: { tone: "lit" } } },
+    { say: "✓ The client gets a finished house. Every order went out from the contractor, and every result came back to them.", tone: "good", set: { r5: gone, client: { tone: "good" } }, bubbles: [say(28, "perfect", "good")] },
   ];
 
-  // What the house and the plan show at each step.
+  // What the plan shows at each step.
   type Row = { text: string; state: "todo" | "now" | "done" | "failed" };
   const plan = (i: number): Row[] => [
-    { text: "1 wiring", state: i >= 4 ? "done" : i >= 2 ? "now" : "todo" },
-    { text: i >= 7 ? "2 sink on wall" : "2 sink in island", state: i >= 8 ? "done" : i === 6 ? "failed" : i >= 5 ? "now" : "todo" },
-    { text: "3 paint", state: i >= 10 ? "done" : i >= 9 ? "now" : "todo" },
-    { text: "4 island", state: i >= 12 ? "done" : i >= 11 ? "now" : "todo" },
+    { text: "1 wiring", state: i >= 3 ? "done" : i >= 2 ? "now" : "todo" },
+    { text: i >= 6 ? "2 sink on wall" : "2 sink in island", state: i >= 7 ? "done" : i === 5 ? "failed" : i >= 4 ? "now" : "todo" },
+    { text: "3 paint", state: i >= 9 ? "done" : i >= 8 ? "now" : "todo" },
+    { text: "4 island", state: i >= 11 ? "done" : i >= 10 ? "now" : "todo" },
   ];
   const MARK = { todo: "", now: "›", done: "✓", failed: "✗" };
+
+  // Which way the call is going at each step, so a paused frame shows it too.
+  const CALLS: Record<number, { x: number; dir: "out" | "back"; bad?: boolean }> = {
+    2: { x: LIVING, dir: "out" }, 3: { x: LIVING, dir: "back" },
+    4: { x: KITCHEN, dir: "out" }, 5: { x: KITCHEN, dir: "back", bad: true },
+    6: { x: KITCHEN, dir: "out" }, 7: { x: KITCHEN, dir: "back" },
+    8: { x: LIVING, dir: "out" }, 9: { x: LIVING, dir: "back" },
+    10: { x: KITCHEN, dir: "out" }, 11: { x: KITCHEN, dir: "back" },
+  };
+  const arc = (c: { x: number; dir: "out" | "back" }) =>
+    c.dir === "out" ? `M108 172Q${(108 + c.x) / 2} 146 ${c.x - 18} 172` : `M${c.x - 8} 150Q${(136 + c.x) / 2} 104 136 116`;
 
   let still = $state(false);
   let root: HTMLDivElement;
@@ -74,6 +92,9 @@
       <rect width="10" height="6" fill="#b5452f" />
       <path d="M0 5.5h10M5 0v3M0 3h10M2 3v3" stroke="#0a0b0b" stroke-width="0.8" />
     </pattern>
+    <marker id="ic-head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L8 4L0 8z" fill="context-stroke" />
+    </marker>
   </defs>
 
   <!-- The plan on the contractor's clipboard. -->
@@ -91,28 +112,33 @@
 
   <!-- The house in cross-section: a living room with a brick wall, and a kitchen. -->
   <path d="M144 82L242 42L340 82" class="ic-roof" />
-  <g class="ic-fade" class:off={i < 10}>
+  <g class="ic-fade" class:off={i < 9}>
     <rect x="160" y="80" width="174" height="122" class="ic-paint" />
   </g>
   <rect x="150" y="80" width="10" height="122" fill="url(#ic-brick)" />
   <path d="M150 80H334V202M240 80V202" class="ic-wall" />
   <g class="ic-fade" class:off={i < 3}>
-    <path d="M166 87H328M200 87V170M262 87V170M318 87V150" class="ic-wire" />
-    <rect x="197" y="170" width="6" height="8" class="ic-outlet" /><rect x="259" y="170" width="6" height="8" class="ic-outlet" />
+    <rect x="172" y="170" width="6" height="8" class="ic-outlet" /><rect x="222" y="170" width="6" height="8" class="ic-outlet" />
+    <rect x="300" y="170" width="6" height="8" class="ic-outlet" />
   </g>
-  <g class="ic-fade" class:off={i < 5 || i > 6}>
-    <rect x="270" y="180" width="34" height="22" class="ic-ghost {i === 6 ? 'bad' : ''}" />
-    {#if i === 6}<path d="M281 185l12 12M293 185l-12 12" class="ic-x" />{/if}
+  <g class="ic-fade" class:off={i !== 5}>
+    <rect x="270" y="180" width="34" height="22" class="ic-ghost" />
+    <path d="M281 185l12 12M293 185l-12 12" class="ic-x" />
   </g>
-  <g class="ic-fade" class:off={i < 8}>
+  <g class="ic-fade" class:off={i < 7}>
     <path d="M326 202V166" class="ic-pipe" />
     <path d="M306 158h22v8a4 4 0 0 1-4 4h-14a4 4 0 0 1-4-4z" class="ic-sink" />
     <path d="M324 158v-8h-6" class="ic-tap" />
   </g>
-  <g class="ic-fade" class:off={i < 12}>
+  <g class="ic-fade" class:off={i < 11}>
     <rect x="274" y="184" width="34" height="18" class="ic-island" />
     <rect x="270" y="180" width="42" height="5" class="ic-island" />
   </g>
+
+  <!-- The call in flight: out to a trade, or back to the contractor. -->
+  {#if CALLS[i]}
+    <path d={arc(CALLS[i])} class="ic-call {CALLS[i].dir} {CALLS[i].bad ? 'bad' : ''}" marker-end="url(#ic-head)" />
+  {/if}
 {/snippet}
 
 <div class="ic" bind:this={root}>
@@ -150,10 +176,10 @@
   .ic-roof { fill: none; stroke: #34443d; stroke-width: 1.5; }
   .ic-wall { fill: none; stroke: #b9c6c0; stroke-width: 1.5; }
   .ic-paint { fill: #62bfa8; opacity: 0.16; }
-  .ic-wire { fill: none; stroke: #fde68a; stroke-width: 1.2; stroke-dasharray: 3 2; }
+  .ic-call { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .ic-call.bad { stroke: #e8836b; }
   .ic-outlet { fill: #f4f7f5; stroke: #0a0b0b; }
-  .ic-ghost { fill: none; stroke: #8b9693; stroke-dasharray: 3 2; }
-  .ic-ghost.bad { stroke: #e8836b; }
+  .ic-ghost { fill: none; stroke: #e8836b; stroke-dasharray: 3 2; }
   .ic-x { stroke: #e8836b; stroke-width: 2; }
   .ic-pipe { stroke: #7fb6d9; stroke-width: 3; }
   .ic-sink { fill: #f4f7f5; stroke: #0a0b0b; }

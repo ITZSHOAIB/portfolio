@@ -162,8 +162,8 @@
           <ellipse cx="0" cy="0" rx="15" ry="5" class="ks-plate" />
           {@render food(actor.food)}
         {:else if actor.kind === "tag"}
-          <rect x={-tagWidth(actor.text) / 2} y="-8" width={tagWidth(actor.text)} height="15" class="ks-tag" />
-          <text x="0" y="3" class="ks-tag-text">{actor.text}</text>
+          <rect x={-tagWidth(actor.text) / 2} y="-8" width={tagWidth(actor.text)} height="15" class="ks-tag {actor.reply ?? ''}" />
+          <text x="0" y="3" class="ks-tag-text {actor.reply ?? ''}">{actor.text}</text>
         {/if}
         {#if actor.label && (actor.kind === "table" || actor.kind === "pass" || actor.kind === "person")}
           <text x="0" y={FLOOR - actor.y + 17} class="ks-name">{actor.label}</text>
@@ -271,6 +271,10 @@
   .ks-glass { fill: none; stroke: var(--ink); stroke-width: 1.5; }
   .ks-tag { fill: var(--accent); }
   .ks-tag-text { font-size: 10px; font-weight: 500; text-anchor: middle; fill: #04140f; }
+  .ks-tag.ok, .ks-tag.bad { fill: #0a0b0b; stroke: var(--accent); stroke-width: 1.2; }
+  .ks-tag.bad { stroke: #e8836b; }
+  .ks-tag-text.ok { fill: var(--accent); }
+  .ks-tag-text.bad { fill: #e8836b; }
 
   .ks-halo { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
   .ks-halo.bad { stroke: var(--red); }
