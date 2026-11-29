@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import type { Actor, Frame, Shot } from "./kitchen";
   import { play } from "./kitchen";
 
@@ -12,6 +13,7 @@
     legend = [],
     width = 340,
     height = 210,
+    backdrop,
   }: {
     title: string;
     note?: { text: string; tone?: "bad" | "good" };
@@ -23,6 +25,8 @@
     legend?: [string, string][];
     width?: number;
     height?: number;
+    // Drawn behind the actors, given the current step: a set the figure draws itself.
+    backdrop?: Snippet<[number]>;
   } = $props();
 
   const FLOOR = $derived(height - 28);
@@ -57,6 +61,8 @@
     <path d="M0-8c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" class="ks-leaf" />
   {:else if name === "paint"}
     <path d="M-1-9h2v8h-2z" class="ks-glass" /><path d="M-5-1h10l-1 8h-8z" class="ks-flame" />
+  {:else if name === "chair"}
+    <path d="M-5-9v17M-5 1h10v7" class="ks-glass" />
   {/if}
 {/snippet}
 
@@ -109,6 +115,8 @@
       <line x1={x} y1={FLOOR} x2={x} y2={FLOOR + (x % 40 === 0 ? 6 : 3)} class="ks-tick" />
     {/each}
 
+    {@render backdrop?.(index)}
+
     {#each Object.entries(shot.actors) as [id, actor] (id)}
       <g
         class="ks-actor {actor.tone ?? ''}"
@@ -134,6 +142,7 @@
           <text x="-10" y="4" class="ks-station-label">{actor.label}</text>
         {:else if actor.kind === "person"}
           <rect x="-12" y="-14" width="24" height="28" class="ks-body {actor.look}" />
+          {#if actor.icon}<g transform="scale(0.8)">{@render icon(actor.icon)}</g>{/if}
           <circle cx="0" cy="-24" r="9" class="ks-head" />
           {#if actor.look === "chef"}
             <rect x="-8" y="-42" width="16" height="9" class="ks-hat" />

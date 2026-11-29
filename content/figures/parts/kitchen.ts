@@ -12,7 +12,7 @@ export type Actor = {
   y: number;
   label?: string;
   look?: "diner" | "chef" | "waiter" | "cook" | "hardhat";
-  icon?: "grill" | "salad" | "pastry" | "bar" | "wiring" | "pipes" | "paint";
+  icon?: "grill" | "salad" | "pastry" | "bar" | "wiring" | "pipes" | "paint" | "chair";
   food?: "steak" | "salad" | "cake" | "burnt" | "nuts";
   text?: string;
   hidden?: boolean;

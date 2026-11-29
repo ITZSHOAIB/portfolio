@@ -6,9 +6,13 @@ tags: [ai-agents, multi-agent]
 projects: [Plico]
 ---
 
-[The last post](/blog/intent-routing-isnt-multi-agent) ended with a main agent in a loop, calling specialists as tools. The next question is always the same: how do you build that?
+[Intent routing isn't a multi-agent architecture](/blog/intent-routing-isnt-multi-agent) ended with a main agent in a loop, calling specialists as tools. The next question is always the same: how do you build that?
 
 You'd expect a new runtime, with agents passing messages on a bus, a planner, maybe a graph. Look at what the frameworks actually shipped and you find something much smaller. A subagent is a tool. The main agent calls it with a task, the subagent runs its own loop, and the answer comes back as the tool result.
+
+Think of an interior contractor fitting out a new house. The contractor talks to the client and owns the plan. The electrician, the plumber and the painter each get a work order, do the job, and call back. None of them ever talks to the client, and the contractor reads every call before sending the next order.
+
+::figure interior-contractor
 
 That part is settled. What's left, and what this post is about, is designing that one tool call well.
 
@@ -20,7 +24,7 @@ Five frameworks, built by different teams, now describe the same design:
 - **Mastra** moved off its agent networks: "`.network()` is deprecated and will be removed in a future release." Its replacement is a supervisor agent with subagents, and "the supervisor uses these descriptions to decide which agent to delegate to."
 - **Vercel's AI SDK**: "The parent delegates work via a tool, and the subagent executes autonomously before returning a result."
 - **LangChain's Deep Agents** gives the main agent a `task()` tool. The point is that "the main agent receives only the final result, not the dozens of tool calls that produced it."
-- **OpenAI's Agents SDK** has agents as tools, where the main agent stays in charge of the answer. The last post quoted their docs on when to choose it.
+- **OpenAI's Agents SDK** has agents as tools, where the main agent stays in charge of the answer. [Intent routing isn't a multi-agent architecture](/blog/intent-routing-isnt-multi-agent) quoted their docs on when to choose it.
 
 Notice what the list shares. A subagent has a name, a description the model reads to decide when to call it, and one input. That's a tool definition.
 
@@ -60,7 +64,6 @@ A tool call has one input. In Plico, every `delegate_<id>` tool takes the same s
 
 That description is the most important sentence in the feature. The subagent sees its own instructions, its skills and the task. It never sees the parent's messages. If the user said "leave the brick wall alone" three turns ago, and the main agent doesn't write it into the task, the subagent never hears it.
 
-::figure work-order
 
 That's a choice, not a limit we couldn't fix. The other option is a forked context, where the child starts with the parent's conversation. Deep Agents offers both, with isolated as the default. The cost is real: an isolated child may redo reading the parent already did. We kept isolation for three reasons. The child's context stays small. Its behaviour depends on one string you can read in the trace. And a task that's too vague to work alone is a bug you can see, not one hidden in a shared history.
 
@@ -80,7 +83,7 @@ A tool returns a value, so the next question is which one. A Plico delegation re
 
 The second one matters more. When a subagent fails, its error reaches the main agent as a tool error, not as an exception that ends the run. The main agent reads it and does what it does with any failed tool: tries again with a better task, asks another subagent, or tells the user what it couldn't do. That's the recovery a one-way router never had, and it cost nothing to build, because the loop already handled tool errors.
 
-The first shape is for the problem from the last post: a main agent that retells a subagent's prose loses details. A subagent can declare an `output` schema in its frontmatter:
+The first shape is for a problem from [Intent routing isn't a multi-agent architecture](/blog/intent-routing-isnt-multi-agent): a main agent that retells a subagent's prose loses details. A subagent can declare an `output` schema in its frontmatter:
 
 ```md title="agents/researcher.md"
 ---
