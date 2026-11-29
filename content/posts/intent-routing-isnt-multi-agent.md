@@ -1,6 +1,6 @@
 ---
 title: Intent routing isn't a multi-agent architecture
-description: Why one-way handoffs break on real conversations, and what to build instead.
+description: Why one-way intent routers break on ambiguous and multi-intent messages, why a job queue doesn't fix it, and what to build instead.
 published: 2026-11-29
 tags: [ai-agents, multi-agent]
 projects: [Plico]
@@ -11,7 +11,7 @@ In early 2025 I worked on an internal assistant built the way many tutorials sho
 
 It demoed well. Then real colleagues started using it.
 
-The router prompt kept growing. One intent looked too much like two others, so we added examples, then rules, then a "clarify" route that asked the user what they meant. Traces, evals and our PM kept finding the same three things: the wrong agent, half an answer, and no way back.
+The router prompt kept growing. One intent looked too much like two others, so we added examples, then rules, then a "clarify" route that asked the user what they meant. Traces and evals kept finding the same three things: the wrong agent, half an answer, and no way back.
 
 (This is a composite. The shape and the failures are real; the details are changed.)
 
