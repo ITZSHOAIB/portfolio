@@ -217,6 +217,10 @@
 }
 .blog-page .prose-post .blog-figure figcaption { padding-right: 2.75rem; }
 .blog-page .prose-post .blog-figure { position: relative; scroll-margin-top: 5rem; }
+/* On phones the figure's own padding would shrink the drawing inside it. */
+@media (max-width: 480px) {
+  .blog-page .prose-post .blog-figure { padding: 0.75rem; }
+}
 .figure-pause {
   position: absolute;
   bottom: 0.9rem;
@@ -233,6 +237,26 @@
   transition: border-color 150ms, color 150ms;
 }
 .figure-pause:hover { border-color: #52525b; color: #fafafa; }
+/* Back and Next for figures that play in steps. */
+.figure-steps { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: #8a8a93; }
+.figure-steps button {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #27272a;
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: #a1a1aa;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+.figure-steps button:hover { border-color: #52525b; color: #fafafa; }
+/* Bigger buttons for fingers. */
+@media (pointer: coarse) {
+  .figure-pause, .figure-steps button { width: 2.75rem; height: 2.75rem; }
+  .blog-page .prose-post .blog-figure figcaption { padding-right: 3.5rem; }
+}
 /* Pausing freezes CSS animations too, not just the timer. */
 .blog-figure.is-paused *,
 .blog-figure.is-paused *::before,

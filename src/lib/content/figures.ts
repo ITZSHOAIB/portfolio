@@ -8,7 +8,9 @@
 export type FigureMeta = { caption: string; description: string };
 
 
-export const FIGURE_LINE = /^::figure\s+([a-z0-9-]+)\s*$/;
+// Only spaces may follow the id: `\s*` would also swallow the blank line after the
+// figure when the pattern runs over a whole post, gluing the next paragraph to it.
+export const FIGURE_LINE = /^::figure\s+([a-z0-9-]+)[ \t\r]*$/;
 
 // The rendered page swaps this placeholder for the figure component.
 const PLACEHOLDER = /<div data-figure="([a-z0-9-]+)"><\/div>/;
