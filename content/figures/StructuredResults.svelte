@@ -7,11 +7,15 @@
 
   // The salad station's result has one detail that matters to you: no nuts.
   // Shouted, the chef has to retell it. Written on the plate, it just travels.
-  const [sx, sy] = SPOT.station.salad;
+  // Salad sits at the top here, so its shout and its note have open space above them.
+  const [sx, sy] = SPOT.station.grill;
   const plate = (x: number, y: number) => ({ x, y });
   const label = (x: number, y: number) => ({ x, y: y - 18 });
+  const base = kitchen({ look: "chef", label: "head chef" });
   const cast: Record<string, Actor> = {
-    ...kitchen({ look: "chef", label: "head chef" }),
+    ...base,
+    salad: { ...base.salad, y: base.grill.y },
+    grill: { ...base.grill, y: base.salad.y },
     dish: { kind: "plate", food: "salad", x: sx, y: sy, hidden: true },
     card: { kind: "tag", text: "no nuts", x: sx, y: sy - 18, hidden: true },
   };

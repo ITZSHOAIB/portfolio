@@ -16,9 +16,10 @@
   // On the rail, one ticket per dish hangs under the heat lamp.
   const RAIL = [[140, 76], [190, 76]] as const;
 
-  const acts: { name: string; note: { text: string; tone?: "bad" }; legend: [string, string][]; cast: Record<string, Actor>; frames: Frame[] }[] = [
+  const acts: { name: string; tab: string; note: { text: string; tone?: "bad" }; legend: [string, string][]; cast: Record<string, Actor>; frames: Frame[] }[] = [
     {
       name: "The waiter",
+      tab: "Waiter",
       note: { text: "1 guess · no way back", tone: "bad" },
       legend: [["waiter", "router"], ["2 dishes", "2 intents"]],
       cast: { ...kitchen({ look: "waiter", label: "waiter" }), ticket, steak: hiddenAt("steak", SPOT.station.grill) },
@@ -32,6 +33,7 @@
     },
     {
       name: "The ticket rail",
+      tab: "Ticket rail",
       note: { text: "every ticket runs · nobody checks", tone: "bad" },
       legend: [["ticket rail", "job queue"], ["1 ticket", "1 job"]],
       cast: {
@@ -53,6 +55,7 @@
     },
     {
       name: "The head chef",
+      tab: "Head chef",
       note: { text: "every plate comes back" },
       legend: [["head chef", "main agent"], ["the pass", "the loop"]],
       cast: {
@@ -100,7 +103,7 @@
     {@const a = acts[current]}
     <ol class="rvl-tabs">
       {#each acts as tab, i}
-        <li class:on={i === current}>{i + 1} · {tab.name}</li>
+        <li class:on={i === current}>{tab.tab}</li>
       {/each}
     </ol>
     {#key current}

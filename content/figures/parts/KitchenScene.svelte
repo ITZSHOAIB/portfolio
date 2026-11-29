@@ -199,6 +199,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    container-type: inline-size;
     border: 1px solid var(--line);
     background: var(--ink);
     padding: 0.9rem 0.9rem 0.75rem;
@@ -304,6 +305,19 @@
   }
   .ks-list li.bad { color: var(--red); }
   .ks-list li.good { color: var(--accent); }
+  /* Pausing stops the step timer, but a step's fade-in still has to finish, or Back and
+     Next would land on a blank caption. */
+  :global(.blog-figure.is-paused) .ks-bubble,
+  :global(.blog-figure.is-paused) .ks-say span { animation-play-state: running !important; }
+
+  /* In a narrow scene the drawing runs into the side padding, and its small labels grow
+     a little, so they stay readable once the drawing is scaled down to phone width. */
+  @container (max-width: 380px) {
+    .ks { padding-inline: 0.6rem; }
+    .ks-stage { width: calc(100% + 0.8rem); margin-inline: -0.4rem; }
+    .ks-name, .ks-station-label { font-size: 12.5px; }
+    .ks-tag-text { font-size: 11px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ks-actor { transition: none; }
     .ks-bubble, .ks-say span { animation: none; }
