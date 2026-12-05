@@ -5,6 +5,7 @@ import LayoutChange from "./LayoutChange.svelte";
 import RatchetLoop from "./RatchetLoop.svelte";
 import RouterVsLoop from "./RouterVsLoop.svelte";
 import StructuredResults from "./StructuredResults.svelte";
+import InteriorContractor from "./InteriorContractor.svelte";
 
 // Figures a post can place with `::figure <id>` on a line of its own.
 // An unknown id fails the build. Each figure needs a component and a caption
@@ -16,6 +17,7 @@ export const figureComponents: Record<string, Component> = {
   "layout-change": LayoutChange,
   "router-vs-loop": RouterVsLoop,
   "structured-results": StructuredResults,
+  "interior-contractor": InteriorContractor,
 };
 
 export const figures: Record<string, FigureMeta> = {
@@ -43,5 +45,10 @@ export const figures: Record<string, FigureMeta> = {
     caption: "Shouted results get retold and lose details. A note on the plate arrives as written.",
     description:
       "Two kitchens send you a salad with a detail that matters: the nuts were swapped for seeds. Shouted, then retold: the salad station shouts \"swapped nuts for seeds!\", the salad reaches the pass, and the head chef retells it as \"here's your salad\". The detail is lost and you have to ask whether it has nuts. Written on the plate: the station puts a \"no nuts\" note on the plate, the note travels with the plate through the pass, and the chef passes it on as it is. Every detail arrives because nothing was retold. In agent terms, a prose result gets paraphrased by the main agent; a structured output keeps its fields.",
+  },
+  "interior-contractor": {
+    caption: "A contractor fits out a house through four trades. Each trade sees only its work order, every result comes back to the contractor, and a \"can't\" changes the plan.",
+    description:
+      "A client, a contractor with a four-step plan (wiring, sink in the island, paint, island) and a house with a living room, a bare brick wall and a kitchen. The client asks for the brick wall to be kept bare, and the contractor turns the request into the plan. None of the trades ever hears the client. Each job takes two steps: a work order travels from the contractor to a trade, then the trade's result travels back to the contractor and lands under the plan, which updates. 1. The electrician gets \"outlets · brick bare\" and returns \"done: 6 outlets\"; wiring is ticked. 2. The plumber gets \"sink in the island\" and returns \"no drain there\", shown in red; the plan row is crossed out. The contractor reads it, rewrites the row as \"sink on wall\" and sends a new order, and the plumber returns \"done: sink in\". 3. The painter gets \"paint · brick bare\" and returns \"done: painted\". 4. The carpenter gets \"island, no sink\" and returns \"done: island\". The client says \"perfect\". In agent terms, the contractor is the main agent, each trade is a subagent, a work order is the task (the subagent never sees the conversation, so the brick wall has to be written on the order), and each call back is a tool result, including the failure that changed the plan.",
   },
 };
