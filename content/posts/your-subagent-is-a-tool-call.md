@@ -4,6 +4,7 @@ description: Every major agent framework now models a subagent as a tool call. W
 published: 2026-11-29
 tags: [ai-agents, multi-agent]
 projects: [Plico]
+cover: /images/blog/your-subagent-is-a-tool-call.jpg
 ---
 
 [Intent routing isn't a multi-agent architecture](/blog/intent-routing-isnt-multi-agent) ended with a main agent in a loop, calling specialists as tools. The next question is always the same: how do you build that?
