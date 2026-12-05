@@ -58,7 +58,7 @@ Every post gets its own drawing, made for that post's idea. Don't reuse another 
 | harness-engineering | A dark MODEL cube on a cream harness plate, guide and sensor blocks wired to it, and a ratchet wheel |
 | package-by-feature | The agent's search path: five red hops across five layer folders, then one green hop into `checkout/`, which holds all five files |
 | intent-routing-isnt-multi-agent | A railway switch: a dark router box sends one red run into a dead-end buffer stop; below, a loop track where green runs leave the main station and come back |
-| your-subagent-is-a-tool-call | An open toolbox whose lid reads like `agent.md`: two compartments hold tools (`read_file`, `search_tickets`), and two hold hard-hatted workers labelled `delegate_plumber` and `delegate_painter` |
+| your-subagent-is-a-tool-call | A Swiss army knife: the dark body is the main agent; a blade (`read_file`) and a magnifier (`search_tickets`) fold out the back, and on a hinged arm a hard-hatted worker (`delegate_plumber`) folds out to the front |
 
 What changes is the picture. What stays is how it's drawn:
 

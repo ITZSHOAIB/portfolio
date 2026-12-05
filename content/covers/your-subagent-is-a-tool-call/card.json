@@ -1,8 +1,8 @@
 {
-  "eyebrow": "ONE MORE TOOL IN THE BOX",
+  "eyebrow": "AN AGENT, FOLDED INTO A TOOL",
   "title": "Subagent =\nTool Call",
   "sub": "And the four parts that are hard.",
-  "chip": ["2 tools", "*2 subagents*"],
+  "chip": ["2 tools", "*1 subagent*"],
   "topics": ["ai-agents", "multi-agent"],
   "tabs": ["Plico"]
 }
