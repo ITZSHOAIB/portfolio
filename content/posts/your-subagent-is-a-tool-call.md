@@ -1,7 +1,7 @@
 ---
 title: Your subagent is a tool call
 description: Every major agent framework now models a subagent as a tool call. Why that design won, and the four parts of it that are actually hard.
-published: 2026-11-29
+published: 2026-12-06
 tags: [ai-agents, multi-agent]
 projects: [Plico]
 cover: /images/blog/your-subagent-is-a-tool-call.jpg
