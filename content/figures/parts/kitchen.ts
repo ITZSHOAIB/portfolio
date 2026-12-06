@@ -11,12 +11,17 @@ export type Actor = {
   x: number;
   y: number;
   label?: string;
-  look?: "diner" | "chef" | "waiter" | "cook";
-  icon?: "grill" | "salad" | "pastry" | "bar";
+  look?: "diner" | "chef" | "waiter" | "cook" | "hardhat";
+  icon?: "grill" | "salad" | "pastry" | "bar" | "wiring" | "pipes" | "paint" | "chair";
   food?: "steak" | "salad" | "cake" | "burnt" | "nuts";
   text?: string;
   hidden?: boolean;
   tone?: Tone;
+  // A tag that is shown and moved in one frame travels from where it was, instead of
+  // fading in at its new spot.
+  fly?: boolean;
+  // A tag that carries a result back, drawn outlined instead of filled.
+  reply?: "ok" | "bad";
 };
 
 // A speech bubble whose tail points at x/y.
@@ -55,7 +60,7 @@ export function play(cast: Record<string, Actor>, frames: Frame[]): Shot[] {
           ...actor,
           tone: frame.set?.[id]?.tone ?? cast[id].tone,
           // Something that was hidden fades in where it is, instead of flying there.
-          appear: !!before[id].hidden && !actor.hidden,
+          appear: !!before[id].hidden && !actor.hidden && !actor.fly,
         },
       ]),
     );

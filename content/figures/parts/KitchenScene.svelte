@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import type { Actor, Frame, Shot } from "./kitchen";
   import { play } from "./kitchen";
 
@@ -12,6 +13,7 @@
     legend = [],
     width = 340,
     height = 210,
+    backdrop,
   }: {
     title: string;
     note?: { text: string; tone?: "bad" | "good" };
@@ -23,6 +25,8 @@
     legend?: [string, string][];
     width?: number;
     height?: number;
+    // Drawn behind the actors, given the current step: a set the figure draws itself.
+    backdrop?: Snippet<[number]>;
   } = $props();
 
   const FLOOR = $derived(height - 28);
@@ -51,6 +55,14 @@
     <path d="M-7 7h14l-2-9h-10z" class="ks-cake" /><circle cx="0" cy="-5" r="2.5" class="ks-cherry" />
   {:else if name === "bar"}
     <path d="M-6-8h12l-6 8zM0 0v8M-4 8h8" class="ks-glass" />
+  {:else if name === "wiring"}
+    <path d="M2-9l-8 10h5l-2 8 8-10h-5z" class="ks-bolt" />
+  {:else if name === "pipes"}
+    <path d="M0-8c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" class="ks-leaf" />
+  {:else if name === "paint"}
+    <path d="M-1-9h2v8h-2z" class="ks-glass" /><path d="M-5-1h10l-1 8h-8z" class="ks-flame" />
+  {:else if name === "chair"}
+    <path d="M-5-9v17M-5 1h10v7" class="ks-glass" />
   {/if}
 {/snippet}
 
@@ -103,6 +115,8 @@
       <line x1={x} y1={FLOOR} x2={x} y2={FLOOR + (x % 40 === 0 ? 6 : 3)} class="ks-tick" />
     {/each}
 
+    {@render backdrop?.(index)}
+
     {#each Object.entries(shot.actors) as [id, actor] (id)}
       <g
         class="ks-actor {actor.tone ?? ''}"
@@ -128,12 +142,16 @@
           <text x="-10" y="4" class="ks-station-label">{actor.label}</text>
         {:else if actor.kind === "person"}
           <rect x="-12" y="-14" width="24" height="28" class="ks-body {actor.look}" />
+          {#if actor.icon}<g transform="scale(0.8)">{@render icon(actor.icon)}</g>{/if}
           <circle cx="0" cy="-24" r="9" class="ks-head" />
           {#if actor.look === "chef"}
             <rect x="-8" y="-42" width="16" height="9" class="ks-hat" />
             <circle cx="-6" cy="-44" r="6" class="ks-hat" /><circle cx="6" cy="-44" r="6" class="ks-hat" /><circle cx="0" cy="-48" r="6.5" class="ks-hat" />
           {:else if actor.look === "cook"}
             <rect x="-8" y="-40" width="16" height="8" class="ks-hat" />
+          {:else if actor.look === "hardhat"}
+            <path d="M-10-27a10 10 0 0 1 20 0z" class="ks-hardhat" />
+            <rect x="-13" y="-28" width="26" height="3" class="ks-hardhat" />
           {:else if actor.look === "waiter"}
             <path d="M-6-14l6 3-6 3zM6-14l-6 3 6 3z" class="ks-bow" />
           {/if}
@@ -144,8 +162,8 @@
           <ellipse cx="0" cy="0" rx="15" ry="5" class="ks-plate" />
           {@render food(actor.food)}
         {:else if actor.kind === "tag"}
-          <rect x={-tagWidth(actor.text) / 2} y="-8" width={tagWidth(actor.text)} height="15" class="ks-tag" />
-          <text x="0" y="3" class="ks-tag-text">{actor.text}</text>
+          <rect x={-tagWidth(actor.text) / 2} y="-8" width={tagWidth(actor.text)} height="15" class="ks-tag {actor.reply ?? ''}" />
+          <text x="0" y="3" class="ks-tag-text {actor.reply ?? ''}">{actor.text}</text>
         {/if}
         {#if actor.label && (actor.kind === "table" || actor.kind === "pass" || actor.kind === "person")}
           <text x="0" y={FLOOR - actor.y + 17} class="ks-name">{actor.label}</text>
@@ -237,6 +255,7 @@
   .ks-body.diner { fill: #b9c6c0; }
   .ks-hat { fill: #f4f7f5; stroke: var(--ink); }
   .ks-bow { fill: var(--red); }
+  .ks-hardhat, .ks-bolt { fill: #fde68a; stroke: var(--ink); }
 
   .ks-ticket { fill: #f4f7f5; stroke: var(--ink); }
   .ks-ticket-lines { stroke: var(--muted); }
@@ -252,6 +271,10 @@
   .ks-glass { fill: none; stroke: var(--ink); stroke-width: 1.5; }
   .ks-tag { fill: var(--accent); }
   .ks-tag-text { font-size: 10px; font-weight: 500; text-anchor: middle; fill: #04140f; }
+  .ks-tag.ok, .ks-tag.bad { fill: #0a0b0b; stroke: var(--accent); stroke-width: 1.2; }
+  .ks-tag.bad { stroke: #e8836b; }
+  .ks-tag-text.ok { fill: var(--accent); }
+  .ks-tag-text.bad { fill: #e8836b; }
 
   .ks-halo { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
   .ks-halo.bad { stroke: var(--red); }
