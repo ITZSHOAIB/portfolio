@@ -15,7 +15,6 @@
   import { tagSlug } from "$lib/content/blog-queries";
   import { copyText } from "$lib/utils/clipboard";
   import { formatDate } from "$lib/utils/date";
-  import { enhanceArticle } from "$lib/utils/enhance-article";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -28,12 +27,6 @@
   $effect(() => {
     void data.segments;
     if (article) return initCodeGroups(article);
-  });
-
-  // Scroll reveal and the image lightbox, again per post.
-  $effect(() => {
-    void data.segments;
-    if (article) return enhanceArticle(article);
   });
 
   // Copy buttons in ```prompt boxes are plain HTML from the markdown renderer.
