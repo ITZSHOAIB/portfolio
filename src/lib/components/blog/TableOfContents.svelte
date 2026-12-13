@@ -26,12 +26,13 @@
 </script>
 
 {#snippet list()}
-  <ol class="space-y-2 text-sm">
+  <ol class="space-y-2 border-l border-[#27272a] text-sm">
     {#each items as item}
       <li class={item.depth === 3 ? "pl-4" : ""}>
+        <!-- The current section gets an accent marker on the rail. -->
         <a
-          class={`block leading-snug transition hover:text-[#fafafa] ${
-            active === item.id ? "text-[#fafafa]" : "text-[#8a8a93]"
+          class={`-ml-px block border-l-2 pl-3 leading-snug transition-colors duration-300 hover:text-[#fafafa] ${
+            active === item.id ? "border-accent text-[#fafafa]" : "border-transparent text-[#8a8a93]"
           }`}
           aria-current={active === item.id ? "location" : undefined}
           href={`#${item.id}`}>{item.text}</a
