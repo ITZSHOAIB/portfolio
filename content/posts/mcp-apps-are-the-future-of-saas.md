@@ -8,9 +8,14 @@ cover: /images/blog/mcp-apps-are-the-future-of-saas.jpg
 
 What if the future of your SaaS product isn't another app, but MCP Apps? Your product's own screens, opening right inside Claude or ChatGPT the moment someone needs them. A sprint board when someone asks about the sprint. A chart when someone asks why signups dipped. A form to check before anything is sent.
 
-That's my bet. In a few years, most products people use at work will reach their users through MCP Apps, backed by one MCP server that exposes everything the product can do. A lot of their use will start inside an AI chat.
+> [!TLDR]
+> - MCP Apps put your product's own UI inside Claude, ChatGPT and other AI chats.
+> - Ship many small apps on one MCP server, not your whole app in one frame.
+> - Your app stays. It just stops being the only way in.
 
-If you've spent years building your app, that probably sounds like bad news. It isn't. Your app doesn't go away, and the work you put into it isn't wasted. It stays the best experience of your product. It just stops being the only way in, and the components you already built are what your product will look like inside the chat.
+Here's my bet. **In a few years, most products people use at work will reach their users through MCP Apps**, backed by one MCP server that exposes everything the product can do. A lot of their use will start inside an AI chat.
+
+If you've spent years building your app, that probably sounds like bad news. It isn't. **Your app doesn't go away**, and the work you put into it isn't wasted. It stays the best experience of your product. It just stops being the only way in, and the components you already built are what your product will look like inside the chat.
 
 ![On the left, a project tracker called Tasklane with three parts outlined: its sprint board, a signups chart and a new-task form. Dotted paths carry each part into a chat on the right, where it appears as a small card answering a question: what's left this sprint, add a task, and why did signups dip.](/images/blog/mcp-apps/pieces-into-chat.webp "Your app stays. Its pieces show up in the chat, where people ask for them. (Illustration: Tasklane is made up.)")
 
@@ -20,13 +25,14 @@ Some of this is already true, and some of it is a prediction. I'll say which is 
 
 ## Your users already moved into AI chat
 
-Here's what is true today. ChatGPT reached 900 million weekly active users in February 2026. In January, Claude started running interactive apps from Asana, Figma, Slack, Canva, monday.com and others right inside the conversation. Atlassian, Linear and Asana each run an official MCP server, so an AI agent can read and change the work in them.
+**Here's what is true today.** ChatGPT reached 900 million weekly active users in February 2026. In January, Claude started running interactive apps from Asana, Figma, Slack, Canva, monday.com and others right inside the conversation. Atlassian, Linear and Asana each run an official MCP server, so an AI agent can read and change the work in them.
 
 That's where people spend their day now: in a chat window, asking for things. When they need your product, the question isn't whether they'll open a new tab. It's whether your product can show up in the chat they're already in.
 
 And people aren't your only users anymore. Take a project tracker. Today a person opens it, finds the bug, drags it to "In review" and checks what's blocking the release. Tomorrow that person types "move the login bug to review and tell me what's blocking the release" into Claude, and an agent does the clicking. The person is still there, behind the agent. My bet is that for trackers like Jira, agents will soon make more of the calls than people do.
 
-So your product needs two doors: one an agent can call, and one a person can see and click. An MCP server is the first. MCP Apps are the second, and they're the one this post is about.
+> [!IMPORTANT] Two doors
+> Your product needs **one door an agent can call**, and **one a person can see and click**. An MCP server is the first. MCP Apps are the second, and they're the one this post is about.
 
 ## What are MCP Apps?
 
@@ -36,7 +42,11 @@ MCP Apps are interactive views that an MCP server ships with its tools, so Claud
 
 An **MCP server** exposes tools: functions with a name, a description and an input schema. The model calls them to read data or take actions. That's the agent's door. It works with no UI at all.
 
-An **MCP App** puts a view on a tool. That's the person's door. The official announcement says it in one line: "MCP Apps let tools return rich, interactive interfaces instead of plain text." MCP Apps became the first official MCP extension on January 26, 2026, and Claude, ChatGPT, VS Code, Goose and others support them.
+An **MCP App** puts a view on a tool. That's the person's door. The official announcement says it in one line:
+
+> MCP Apps let tools return rich, interactive interfaces instead of plain text.
+
+MCP Apps became the first official MCP extension on January 26, 2026, and Claude, ChatGPT, VS Code, Goose and others support them.
 
 ![Animation of a colour picker MCP App running inside a Claude conversation: the user picks colours in an interactive widget right in the chat.](/images/blog/mcp-apps/colorpicker-claude.webp "A real MCP App: a colour picker running inside Claude. Animation from the MCP Apps launch post.")
 
@@ -47,7 +57,7 @@ Under the hood it's simpler than it sounds:
 - The page talks to the host "via JSON-RPC over `postMessage`". It can't reach your API on its own: by default the sandbox blocks network requests, and the page never sees the user's token.
 - When the user clicks something, the page asks the host to call a tool on your server. The host forwards the call over its own connection, and the answer comes back the same way.
 
-Here's one round trip. A user asks Claude to "show my sprint". The model calls your `show_sprint` tool, your server returns the sprint as data, and Claude renders your sprint view inline. The user drags a card to "In review". The view calls `move_issue`, a tool only the view can see. Your server checks the user can do it, updates the issue and returns the new sprint, and the board re-renders. Nobody typed a prompt for that drag.
+Here's one round trip. A user asks Claude to "show my sprint". The model calls your `show_sprint` tool, your server returns the sprint as data, and Claude renders your sprint view inline. The user drags a card to "In review". The view calls `move_issue`, a tool only the view can see. Your server checks the user can do it, updates the issue and returns the new sprint, and the board re-renders. **Nobody typed a prompt for that drag.**
 
 The view can also talk to the conversation. It can tell the model what it's showing, and it can post a message as the user. The order matters. In a test I ran, a button sent "Ask Claude about this order" with only the order's id. Claude answered from the first tool result, which was stale, and said it had no way to look further. Sending what the view showed as model context first fixed it.
 
@@ -77,7 +87,7 @@ The shape that works is the other way round: **many small MCP Apps on one big se
 
 ![The Zillow app in full screen inside ChatGPT, with a large map of listings next to the conversation.](/images/blog/mcp-apps/zillow-fullscreen.webp "Small doesn't mean shallow: the Zillow app in full screen in ChatGPT. Screenshot: OpenAI.")
 
-The chat becomes the navigation. In your app, a person clicks through menus to find the right screen. In Claude, they say what they want, and the model opens the right app with the right data already in it. You don't need a menu when the user can just ask.
+**The chat becomes the navigation.** In your app, a person clicks through menus to find the right screen. In Claude, they say what they want, and the model opens the right app with the right data already in it. You don't need a menu when the user can just ask.
 
 ## Example: a project tracker inside Claude
 
@@ -106,7 +116,7 @@ Look at what happened to the product. Everything a person does in the tracker ca
 
 ## Does your SaaS app become obsolete?
 
-No. Take a breath: nothing in this post asks you to throw your app away. Your app is still the best place to use your product. It has room for everything: the deep views, the workflows that take an hour, the keyboard shortcuts power users live in, onboarding, billing and admin. A view inside a chat will never beat that, and it doesn't need to.
+**No.** Take a breath: nothing in this post asks you to throw your app away. **Your app is still the best place to use your product.** It has room for everything: the deep views, the workflows that take an hour, the keyboard shortcuts power users live in, onboarding, billing and admin. A view inside a chat will never beat that, and it doesn't need to.
 
 What changes is that your app stops being the only door. Think of the MCP Apps as your product reaching out to where people already are. Someone in Claude asks about the sprint, and your board opens right there, with your design and your interactions. When they need more, the app links them to the exact place in your full product. Some users will live in your app all day. Others will touch your product mostly from Claude. Both are your users, and both are using your product.
 
@@ -116,7 +126,9 @@ What it does flip is how you build. Today most teams build the web app and add a
 
 ![A dark block at the bottom labelled \"Your MCP server, every capability, built once\" is wired to three windows above it: your app with its sprint board, an AI chat showing the Tasklane card with an Assign button, and an AI agent calling find_tasks, update_task and assign_task.](/images/blog/mcp-apps/one-server-three-doors.webp "Server first: one MCP server behind your app, your MCP Apps in the chat, and AI agents calling your tools. (Illustration.)")
 
-So this isn't a rewrite. It's more reach for the product you already have: the same capabilities, the same design, the same brand, in more places people already spend their day.
+> This isn't a rewrite. It's more reach for the product you already have.
+
+The same capabilities, the same design and the same brand, in more places people already spend their day.
 
 ## What it means for founders and product teams
 
@@ -148,7 +160,10 @@ So this isn't a rewrite. It's more reach for the product you already have: the s
 
 ## The future of SaaS
 
-Here's the bet, said plainly. MCP Apps are how SaaS products will meet their users next: your product's own UI, in the chat, backed by an MCP server. Agents will call it more than people do, and people will reach it from the AI chat they already have open as often as from your own app. Your app stays the fullest experience of the product. It's just no longer the only place the product lives.
+> [!IMPORTANT] The bet
+> MCP Apps are how SaaS products will meet their users next: **your product's own UI, in the chat, backed by an MCP server.**
+
+Agents will call it more than people do, and people will reach it from the AI chat they already have open as often as from your own app. Your app stays the fullest experience of the product. It's just no longer the only place the product lives.
 
 How fast? I don't know. MCP Apps has been an official extension for less than a year, and the list of hosts is still changing. But the pieces are here: the protocol, the hosts, the launch partners and the users. The products that move first get to shape what "using an app" means inside a chat.
 
