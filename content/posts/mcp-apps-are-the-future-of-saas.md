@@ -1,7 +1,7 @@
 ---
 title: MCP Apps are the future of SaaS
 description: MCP Apps put your SaaS product's own UI inside Claude and ChatGPT. What they are, how they work, why products are heading there, and why your app stays.
-published: 2026-12-13
+published: 2026-12-14
 tags: [mcp, mcp-apps, ai-agents, saas]
 cover: /images/blog/mcp-apps-are-the-future-of-saas.jpg
 ---
