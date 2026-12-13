@@ -187,8 +187,6 @@
     <meta name="apple-mobile-web-app-title" content={data.site.name} />
     <meta name="format-detection" content="telephone=no" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
     {#if data.blog.enabled}
         <link

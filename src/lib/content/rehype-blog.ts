@@ -54,7 +54,8 @@ export function rehypeCallouts() {
         node.children.splice(node.children.indexOf(first), 1);
       }
       node.tagName = "aside";
-      node.properties = { className: ["callout", `callout-${match[1].toLowerCase()}`] };
+      // A note, not a landmark: an <aside> inside the article would add one per callout.
+      node.properties = { className: ["callout", `callout-${match[1].toLowerCase()}`], role: "note" };
       node.children.unshift(
         el("p", { className: ["callout-title"] }, [
           calloutIcon(match[1]),
