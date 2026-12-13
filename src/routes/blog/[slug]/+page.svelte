@@ -12,7 +12,7 @@
   import ReadingProgress from "$lib/components/blog/ReadingProgress.svelte";
   import Seo from "$lib/components/blog/Seo.svelte";
   import TableOfContents from "$lib/components/blog/TableOfContents.svelte";
-  import { tagSlug } from "$lib/content/blog-queries";
+  import { tagSlug } from "$lib/content/tag-slug";
   import { copyText } from "$lib/utils/clipboard";
   import { formatDate } from "$lib/utils/date";
   import type { PageData } from "./$types";

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowUpRight } from "@lucide/svelte";
-  import { tagSlug } from "$lib/content/blog-queries";
+  import { tagSlug } from "$lib/content/tag-slug";
   import type { BlogPost } from "$lib/types/portfolio";
   import { formatDate } from "$lib/utils/date";
 

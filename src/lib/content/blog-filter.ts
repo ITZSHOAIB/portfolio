@@ -1,5 +1,5 @@
 import type { BlogPost } from "$lib/types/portfolio";
-import { tagSlug } from "$lib/content/blog-queries";
+import { tagSlug } from "$lib/content/tag-slug";
 
 export type PostFilter = { q: string; tag: string; project: string };
 

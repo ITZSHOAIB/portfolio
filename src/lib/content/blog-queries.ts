@@ -1,12 +1,8 @@
 import { blogPosts } from "$lib/content/blog";
+import { tagSlug } from "$lib/content/tag-slug";
 import type { BlogPost } from "$lib/types/portfolio";
 
-export const tagSlug = (tag: string) =>
-  tag
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+export { tagSlug };
 
 export type TagSummary = { tag: string; slug: string; count: number };
 
