@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowLeft, ArrowUpRight } from "@lucide/svelte";
-  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
+  import ThemeMenu from "$lib/components/ThemeMenu.svelte";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -49,7 +49,7 @@
         {data.site.name}
       </a>
       <div class="flex items-center gap-4">
-        <ThemeToggle class="-mx-1.5" />
+        <ThemeMenu class="-mx-1.5" />
         <a
           class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-14 transition hover:text-ink-17"
           href={data.project.repo}

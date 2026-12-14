@@ -2,7 +2,7 @@
   import { ArrowLeft, Rss } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { site } from "$content/site";
-  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
+  import ThemeMenu from "$lib/components/ThemeMenu.svelte";
   import "$lib/styles/blog.css";
 
   let {
@@ -32,7 +32,7 @@
         >
           <Rss class="size-4" aria-hidden="true" />
         </a>
-        <ThemeToggle class="-mx-1.5" />
+        <ThemeMenu class="-mx-1.5" />
       </nav>
     </div>
   </header>

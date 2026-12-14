@@ -6,7 +6,7 @@
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
-    import ThemeToggle from "$lib/components/ThemeToggle.svelte";
+    import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import BlogSection from "$lib/components/BlogSection.svelte";
     import type { PageData } from "./$types";
 
@@ -248,13 +248,7 @@
                 >{data.profile.name}</a
             >
             <div class="flex items-center gap-3">
-                <ThemeToggle />
-                {#if data.blog.enabled}
-                    <a
-                        class="text-sm font-semibold text-ink-15 transition hover:text-ink-17"
-                        href="/blog">Blog</a
-                    >
-                {/if}
+                <ThemeMenu />
                 {#if data.site.features.askAi}
                     <button
                         type="button"

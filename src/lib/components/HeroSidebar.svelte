@@ -1,7 +1,7 @@
 <script lang="ts">
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
-    import ThemeToggle from "$lib/components/ThemeToggle.svelte";
+    import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
     import type { Profile } from "$lib/types/portfolio";
     import { site } from "$content/site";
@@ -33,7 +33,7 @@
                     >{profile.domain}</a
                 >
                 <div class="flex items-center gap-2">
-                    <ThemeToggle />
+                    <ThemeMenu />
                     {#if onAskAi}
                         <button
                             type="button"

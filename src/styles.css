@@ -51,11 +51,13 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-/* Theme toggle: show the icon for the current theme, decided in CSS so it never flashes. */
-:root[data-theme="light"] .theme-when-dark,
-:root[data-theme="dark"] .theme-when-light { display: none; }
-@media (prefers-color-scheme: light) { :root:not([data-theme]) .theme-when-dark { display: none; } }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme-when-light { display: none; } }
+/* Theme menu: show the icon for the current pick, decided in CSS so it never flashes. */
+.theme-menu > svg { grid-area: 1 / 1; }
+.theme-menu:has(select:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.theme-icon-light, .theme-icon-dark { display: none; }
+:root[data-theme] .theme-icon-system { display: none; }
+:root[data-theme="light"] .theme-icon-light,
+:root[data-theme="dark"] .theme-icon-dark { display: block; }
 
 * {
   box-sizing: border-box;
