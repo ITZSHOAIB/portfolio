@@ -22,7 +22,7 @@
 </script>
 
 {#if Figure && meta}
-  <figure id={`figure-${id}`} class="blog-figure" class:is-paused={paused} aria-labelledby={`caption-${id}`}>
+  <figure id={`figure-${id}`} class="blog-figure" class:is-paused={paused} class:blog-figure--dark={meta.dark} aria-labelledby={`caption-${id}`}>
     <!-- Animated visuals change on a timer, so screen readers get the description instead. -->
     <div aria-hidden={canMove ? "true" : undefined}><Figure {paused} {stepper} /></div>
     {#if canMove}<p class="sr-only">{meta.description}</p>{/if}

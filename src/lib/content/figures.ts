@@ -5,7 +5,8 @@
 // The figures themselves are registered in content/figures/index.ts. Feeds,
 // the raw .md copy, llms-full.txt and the MCP server cannot run components,
 // so they use each figure's caption and description instead.
-export type FigureMeta = { caption: string; description: string };
+// `dark`: drawn as a dark scene, so it stays dark in light mode. Other figures follow the theme.
+export type FigureMeta = { caption: string; description: string; dark?: boolean };
 
 
 // Only spaces may follow the id: `\s*` would also swallow the blank line after the

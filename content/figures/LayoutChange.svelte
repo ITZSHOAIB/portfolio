@@ -67,7 +67,7 @@
     margin: 0 0 1rem;
     font-size: 0.9rem;
     font-weight: 600;
-    color: #fafafa;
+    color: var(--color-ink-17);
   }
   .layout-task span {
     margin-right: 0.5rem;
@@ -75,7 +75,7 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #8a8a93;
+    color: var(--color-ink-13);
   }
   .layout-grid {
     display: grid;
@@ -86,9 +86,9 @@
     .layout-grid { grid-template-columns: 1fr 1fr; }
   }
   .layout-panel {
-    border: 1px solid #1f1f23;
+    border: 1px solid var(--color-ink-8);
     border-radius: 0.75rem;
-    background: #050505;
+    background: var(--color-ink-1);
     padding: 0.9rem 0.9rem 0.75rem;
   }
   .layout-panel p { margin: 0; }
@@ -98,14 +98,14 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #8a8a93;
+    color: var(--color-ink-13);
   }
   .layout-folder { margin-bottom: 0.45rem; }
   .layout-dir {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #d4d4d8;
+    color: var(--color-ink-15);
   }
   .layout-file {
     margin: 0.1rem 0 0 0.9rem !important;
@@ -113,23 +113,23 @@
     padding: 0.05rem 0.4rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.72rem;
-    color: #a1a1aa;
+    color: var(--color-ink-14);
     transition: background-color 250ms, color 250ms;
   }
-  .layout-file.lit { background: rgba(125, 211, 252, 0.12); color: #e0f5ff; }
-  .layout-other { color: #8a8a93; }
+  .layout-file.lit { background: color-mix(in srgb, var(--accent-ink) 12%, transparent); color: light-dark(#075985, #e0f5ff); }
+  .layout-other { color: var(--color-ink-13); }
   .layout-dir.layout-other { font-weight: 500; }
   .layout-count {
     margin-top: 0.6rem !important;
-    border-top: 1px solid #1f1f23;
+    border-top: 1px solid var(--color-ink-8);
     padding-top: 0.6rem;
     font-size: 0.82rem;
     font-weight: 600;
-    color: #8a8a93;
+    color: var(--color-ink-13);
     opacity: 0;
     transition: opacity 300ms, color 300ms;
   }
-  .layout-count.show { opacity: 1; color: #fafafa; }
+  .layout-count.show { opacity: 1; color: var(--color-ink-17); }
   @media (prefers-reduced-motion: reduce) {
     .layout-file, .layout-count { transition: none; }
   }

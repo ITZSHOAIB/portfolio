@@ -206,8 +206,8 @@
 }
 .blog-page .prose-post .blog-figure figcaption { padding-right: 2.75rem; }
 .blog-page .prose-post .blog-figure { position: relative; scroll-margin-top: 5rem; }
-/* Figures are drawn as dark scenes, so they stay dark in light mode too. */
-.blog-page .prose-post .blog-figure { color-scheme: dark; }
+/* Scenes drawn in dark colours stay dark in light mode; diagrams follow the theme. */
+.blog-page .prose-post .blog-figure--dark { color-scheme: dark; }
 /* On phones the figure's own padding would shrink the drawing inside it. */
 @media (max-width: 480px) {
   .blog-page .prose-post .blog-figure { padding: 0.75rem; }
