@@ -14,7 +14,7 @@
   <div class="mt-4 grid gap-3 sm:grid-cols-2">
     {#each projects as project}
       <a
-        class="group rounded-lg border border-[#27272a] bg-[#0a0a0a] p-4 transition hover:border-[#52525b] hover:bg-[#111111]"
+        class="group rounded-lg border border-ink-9 bg-surface p-4 transition hover:border-ink-11 hover:bg-surface-hover"
         href={link(project)}
         target={project.page ? undefined : "_blank"}
         rel={project.page ? undefined : "noopener noreferrer"}
@@ -22,11 +22,11 @@
         <span class="flex items-center justify-between gap-3 font-semibold">
           <span>{project.name}{#if !project.page}<span class="sr-only"> (opens in a new tab)</span>{/if}</span>
           <ArrowUpRight
-            class="size-4 text-[#a1a1aa] transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#fafafa]"
+            class="size-4 text-ink-14 transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-17"
             aria-hidden="true"
           />
         </span>
-        <span class="mt-1.5 block text-sm leading-6 text-[#a1a1aa]">{project.description}</span>
+        <span class="mt-1.5 block text-sm leading-6 text-ink-14">{project.description}</span>
       </a>
     {/each}
   </div>

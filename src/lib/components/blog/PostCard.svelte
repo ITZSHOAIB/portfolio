@@ -12,7 +12,7 @@
 </script>
 
 <article
-  class={`post-card group relative flex flex-col gap-4 rounded-lg border border-[#27272a] bg-[#0a0a0a] p-5 transition hover:border-[#52525b] hover:bg-[#111111] sm:p-6 ${stacked ? "post-card--stacked" : "sm:flex-row sm:items-center sm:gap-8"}`}
+  class={`post-card group relative flex flex-col gap-4 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 ${stacked ? "post-card--stacked" : "sm:flex-row sm:items-center sm:gap-8"}`}
 >
   {#if post.cover}
     <img
@@ -25,7 +25,7 @@
     />
   {/if}
   <div class="min-w-0 flex-1">
-    <p class="text-sm text-[#a1a1aa]">
+    <p class="text-sm text-ink-14">
       <time datetime={post.published}>{formatDate(post.published)}</time>
       · {post.readingMinutes} min read
     </p>
@@ -39,17 +39,17 @@
         </a>
       </svelte:element>
       <ArrowUpRight
-        class="size-5 shrink-0 text-[#a1a1aa] transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#fafafa]"
+        class="size-5 shrink-0 text-ink-14 transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-17"
         aria-hidden="true"
       />
     </div>
-    <p class="mt-3 max-w-2xl text-sm leading-7 text-[#a1a1aa]">{post.description}</p>
+    <p class="mt-3 max-w-2xl text-sm leading-7 text-ink-14">{post.description}</p>
     {#if post.tags.length}
       <ul class="relative mt-4 flex flex-wrap gap-2">
         {#each post.tags as tag}
           <li>
             <a
-              class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8] transition hover:border-[#52525b]"
+              class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
               href={`/tags/${tagSlug(tag)}`}>{tag}</a
             >
           </li>

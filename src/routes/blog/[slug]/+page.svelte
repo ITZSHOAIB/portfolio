@@ -102,7 +102,7 @@
 <BlogShell width="max-w-5xl">
   <div class="xl:grid xl:grid-cols-[minmax(0,48rem)_14rem] xl:gap-14">
     <article class="blog-reveal min-w-0">
-      <p class="text-sm text-[#a1a1aa]">
+      <p class="text-sm text-ink-14">
         <time datetime={data.post.published}>{formatDate(data.post.published)}</time>
         · {data.post.readingMinutes} min read
         {#if data.post.updated}
@@ -114,13 +114,13 @@
       >
         {data.post.title}
       </h1>
-      <p class="mt-4 text-lg leading-8 text-[#a1a1aa]">{data.post.description}</p>
+      <p class="mt-4 text-lg leading-8 text-ink-14">{data.post.description}</p>
       {#if data.post.tags.length}
         <ul class="mt-5 flex flex-wrap gap-2">
           {#each data.post.tags as tag}
             <li>
               <a
-                class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8] transition hover:border-[#52525b]"
+                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
                 href={`/tags/${tagSlug(tag)}`}>{tag}</a
               >
             </li>
@@ -153,10 +153,10 @@
         <nav class="mt-16 grid gap-3 sm:grid-cols-2" aria-label="More posts">
           {#if data.newer}
             <a
-              class="rounded-lg border border-[#27272a] bg-[#0a0a0a] p-4 transition hover:border-[#52525b]"
+              class="rounded-lg border border-ink-9 bg-surface p-4 transition hover:border-ink-11"
               href={`/blog/${data.newer.slug}`}
             >
-              <span class="flex items-center gap-1.5 text-xs text-[#a1a1aa]">
+              <span class="flex items-center gap-1.5 text-xs text-ink-14">
                 <ArrowLeft class="size-3.5" /> Newer
               </span>
               <span class="mt-1 block font-semibold">{data.newer.title}</span>
@@ -164,10 +164,10 @@
           {:else}<span></span>{/if}
           {#if data.older}
             <a
-              class="rounded-lg border border-[#27272a] bg-[#0a0a0a] p-4 text-right transition hover:border-[#52525b] sm:col-start-2"
+              class="rounded-lg border border-ink-9 bg-surface p-4 text-right transition hover:border-ink-11 sm:col-start-2"
               href={`/blog/${data.older.slug}`}
             >
-              <span class="flex items-center justify-end gap-1.5 text-xs text-[#a1a1aa]">
+              <span class="flex items-center justify-end gap-1.5 text-xs text-ink-14">
                 Older <ArrowRight class="size-3.5" />
               </span>
               <span class="mt-1 block font-semibold">{data.older.title}</span>

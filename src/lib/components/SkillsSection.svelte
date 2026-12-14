@@ -10,7 +10,7 @@
 
 <section
     id="skills"
-    class="scroll-mt-24 border-b border-[#27272a] py-16 lg:py-18"
+    class="scroll-mt-24 border-b border-ink-9 py-16 lg:py-18"
 >
     <SectionHeading
         eyebrow="Skills"
@@ -23,7 +23,7 @@
         <div class="flex flex-wrap gap-2">
             {#each skills.primary as skill}
                 <span
-                    class="inline-flex px-3 py-2 items-center gap-2 rounded-md border border-[#27272a] bg-[#0a0a0a] text-sm font-medium whitespace-nowrap text-[#e4e4e7] transition hover:border-[#52525b] hover:bg-[#111111]"
+                    class="inline-flex px-3 py-2 items-center gap-2 rounded-md border border-ink-9 bg-control text-sm font-medium whitespace-nowrap text-ink-16 transition hover:border-ink-11 hover:bg-control-hover"
                 >
                     <IconMark
                         icon={skillIcons[skill]}
@@ -36,23 +36,23 @@
             {/each}
         </div>
 
-        <div class="border-t border-[#27272a] pt-5">
+        <div class="border-t border-ink-9 pt-5">
             <div
                 class="mb-3 flex flex-wrap items-baseline justify-between gap-3"
             >
                 <p
-                    class="text-xs font-bold uppercase tracking-[0.14em] text-[#a1a1aa]"
+                    class="text-xs font-bold uppercase tracking-[0.14em] text-ink-14"
                 >
                     Additional skills
                 </p>
-                <span class="font-mono text-xs text-[#71717a]">
+                <span class="font-mono text-xs text-ink-12">
                     {skills.total} total
                 </span>
             </div>
             <div class="flex flex-wrap gap-1.5">
                 {#each skills.secondary as skill}
                     <span
-                        class="inline-flex px-2.5 py-2 items-center gap-2 rounded-md border border-[#27272a] bg-[#050505] text-xs font-medium whitespace-nowrap text-[#d4d4d8]"
+                        class="inline-flex px-2.5 py-2 items-center gap-2 rounded-md border border-ink-9 bg-control text-xs font-medium whitespace-nowrap text-ink-15"
                     >
                         <IconMark
                             icon={skillIcons[skill]}

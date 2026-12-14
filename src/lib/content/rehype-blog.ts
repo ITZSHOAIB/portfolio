@@ -1,7 +1,6 @@
 import type { Element, ElementContent, Root, Text } from "hast";
 import { SKIP, visit } from "unist-util-visit";
 import { aiTargets, chatUrl } from "$lib/ai/links";
-import { calloutIcon } from "$lib/content/callout-icons";
 import { figures } from "$content/figures";
 import { FIGURE_LINE } from "$lib/content/figures";
 
@@ -33,7 +32,7 @@ const calloutTitles: Record<string, string> = {
   IMPORTANT: "Key idea",
   WARNING: "Warning",
   CAUTION: "Caution",
-  TLDR: "TL;DR",
+  TLDR: "In short",
 };
 
 export function rehypeCallouts() {
@@ -58,7 +57,6 @@ export function rehypeCallouts() {
       node.properties = { className: ["callout", `callout-${match[1].toLowerCase()}`], role: "note" };
       node.children.unshift(
         el("p", { className: ["callout-title"] }, [
-          calloutIcon(match[1]),
           text(match[2].trim() || calloutTitles[match[1]]),
         ]),
       );

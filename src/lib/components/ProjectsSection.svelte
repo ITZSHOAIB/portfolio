@@ -25,7 +25,7 @@
 
 <section
     id="projects"
-    class="scroll-mt-24 border-b border-[#27272a] py-16 lg:py-18"
+    class="scroll-mt-24 border-b border-ink-9 py-16 lg:py-18"
 >
     <SectionHeading
         eyebrow="Projects"
@@ -36,17 +36,17 @@
     <div class="grid gap-4">
         {#if featuredProject}
             <a
-                class="group grid overflow-hidden rounded-lg border border-[#27272a] bg-[#0a0a0a] transition hover:border-[#52525b] hover:bg-[#111111] lg:grid-cols-[16rem_minmax(0,1fr)]"
+                class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
                 href={cardHref(featuredProject)}
                 target={isInternal(featuredProject) ? undefined : "_blank"}
                 rel={isInternal(featuredProject) ? undefined : "noopener noreferrer"}
             >
                 {#if featuredProject.image}
                     <div
-                        class="flex items-center border-b border-[#27272a] bg-[#050505] p-2.5 sm:p-3 lg:border-r lg:border-b-0"
+                        class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-[#27272a] bg-[#000000]"
+                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${featuredProject.image.width} / ${featuredProject.image.height};`}
                         >
                             <img
@@ -67,26 +67,26 @@
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-3">
                                 <h3
-                                    class="text-xl font-semibold tracking-tight text-[#fafafa]"
+                                    class="text-xl font-semibold tracking-tight text-ink-17"
                                 >
                                     {featuredProject.name}
                                 </h3>
                                 {#if featuredProject.language}
                                 <span
-                                    class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8]"
+                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                                 >
                                     {featuredProject.language}
                                 </span>
                                 {/if}
                                 <span
-                                    class="rounded-md border border-[#3f3f46] bg-[#151515] px-2 py-1 text-xs font-semibold text-green-500"
+                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-[light-dark(#166534,#22c55e)]"
                                 >
                                     Active
                                 </span>
                             </div>
 
                             <p
-                                class="mt-3 max-w-2xl text-sm leading-7 text-[#a1a1aa]"
+                                class="mt-3 max-w-2xl text-sm leading-7 text-ink-14"
                             >
                                 {featuredProject.description}
                             </p>
@@ -94,7 +94,7 @@
                         </div>
 
                         <ArrowUpRight
-                            class="size-5 shrink-0 text-[#a1a1aa] transition group-hover:text-[#fafafa]"
+                            class="size-5 shrink-0 text-ink-14 transition group-hover:text-ink-17"
                         />
                     </div>
 
@@ -104,7 +104,7 @@
                         <div class="flex flex-wrap gap-2">
                             {#each featuredProject.topics as topic}
                                 <span
-                                    class="rounded-md border border-[#27272a] px-2.5 py-1 text-xs font-semibold text-[#a1a1aa]"
+                                    class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
                                 >
                                     {topic}
                                 </span>
@@ -113,7 +113,7 @@
 
                         {#if featuredProject.metrics}
                             <div
-                                class="ml-auto flex flex-wrap justify-end gap-x-4 gap-y-2 text-xs text-[#71717a]"
+                                class="ml-auto flex flex-wrap justify-end gap-x-4 gap-y-2 text-xs text-ink-12"
                             >
                                 {#each featuredProject.metrics as metric}
                                     <span class="flex items-center gap-1.5">
@@ -122,7 +122,7 @@
                                         {:else}
                                             <Star class="size-3.5" />
                                         {/if}
-                                        <strong class="font-semibold text-[#e4e4e7]">
+                                        <strong class="font-semibold text-ink-16">
                                             {metric.value}
                                         </strong>
                                         <span>{metric.label}</span>
@@ -138,16 +138,16 @@
         {#each primaryProjects as project}
             {#if project.image}
                 <a
-                    class="group grid overflow-hidden rounded-lg border border-[#27272a] bg-[#0a0a0a] transition hover:border-[#52525b] hover:bg-[#111111] lg:grid-cols-[16rem_minmax(0,1fr)]"
+                    class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
                 >
                     <div
-                        class="flex items-center border-b border-[#27272a] bg-[#050505] p-2.5 sm:p-3 lg:border-r lg:border-b-0"
+                        class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-[#27272a] bg-[#000000]"
+                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${project.image.width} / ${project.image.height};`}
                         >
                             <img
@@ -167,20 +167,20 @@
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-3">
                                     <h3
-                                        class="text-xl font-semibold tracking-tight text-[#fafafa]"
+                                        class="text-xl font-semibold tracking-tight text-ink-17"
                                     >
                                         {project.name}
                                     </h3>
                                     {#if project.language}
                                     <span
-                                        class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8]"
+                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                                     >
                                         {project.language}
                                     </span>
                                     {/if}
                                     {#if project.updated}
                                     <span
-                                        class="rounded-md border border-[#3f3f46] bg-[#151515] px-2 py-1 text-xs font-semibold text-[#d4d4d8]"
+                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                                     >
                                         {project.updated}
                                     </span>
@@ -188,7 +188,7 @@
                                 </div>
 
                                 <p
-                                    class="mt-3 max-w-2xl text-sm leading-7 text-[#a1a1aa]"
+                                    class="mt-3 max-w-2xl text-sm leading-7 text-ink-14"
                                 >
                                     {project.description}
                                 </p>
@@ -196,7 +196,7 @@
                             </div>
 
                             <ArrowUpRight
-                                class="size-5 shrink-0 text-[#a1a1aa] transition group-hover:text-[#fafafa]"
+                                class="size-5 shrink-0 text-ink-14 transition group-hover:text-ink-17"
                             />
                         </div>
 
@@ -206,7 +206,7 @@
                             <div class="flex flex-wrap gap-2">
                                 {#each project.topics as topic}
                                     <span
-                                        class="rounded-md border border-[#27272a] px-2.5 py-1 text-xs font-semibold text-[#a1a1aa]"
+                                        class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
                                     >
                                         {topic}
                                     </span>
@@ -215,7 +215,7 @@
 
                             {#if project.metrics}
                                 <div
-                                    class="ml-auto flex flex-wrap justify-end gap-x-4 gap-y-2 text-xs text-[#71717a]"
+                                    class="ml-auto flex flex-wrap justify-end gap-x-4 gap-y-2 text-xs text-ink-12"
                                 >
                                     {#each project.metrics as metric}
                                         <span class="flex items-center gap-1.5">
@@ -225,7 +225,7 @@
                                                 <Star class="size-3.5" />
                                             {/if}
                                             <strong
-                                                class="font-semibold text-[#e4e4e7]"
+                                                class="font-semibold text-ink-16"
                                             >
                                                 {metric.value}
                                             </strong>
@@ -239,7 +239,7 @@
                 </a>
             {:else}
                 <a
-                    class="group grid gap-5 rounded-lg border border-[#27272a] bg-[#0a0a0a] p-5 transition hover:border-[#52525b] hover:bg-[#111111] sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem]"
+                    class="group grid gap-5 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem]"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -247,27 +247,27 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-3">
                             <h3
-                                class="text-xl font-semibold tracking-tight text-[#fafafa]"
+                                class="text-xl font-semibold tracking-tight text-ink-17"
                             >
                                 {project.name}
                             </h3>
                             {#if project.language}
                             <span
-                                class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8]"
+                                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                             >
                                 {project.language}
                             </span>
                             {/if}
                         </div>
                         <p
-                            class="mt-3 max-w-2xl text-sm leading-7 text-[#a1a1aa]"
+                            class="mt-3 max-w-2xl text-sm leading-7 text-ink-14"
                         >
                             {project.description}
                         </p>
                         <div class="mt-4 flex flex-wrap gap-2">
                             {#each project.topics as topic}
                                 <span
-                                    class="rounded-md border border-[#27272a] px-2.5 py-1 text-xs font-semibold text-[#a1a1aa]"
+                                    class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
                                 >
                                     {topic}
                                 </span>
@@ -280,12 +280,12 @@
                         {#if project.updated}
                         <div>
                             <p
-                                class="text-xs font-bold uppercase tracking-[0.12em] text-[#71717a]"
+                                class="text-xs font-bold uppercase tracking-[0.12em] text-ink-12"
                             >
                                 Updated
                             </p>
                             <p
-                                class="mt-1 text-sm font-semibold text-[#e4e4e7]"
+                                class="mt-1 text-sm font-semibold text-ink-16"
                             >
                                 {project.updated}
                             </p>
@@ -294,19 +294,19 @@
                         {#if typeof project.stars === "number"}
                         <div class="mt-0 lg:mt-5">
                             <p
-                                class="text-xs font-bold uppercase tracking-[0.12em] text-[#71717a]"
+                                class="text-xs font-bold uppercase tracking-[0.12em] text-ink-12"
                             >
                                 Stars
                             </p>
                             <p
-                                class="mt-1 text-sm font-semibold text-[#e4e4e7]"
+                                class="mt-1 text-sm font-semibold text-ink-16"
                             >
                                 {project.stars}
                             </p>
                         </div>
                         {/if}
                         <ArrowUpRight
-                            class="mt-0 size-5 text-[#a1a1aa] transition group-hover:text-[#fafafa] lg:mt-5 lg:ml-auto"
+                            class="mt-0 size-5 text-ink-14 transition group-hover:text-ink-17 lg:mt-5 lg:ml-auto"
                         />
                     </div>
                 </a>
@@ -316,7 +316,7 @@
         <div class="grid gap-4 md:grid-cols-2">
             {#each secondaryProjects as project}
                 <a
-                    class="group rounded-lg border border-[#27272a] bg-[#0a0a0a] p-5 transition hover:border-[#52525b] hover:bg-[#111111]"
+                    class="group rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -324,32 +324,32 @@
                     <div>
                         <div class="flex items-start justify-between gap-4">
                             <h3
-                                class="text-lg font-semibold tracking-tight text-[#fafafa]"
+                                class="text-lg font-semibold tracking-tight text-ink-17"
                             >
                                 {project.name}
                             </h3>
                             <ArrowUpRight
-                                class="size-5 shrink-0 text-[#a1a1aa] transition group-hover:text-[#fafafa]"
+                                class="size-5 shrink-0 text-ink-14 transition group-hover:text-ink-17"
                             />
                         </div>
                         <p
-                            class="mt-3 line-clamp-3 text-sm leading-7 text-[#a1a1aa]"
+                            class="mt-3 line-clamp-3 text-sm leading-7 text-ink-14"
                         >
                             {project.description}
                         </p>
                     </div>
                     <div
-                        class="mt-5 flex items-center justify-between gap-3 border-t border-[#27272a] pt-4 text-sm"
+                        class="mt-5 flex items-center justify-between gap-3 border-t border-ink-9 pt-4 text-sm"
                     >
                         {#if project.language}
                         <span
-                            class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8]"
+                            class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                         >
                             {project.language}
                         </span>
                         {/if}
                         {#if project.updated}
-                        <span class="text-xs font-semibold text-[#a1a1aa]">
+                        <span class="text-xs font-semibold text-ink-14">
                             {project.updated}
                         </span>
                         {/if}

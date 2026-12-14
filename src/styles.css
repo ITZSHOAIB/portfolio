@@ -1,16 +1,59 @@
 @import 'tailwindcss';
 
-/* Desktop screens too short for the full sidebar, e.g. 1366x768 laptops. */
 @theme inline {
-  --color-accent: var(--accent);
+  --color-accent: var(--accent-ink);
 }
 
+/* Colour themes. ink-0 is the page and ink-18 the strongest contrast; each step is
+   light-dark(light value, dark value), picked by the root's color-scheme below. */
+@theme {
+  --color-ink-0: light-dark(#ffffff, #09090b);
+  --color-ink-1: light-dark(#fcfcfc, #0c0c0e);
+  --color-ink-2: light-dark(#fafafa, #0e0e10);
+  --color-ink-3: light-dark(#f8f8f9, #111113);
+  --color-ink-4: light-dark(#f4f4f5, #141416);
+  --color-ink-5: light-dark(#f2f2f4, #18181b);
+  --color-ink-6: light-dark(#ededf0, #1b1b1e);
+  --color-ink-7: light-dark(#e9e9ec, #1f1f22);
+  --color-ink-8: light-dark(#e6e6e9, #232327);
+  --color-ink-9: light-dark(#e4e4e7, #2a2a2e);
+  --color-ink-10: light-dark(#d4d4d8, #3f3f46);
+  --color-ink-11: light-dark(#a1a1aa, #52525b);
+  --color-ink-12: light-dark(#71717a, #85858e);
+  --color-ink-13: light-dark(#63636b, #8a8a93);
+  --color-ink-14: light-dark(#52525b, #a1a1aa);
+  --color-ink-15: light-dark(#3f3f46, #d4d4d8);
+  --color-ink-16: light-dark(#27272a, #e4e4e7);
+  --color-ink-17: light-dark(#09090b, #fafafa);
+  --color-ink-18: light-dark(#000000, #ffffff);
+  --color-ok: light-dark(#059669, #34d399);
+  --color-scrim: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.75));
+
+  /* Background roles. Use these, not raw ink steps, so every surface matches. */
+  --color-page: var(--color-ink-0);
+  --color-inset: var(--color-ink-1); /* recessed inside a surface: fields, image wells */
+  --color-surface: var(--color-ink-3); /* any container on the page: cards, panels, code, callouts */
+  --color-surface-hover: var(--color-ink-4);
+  --color-control: var(--color-ink-5); /* chips, tags, badges, small buttons */
+  --color-control-hover: var(--color-ink-7);
+
+  /* Two radii: md for controls, lg for containers. */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+}
+
+/* Desktop screens too short for the full sidebar, e.g. 1366x768 laptops. */
 @custom-variant short (@media (min-width: 1024px) and (max-height: 860px));
 
+/* Follows the system until the reader picks a theme; app.html restores the pick before paint. */
 :root {
   /* Overridden from site.accent in the root layout. */
-  --accent: #7dd3fc;
-  color-scheme: dark;
+  --accent: #7cc3e3;
+  /* A light accent is unreadable on white, so light mode darkens it. */
+  --accent-ink: light-dark(color-mix(in oklab, var(--accent) 45%, #000), var(--accent));
+  /* Decorative light, not text: only a touch deeper in light mode so it still reads as light. */
+  --accent-glow: light-dark(color-mix(in oklab, var(--accent) 80%, #0369a1), var(--accent));
+  color-scheme: light dark;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
@@ -18,13 +61,24 @@
   -webkit-font-smoothing: antialiased;
 }
 
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Theme menu: show the icon for the current pick, decided in CSS so it never flashes. */
+.theme-menu > svg { grid-area: 1 / 1; }
+.theme-menu:has(select:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.theme-icon-light, .theme-icon-dark { display: none; }
+:root[data-theme] .theme-icon-system { display: none; }
+:root[data-theme="light"] .theme-icon-light,
+:root[data-theme="dark"] .theme-icon-dark { display: block; }
+
 * {
   box-sizing: border-box;
 }
 
 html {
   min-width: 320px;
-  background: #000;
+  background: var(--color-page);
 }
 
 /* Lock page scroll behind an open modal dialog. */
@@ -49,34 +103,35 @@ img {
 }
 
 ::selection {
-  background: #fafafa;
-  color: #000;
+  background: var(--color-ink-17);
+  color: var(--color-ink-0);
 }
 
 .prose-post {
-  color: #d4d4d8;
+  color: var(--color-ink-15);
   font-size: 1.0625rem;
   line-height: 1.85;
 }
 .prose-post > * + * { margin-top: 1.25rem; }
-.prose-post h2 { margin-top: 2.5rem; font-size: 1.6rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: #fafafa; }
-.prose-post h3 { margin-top: 2rem; font-size: 1.25rem; font-weight: 600; color: #fafafa; }
-.prose-post strong { font-weight: 650; color: #fafafa; }
-.prose-post em { font-style: italic; color: #e4e4e7; }
-.prose-post a { color: #fafafa; text-decoration: underline; text-decoration-color: #52525b; text-underline-offset: 4px; }
-.prose-post a:hover { text-decoration-color: #a1a1aa; }
+.prose-post h2 { margin-top: 2.5rem; font-size: 1.6rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--color-ink-17); }
+.prose-post h3 { margin-top: 2rem; font-size: 1.25rem; font-weight: 600; color: var(--color-ink-17); }
+.prose-post strong { font-weight: 650; color: var(--color-ink-17); }
+.prose-post em { font-style: italic; color: var(--color-ink-16); }
+.prose-post a { color: var(--color-ink-17); text-decoration: underline; text-decoration-color: var(--color-ink-11); text-underline-offset: 4px; }
+.prose-post a:hover { text-decoration-color: var(--color-ink-14); }
 .prose-post ul, .prose-post ol { padding-left: 1.4rem; }
 .prose-post ul { list-style: disc; }
 .prose-post ol { list-style: decimal; }
 .prose-post li + li { margin-top: 0.4rem; }
-.prose-post blockquote { border-left: 2px solid #3f3f46; padding-left: 1rem; color: #a1a1aa; }
-.prose-post code { border-radius: 0.375rem; background: #111111; border: 1px solid #27272a; padding: 0.1rem 0.35rem; font-size: 0.9em; }
-.prose-post pre { overflow-x: auto; border-radius: 0.5rem; border: 1px solid #27272a; background: #0a0a0a; padding: 1rem; font-size: 0.9rem; line-height: 1.7; }
+.prose-post blockquote { border-left: 2px solid var(--color-ink-10); padding-left: 1rem; color: var(--color-ink-14); }
+.prose-post code { border-radius: var(--radius-md); background: var(--color-control); border: 1px solid var(--color-ink-9); padding: 0.1rem 0.35rem; font-size: 0.9em; }
+.prose-post pre { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-ink-9); background: var(--color-surface); padding: 1rem; font-size: 0.9rem; line-height: 1.7; }
 .prose-post pre code { border: 0; background: transparent; padding: 0; }
-.prose-post img { max-width: 100%; border-radius: 0.5rem; }
-.prose-post hr { border-color: #27272a; }
+.prose-post img { max-width: 100%; border-radius: var(--radius-lg); }
+.prose-post hr { border-color: var(--color-ink-9); }
 
-/* "Ask AI" trigger: a slow gradient light travelling around the border. */
+/* "Ask AI" trigger: an accent light travels the border at an uneven pace (a quick lap,
+   a slow drift, a near pause), so it reads as alive rather than mechanical. */
 @property --ask-ai-angle {
   syntax: "<angle>";
   initial-value: 0deg;
@@ -84,43 +139,45 @@ img {
 }
 
 .ask-ai {
-  --ask-ai-fill: #0a0a0a;
+  --ask-ai-fill: var(--color-control);
   border: 1px solid transparent;
   background:
     linear-gradient(var(--ask-ai-fill), var(--ask-ai-fill)) padding-box,
     conic-gradient(
         from var(--ask-ai-angle),
-        #27272a 0deg,
-        #a78bfa 50deg,
-        #38bdf8 100deg,
-        #27272a 150deg,
-        #27272a 360deg
+        var(--color-ink-9) 0deg,
+        var(--accent-glow) 60deg,
+        var(--color-ink-9) 120deg,
+        var(--color-ink-9) 360deg
       )
       border-box;
-  animation: ask-ai-spin 6s linear infinite;
+  animation: ask-ai-travel 11s infinite;
   transition: box-shadow 200ms ease;
 }
 
 .ask-ai svg {
-  color: #c4b5fd;
+  color: var(--accent-ink);
   transition: transform 300ms ease;
 }
 
 .ask-ai:hover,
 .ask-ai:focus-visible {
-  --ask-ai-fill: #141414;
-  box-shadow: 0 0 18px -6px rgb(167 139 250 / 0.5);
+  --ask-ai-fill: var(--color-control-hover);
+  box-shadow: 0 0 16px -6px color-mix(in srgb, var(--accent-glow) 70%, transparent);
+}
+
+/* Three laps per cycle, each at its own pace; the ends are whole turns, so it loops cleanly. */
+@keyframes ask-ai-travel {
+  0% { --ask-ai-angle: 0deg; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  22% { --ask-ai-angle: 360deg; animation-timing-function: ease-in-out; }
+  58% { --ask-ai-angle: 540deg; animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+  68% { --ask-ai-angle: 600deg; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { --ask-ai-angle: 1080deg; }
 }
 
 .ask-ai:hover svg,
 .ask-ai:focus-visible svg {
   transform: rotate(-12deg) scale(1.1);
-}
-
-@keyframes ask-ai-spin {
-  to {
-    --ask-ai-angle: 360deg;
-  }
 }
 
 /* Ask AI dialog: a short fade and lift on open. */
@@ -143,32 +200,26 @@ img {
 }
 
 .prose-post table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.6; }
-.prose-post th, .prose-post td { border: 1px solid #27272a; padding: 0.6rem 0.8rem; text-align: left; vertical-align: top; }
-.prose-post th { background: #0a0a0a; color: #fafafa; font-weight: 600; }
+.prose-post th, .prose-post td { border: 1px solid var(--color-ink-9); padding: 0.6rem 0.8rem; text-align: left; vertical-align: top; }
+.prose-post th { background: var(--color-surface); color: var(--color-ink-17); font-weight: 600; }
 
-/* Project pages: a faint glow, a soft title gradient, and a gentle entrance. */
-.project-page {
-  background:
-    radial-gradient(50rem 22rem at 50% -6rem, rgba(250, 250, 250, 0.06), transparent 70%),
-    #000000;
-}
+/* Project pages: a soft title gradient and a gentle entrance. */
 .title-gradient {
-  background: linear-gradient(180deg, #ffffff 40%, #d4d4d8 110%);
+  background: linear-gradient(180deg, var(--color-ink-18) 40%, var(--color-ink-15) 110%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .prose-post figure, .prose-post p:has(> img[src$=".svg"]) {
-  border: 1px solid #27272a;
-  border-radius: 0.75rem;
-  background: radial-gradient(30rem 10rem at 50% 0%, rgba(250, 250, 250, 0.05), transparent 70%), #050505;
+  border: 1px solid var(--color-ink-9);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   padding: 1rem;
 }
 .prose-post img[src$=".svg"] { width: 100%; border-radius: 0; }
 .prose-post tbody tr { transition: background-color 150ms; }
-.prose-post tbody tr:hover { background: #0d0d0d; }
+.prose-post tbody tr:hover { background: var(--color-surface-hover); }
 .prose-post a { transition: text-decoration-color 150ms; }
-.prose-post pre { background: linear-gradient(180deg, #0d0d0d, #0a0a0a); }
 
 @keyframes reveal-up {
   from { opacity: 0; transform: translateY(10px); }

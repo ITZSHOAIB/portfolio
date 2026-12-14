@@ -78,7 +78,7 @@
 <BlogShell page="blog" width="max-w-4xl">
   <section class="blog-reveal">
     <h1 class="blog-title text-3xl font-semibold tracking-tight sm:text-5xl">Blog</h1>
-    <p class="mt-4 max-w-3xl text-lg leading-8 text-[#a1a1aa]">{description}</p>
+    <p class="mt-4 max-w-3xl text-lg leading-8 text-ink-14">{description}</p>
     <FeedLinks origin={data.site.url} />
 
     {#if ready && data.posts.length > 1}
@@ -88,8 +88,8 @@
         {#each data.tags as { tag, slug, count }}
           <li>
             <a
-              class="rounded-md border border-[#27272a] bg-[#111111] px-2.5 py-1 text-xs font-semibold text-[#d4d4d8] transition hover:border-[#52525b]"
-              href={`/tags/${slug}`}>{tag} <span class="text-[#8a8a93]">{count}</span></a
+              class="rounded-md border border-ink-9 bg-control px-2.5 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
+              href={`/tags/${slug}`}>{tag} <span class="text-ink-13">{count}</span></a
             >
           </li>
         {/each}
@@ -102,7 +102,7 @@
       {/if}
       {#each groups as group}
         <section aria-labelledby={`year-${group.year}`}>
-          <h2 id={`year-${group.year}`} class="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-[#8a8a93]">
+          <h2 id={`year-${group.year}`} class="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-ink-13">
             {group.year}
           </h2>
           <div class="grid gap-4 md:grid-cols-2">
@@ -112,7 +112,7 @@
           </div>
         </section>
       {:else}
-        <div class="rounded-lg border border-[#27272a] bg-[#0a0a0a] p-6 text-[#a1a1aa]">
+        <div class="rounded-lg border border-ink-9 bg-surface p-6 text-ink-14">
           {#if filtering}
             No posts match.
             <button type="button" class="font-medium text-accent underline underline-offset-4" onclick={() => (filter = { ...emptyFilter })}>Clear the filters</button>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowLeft, ArrowUpRight } from "@lucide/svelte";
+  import ThemeMenu from "$lib/components/ThemeMenu.svelte";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -37,25 +38,28 @@
   {@html jsonLdScript}
 </svelte:head>
 
-<div class="project-page min-h-screen bg-[#000000] text-[#fafafa]">
-  <header class="border-b border-[#27272a]">
+<div class="project-page min-h-screen bg-page text-ink-17">
+  <header class="border-b border-ink-9">
     <div class="mx-auto flex min-h-16 max-w-3xl items-center justify-between px-4">
       <a
-        class="inline-flex items-center gap-2 text-sm font-medium text-[#a1a1aa] transition hover:text-[#fafafa]"
+        class="inline-flex items-center gap-2 text-sm font-medium text-ink-14 transition hover:text-ink-17"
         href="/#projects"
       >
         <ArrowLeft class="size-4" />
         {data.site.name}
       </a>
-      <a
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-[#a1a1aa] transition hover:text-[#fafafa]"
-        href={data.project.repo}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        GitHub
-        <ArrowUpRight class="size-4" />
-      </a>
+      <div class="flex items-center gap-4">
+        <ThemeMenu class="-mx-1.5" />
+        <a
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-14 transition hover:text-ink-17"
+          href={data.project.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+          <ArrowUpRight class="size-4" />
+        </a>
+      </div>
     </div>
   </header>
 
@@ -64,7 +68,7 @@
       <h1 class="title-gradient text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
         {data.project.title}
       </h1>
-      <p class="mt-4 text-lg leading-8 text-[#a1a1aa]">{data.project.description}</p>
+      <p class="mt-4 text-lg leading-8 text-ink-14">{data.project.description}</p>
 
       <div class="prose-post mt-10">
         {@html data.html}

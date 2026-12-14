@@ -20,13 +20,13 @@
 
 <BlogShell>
   <section class="blog-reveal">
-    <p class="text-sm font-semibold uppercase tracking-[0.14em] text-[#a1a1aa]">
-      <a class="transition hover:text-[#fafafa]" href="/blog">Blog</a> / Tag
+    <p class="text-sm font-semibold uppercase tracking-[0.14em] text-ink-14">
+      <a class="transition hover:text-ink-17" href="/blog">Blog</a> / Tag
     </p>
     <h1 class="blog-title mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
       {data.tag}
     </h1>
-    <p class="mt-4 text-lg leading-8 text-[#a1a1aa]">{description}</p>
+    <p class="mt-4 text-lg leading-8 text-ink-14">{description}</p>
 
     <div class="mt-10 grid gap-4">
       {#each data.posts as post}

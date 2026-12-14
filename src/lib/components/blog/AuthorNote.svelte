@@ -5,7 +5,7 @@
 
 <section class="author-note" aria-label="About the author">
   <img
-    class="size-14 shrink-0 rounded-xl object-cover"
+    class="size-14 shrink-0 rounded-lg object-cover"
     src={site.profileImage.path}
     alt={site.profileImage.alt}
     width="56"
@@ -13,8 +13,8 @@
     loading="lazy"
   />
   <div class="min-w-0">
-    <p class="font-semibold text-[#fafafa]">{profile.name}</p>
-    <p class="mt-1 text-sm leading-6 text-[#a1a1aa]">
+    <p class="font-semibold text-ink-17">{profile.name}</p>
+    <p class="mt-1 text-sm leading-6 text-ink-14">
       {profile.role} building {profile.focus.charAt(0).toLowerCase()}{profile.focus.slice(1)}
       {profile.writing}
     </p>

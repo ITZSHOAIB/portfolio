@@ -92,13 +92,13 @@
 {#snippet copyButton(id: string, value: string, label: string)}
   <button
     type="button"
-    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-[#27272a] text-[#a1a1aa] transition hover:border-[#52525b] hover:text-[#fafafa]"
+    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-ink-9 text-ink-14 transition hover:border-ink-11 hover:text-ink-17"
     onclick={() => copy(id, value)}
     aria-label={copied === id ? "Copied" : label}
     title={copied === id ? "Copied" : label}
   >
     {#if copied === id}
-      <Check class="size-3.5 text-emerald-400" />
+      <Check class="size-3.5 text-ok" />
     {:else}
       <Copy class="size-3.5" />
     {/if}
@@ -109,22 +109,22 @@
   bind:this={dialog}
   onclick={closeOnBackdrop}
   aria-labelledby="ask-ai-title"
-  class="ask-ai-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-lg border border-[#27272a] bg-[#0a0a0a] p-0 text-[#fafafa] [scrollbar-color:#27272a_transparent] [scrollbar-width:thin] backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+  class="ask-ai-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-lg border border-ink-9 bg-surface p-0 text-ink-17 [scrollbar-color:var(--color-ink-9)_transparent] [scrollbar-width:thin] backdrop:bg-scrim backdrop:backdrop-blur-sm"
 >
   <div class="p-5 sm:p-6">
     <div class="flex items-start justify-between gap-4">
       <div>
         <h2 id="ask-ai-title" class="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <Sparkles class="size-4 text-[#c4b5fd]" />
+          <Sparkles class="size-4 text-lilac" />
           Ask AI about me
         </h2>
-        <p class="mt-1 text-sm leading-6 text-[#a1a1aa]">
+        <p class="mt-1 text-sm leading-6 text-ink-14">
           Opens your assistant with my portfolio as context. Pick a question, then a tool.
         </p>
       </div>
       <button
         type="button"
-        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[#a1a1aa] transition hover:bg-[#18181b] hover:text-[#fafafa]"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-14 transition hover:bg-control-hover hover:text-ink-17"
         onclick={() => dialog.close()}
         aria-label="Close"
       >
@@ -134,13 +134,13 @@
 
     <fieldset class="mt-5">
       <legend class="sr-only">Question</legend>
-      <div class="grid grid-cols-2 gap-1 rounded-lg border border-[#27272a] bg-[#050505] p-1 sm:grid-cols-4">
+      <div class="grid grid-cols-2 gap-1 rounded-lg border border-ink-9 bg-inset p-1 sm:grid-cols-4">
         {#each questions as q}
           <label
-            class="cursor-pointer rounded-md px-2 py-2 text-center text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#52525b] {selected ===
+            class="cursor-pointer rounded-md px-2 py-2 text-center text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink-11 {selected ===
             q.id
-              ? 'bg-[#fafafa] text-black'
-              : 'text-[#a1a1aa] hover:bg-[#18181b] hover:text-[#fafafa]'}"
+              ? 'bg-ink-17 text-ink-0'
+              : 'text-ink-14 hover:bg-control-hover hover:text-ink-17'}"
           >
             <input class="sr-only" type="radio" name="ask-ai-question" value={q.id} bind:group={selected} />
             {q.label}
@@ -151,11 +151,11 @@
 
     {#if selected === "fit"}
       <label class="mt-4 block">
-        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-[#a1a1aa]">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-14">
           Job posting
         </span>
         <textarea
-          class="mt-2 block h-28 w-full resize-y rounded-md border border-[#27272a] bg-[#050505] p-3 text-sm leading-6 text-[#e4e4e7] placeholder:text-[#52525b] focus:border-[#52525b] focus:outline-none"
+          class="mt-2 block h-28 w-full resize-y rounded-md border border-ink-9 bg-inset p-3 text-sm leading-6 text-ink-16 placeholder:text-ink-11 focus:border-ink-11 focus:outline-none"
           placeholder="Paste the job description here"
           bind:value={posting}
         ></textarea>
@@ -166,7 +166,7 @@
       {#each providers as provider}
         {@const disabled = isDisabled(provider.prefills)}
         <a
-          class="inline-flex items-center justify-center gap-2 rounded-md bg-[#fafafa] px-3 py-2.5 text-sm font-bold text-black transition hover:bg-[#e4e4e7] {disabled
+          class="inline-flex items-center justify-center gap-2 rounded-md bg-ink-17 px-3 py-2.5 text-sm font-bold text-ink-0 transition hover:bg-ink-16 {disabled
             ? 'pointer-events-none opacity-40'
             : ''}"
           href={provider.href(prompt)}
@@ -182,11 +182,11 @@
             <path fill={provider.color} d={provider.path}></path>
           </svg>
           {provider.name}
-          <ArrowUpRight class="hidden size-3.5 text-[#71717a] sm:block" />
+          <ArrowUpRight class="hidden size-3.5 text-ink-12 sm:block" />
         </a>
       {/each}
     </div>
-    <p class="mt-2 min-h-4 text-xs text-[#71717a]" aria-live="polite">
+    <p class="mt-2 min-h-4 text-xs text-ink-12" aria-live="polite">
       {#if needsPosting}
         Paste a job posting first.
       {:else if copied === "Gemini"}
@@ -198,10 +198,10 @@
       {/if}
     </p>
 
-    <div class="mt-4 rounded-md border border-[#27272a] bg-[#050505] p-3">
-      <p class="text-xs font-medium text-[#71717a]">Using another AI? Copy this prompt.</p>
+    <div class="mt-4 rounded-md border border-ink-9 bg-inset p-3">
+      <p class="text-xs font-medium text-ink-12">Using another AI? Copy this prompt.</p>
       <div class="mt-2 flex items-start gap-3">
-        <p class="min-w-0 flex-1 whitespace-pre-line text-sm leading-6 text-[#a1a1aa] [overflow-wrap:anywhere] line-clamp-4">
+        <p class="min-w-0 flex-1 whitespace-pre-line text-sm leading-6 text-ink-14 [overflow-wrap:anywhere] line-clamp-4">
           {prompt}
         </p>
         {@render copyButton("prompt", prompt, "Copy prompt")}
@@ -209,40 +209,40 @@
     </div>
 
     {#if mcp}
-    <details class="group mt-6 border-t border-[#27272a] pt-4">
+    <details class="group mt-6 border-t border-ink-9 pt-4">
       <summary
-        class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-[#d4d4d8] hover:text-[#fafafa] [&::-webkit-details-marker]:hidden"
+        class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-ink-15 hover:text-ink-17 [&::-webkit-details-marker]:hidden"
       >
         For developers: MCP server and llms.txt
-        <ChevronDown class="size-4 text-[#71717a] transition group-open:rotate-180" />
+        <ChevronDown class="size-4 text-ink-12 transition group-open:rotate-180" />
       </summary>
 
-      <div class="mt-4 space-y-4 text-sm text-[#a1a1aa]">
+      <div class="mt-4 space-y-4 text-sm text-ink-14">
         <p class="leading-6">
           This portfolio is also a read-only MCP server. Add it to Claude Code and your
           agent can search my work or compare it with a posting.
         </p>
         <div
-          class="flex items-center gap-3 rounded-md border border-[#27272a] bg-[#050505] py-2 pl-3 pr-2"
+          class="flex items-center gap-3 rounded-md border border-ink-9 bg-inset py-2 pl-3 pr-2"
         >
-          <code class="min-w-0 flex-1 font-mono text-xs leading-5 text-[#e4e4e7] [overflow-wrap:anywhere]">
-            <span class="mr-1.5 select-none text-[#52525b]">$</span>{command}
+          <code class="min-w-0 flex-1 font-mono text-xs leading-5 text-ink-16 [overflow-wrap:anywhere]">
+            <span class="mr-1.5 select-none text-ink-11">$</span>{command}
           </code>
           {@render copyButton("command", command, "Copy command")}
         </div>
-        <p class="font-mono text-xs leading-5 text-[#71717a]">
+        <p class="font-mono text-xs leading-5 text-ink-12">
           search_portfolio · compare_with_job_posting · get_experience · get_selected_work
           · get_projects · get_skills · get_profile · get_contact
         </p>
         <p>
-          Other clients: <code class="font-mono text-xs text-[#d4d4d8]">{mcpUrl}</code> (Streamable
+          Other clients: <code class="font-mono text-xs text-ink-15">{mcpUrl}</code> (Streamable
           HTTP). Plain text:
           <a
-            class="font-medium text-[#e4e4e7] underline decoration-[#3f3f46] underline-offset-4 hover:decoration-[#a1a1aa]"
+            class="font-medium text-ink-16 underline decoration-ink-10 underline-offset-4 hover:decoration-ink-14"
             href="/llms.txt">llms.txt</a
           >,
           <a
-            class="font-medium text-[#e4e4e7] underline decoration-[#3f3f46] underline-offset-4 hover:decoration-[#a1a1aa]"
+            class="font-medium text-ink-16 underline decoration-ink-10 underline-offset-4 hover:decoration-ink-14"
             href="/llms-full.txt">llms-full.txt</a
           >.
         </p>
