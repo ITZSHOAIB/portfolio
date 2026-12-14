@@ -30,8 +30,8 @@
     {#each items as item}
       <li class={item.depth === 3 ? "pl-4" : ""}>
         <a
-          class={`block leading-snug transition hover:text-[#fafafa] ${
-            active === item.id ? "text-[#fafafa]" : "text-[#8a8a93]"
+          class={`block leading-snug transition hover:text-ink-17 ${
+            active === item.id ? "text-ink-17" : "text-ink-13"
           }`}
           aria-current={active === item.id ? "location" : undefined}
           href={`#${item.id}`}>{item.text}</a
@@ -43,15 +43,15 @@
 
 {#if items.length > 1}
   {#if variant === "inline"}
-    <details class="rounded-lg border border-[#27272a] bg-[#0a0a0a] p-4">
-      <summary class="cursor-pointer text-sm font-semibold text-[#d4d4d8]">
+    <details class="rounded-lg border border-ink-9 bg-ink-3 p-4">
+      <summary class="cursor-pointer text-sm font-semibold text-ink-15">
         On this page
       </summary>
       <div class="mt-3">{@render list()}</div>
     </details>
   {:else}
     <nav aria-label="On this page">
-      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#a1a1aa]">
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-14">
         On this page
       </p>
       {@render list()}

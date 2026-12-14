@@ -75,7 +75,11 @@ export async function renderMarkdown(
     // The blog page loads the tab script and styles; an inline <script> in {@html} would not run.
     .use(rehypeCodeGroup, { assets: "none" })
     .use(rehypeFeedCodeGroups(mode))
-    .use(rehypeShiki, { theme: "github-dark-default" })
+    // Token colours follow the page's color-scheme.
+    .use(rehypeShiki, {
+      themes: { light: "github-light-default", dark: "github-dark-default" },
+      defaultColor: "light-dark()",
+    })
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(markdown);
 

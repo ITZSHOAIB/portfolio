@@ -13,8 +13,8 @@
     loading="lazy"
   />
   <div class="min-w-0">
-    <p class="font-semibold text-[#fafafa]">{profile.name}</p>
-    <p class="mt-1 text-sm leading-6 text-[#a1a1aa]">
+    <p class="font-semibold text-ink-17">{profile.name}</p>
+    <p class="mt-1 text-sm leading-6 text-ink-14">
       {profile.role} building {profile.focus.charAt(0).toLowerCase()}{profile.focus.slice(1)}
       {profile.writing}
     </p>

@@ -6,6 +6,7 @@
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
+    import ThemeToggle from "$lib/components/ThemeToggle.svelte";
     import BlogSection from "$lib/components/BlogSection.svelte";
     import type { PageData } from "./$types";
 
@@ -225,7 +226,7 @@
     <meta name="twitter:image:width" content={String(data.site.image.width)} />
     <meta name="twitter:image:height" content={String(data.site.image.height)} />
     <meta name="theme-color" content={data.site.themeColor} />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     {@html jsonLdScript}
     {#if data.site.analyticsToken}
         <script
@@ -236,9 +237,9 @@
     {/if}
 </svelte:head>
 
-<div class="min-h-screen bg-[#000000] text-[#fafafa]">
+<div class="min-h-screen bg-ink-0 text-ink-17">
     <header
-        class="sticky top-0 z-40 border-b border-[#27272a] bg-[#000000]/88 backdrop-blur-xl lg:hidden"
+        class="sticky top-0 z-40 border-b border-ink-9 bg-ink-0/88 backdrop-blur-xl lg:hidden"
     >
         <div
             class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4"
@@ -247,16 +248,17 @@
                 >{data.profile.name}</a
             >
             <div class="flex items-center gap-3">
+                <ThemeToggle />
                 {#if data.blog.enabled}
                     <a
-                        class="text-sm font-semibold text-[#d4d4d8] transition hover:text-[#fafafa]"
+                        class="text-sm font-semibold text-ink-15 transition hover:text-ink-17"
                         href="/blog">Blog</a
                     >
                 {/if}
                 {#if data.site.features.askAi}
                     <button
                         type="button"
-                        class="ask-ai inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-sm! font-bold text-[#fafafa]"
+                        class="ask-ai inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-sm! font-bold text-ink-17"
                         onclick={() => askAi?.open()}
                         aria-haspopup="dialog"
                     >

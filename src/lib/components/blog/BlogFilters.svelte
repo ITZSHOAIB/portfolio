@@ -24,9 +24,9 @@
   const activeCount = $derived((filter.tag ? 1 : 0) + (filter.project ? 1 : 0));
 
   const chip =
-    "rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:border-[#52525b]";
+    "rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:border-ink-11";
   const on = "border-accent bg-accent/10 text-accent";
-  const off = "border-[#27272a] bg-[#111111] text-[#d4d4d8]";
+  const off = "border-ink-9 bg-ink-5 text-ink-15";
 </script>
 
 <div class="mt-6 grid gap-3 sm:mt-8 sm:gap-4" role="search">
@@ -34,7 +34,7 @@
   <div class="relative min-w-0 flex-1">
     <label class="sr-only" for="blog-search">Search posts</label>
     <Search
-      class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8a8a93]"
+      class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-13"
       aria-hidden="true"
     />
     <input
@@ -43,12 +43,12 @@
       bind:value={filter.q}
       placeholder="Search posts"
       autocomplete="off"
-      class="w-full rounded-lg border border-[#27272a] bg-[#0a0a0a] py-2.5 pl-10 pr-3 text-sm text-[#fafafa] placeholder:text-[#8a8a93] transition hover:border-[#52525b]"
+      class="w-full rounded-lg border border-ink-9 bg-ink-3 py-2.5 pl-10 pr-3 text-sm text-ink-17 placeholder:text-ink-13 transition hover:border-ink-11"
     />
   </div>
   <button
     type="button"
-    class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#27272a] bg-[#0a0a0a] px-3.5 text-sm font-medium text-[#d4d4d8] transition hover:border-[#52525b] sm:hidden"
+    class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-ink-9 bg-ink-3 px-3.5 text-sm font-medium text-ink-15 transition hover:border-ink-11 sm:hidden"
     aria-expanded={open}
     aria-controls="blog-filter-chips"
     onclick={() => (open = !open)}
@@ -56,7 +56,7 @@
     <SlidersHorizontal class="size-4" aria-hidden="true" />
     Filters
     {#if activeCount}
-      <span class="rounded-full bg-accent px-1.5 text-xs font-semibold text-[#000000]">{activeCount}</span>
+      <span class="rounded-full bg-accent px-1.5 text-xs font-semibold text-ink-0">{activeCount}</span>
     {/if}
   </button>
   </div>
@@ -77,7 +77,7 @@
 
   {#if projects.length}
     <div class="flex flex-wrap items-center gap-2" aria-label="Filter by project" role="group">
-      <span class="text-xs font-semibold uppercase tracking-[0.12em] text-[#8a8a93]">Project</span>
+      <span class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-13">Project</span>
       {#each projects as project}
         <button
           type="button"
@@ -93,14 +93,14 @@
   </div>
 
   <!-- Only takes space while a filter is active; the live region stays mounted so changes are announced. -->
-  <div class={`items-center justify-between gap-3 text-sm text-[#a1a1aa] ${filtering ? "flex min-h-6" : "sr-only"}`}>
+  <div class={`items-center justify-between gap-3 text-sm text-ink-14 ${filtering ? "flex min-h-6" : "sr-only"}`}>
     <p aria-live="polite">
       {#if filtering}Showing {shown} of {total} {total === 1 ? "post" : "posts"}{/if}
     </p>
     {#if filtering}
       <button
         type="button"
-        class="inline-flex items-center gap-1 font-medium text-[#d4d4d8] transition hover:text-[#fafafa]"
+        class="inline-flex items-center gap-1 font-medium text-ink-15 transition hover:text-ink-17"
         onclick={() => (filter = { q: "", tag: "", project: "" })}
       >
         <X class="size-3.5" aria-hidden="true" /> Clear

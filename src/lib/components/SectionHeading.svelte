@@ -13,7 +13,7 @@
 </script>
 
 <div class={`${compact ? "mb-8" : "mb-10"} grid gap-4 lg:grid-cols-[14rem_1fr]`}>
-  <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#a1a1aa]">
+  <p class="text-sm font-bold uppercase tracking-[0.14em] text-ink-14">
     {eyebrow}
   </p>
   <div>
@@ -23,7 +23,7 @@
       {title}
     </h2>
     {#if description}
-      <p class="mt-4 max-w-2xl text-base leading-7 text-[#a1a1aa]">
+      <p class="mt-4 max-w-2xl text-base leading-7 text-ink-14">
         {description}
       </p>
     {/if}

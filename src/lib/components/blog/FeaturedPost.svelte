@@ -8,7 +8,7 @@
 </script>
 
 <article
-  class="group relative rounded-lg border border-[#27272a] bg-[#0a0a0a] transition hover:border-[#52525b] hover:bg-[#111111] p-5 sm:p-6 md:grid md:grid-cols-[1.3fr_1fr] md:items-center md:gap-8"
+  class="group relative rounded-lg border border-ink-9 bg-ink-3 transition hover:border-ink-11 hover:bg-ink-5 p-5 sm:p-6 md:grid md:grid-cols-[1.3fr_1fr] md:items-center md:gap-8"
 >
   {#if post.cover}
     <img
@@ -21,7 +21,7 @@
     />
   {/if}
   <div class="mt-5 md:mt-0">
-    <p class="flex flex-wrap items-center gap-x-2 text-sm text-[#a1a1aa]">
+    <p class="flex flex-wrap items-center gap-x-2 text-sm text-ink-14">
       <span class="rounded-md bg-accent/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-accent">Latest</span>
       <time datetime={post.published}>{formatDate(post.published)}</time>
       <span aria-hidden="true">·</span>
@@ -32,17 +32,17 @@
         <a class="after:absolute after:inset-0" href={`/blog/${post.slug}`}>{post.title}</a>
       </h2>
       <ArrowUpRight
-        class="mt-1 size-6 shrink-0 text-[#a1a1aa] transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#fafafa]"
+        class="mt-1 size-6 shrink-0 text-ink-14 transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-17"
         aria-hidden="true"
       />
     </div>
-    <p class="mt-3 max-w-2xl leading-7 text-[#a1a1aa]">{post.description}</p>
+    <p class="mt-3 max-w-2xl leading-7 text-ink-14">{post.description}</p>
     {#if post.tags.length}
       <ul class="relative mt-4 flex flex-wrap gap-2">
         {#each post.tags as tag}
           <li>
             <a
-              class="rounded-md border border-[#27272a] bg-[#111111] px-2 py-1 text-xs font-semibold text-[#d4d4d8] transition hover:border-[#52525b]"
+              class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
               href={`/tags/${tagSlug(tag)}`}>{tag}</a
             >
           </li>

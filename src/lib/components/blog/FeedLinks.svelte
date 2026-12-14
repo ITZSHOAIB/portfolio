@@ -26,10 +26,10 @@
     timer = setTimeout(() => (copied = false), 2000);
   }
 
-  const link = "font-medium text-[#d4d4d8] transition hover:text-[#fafafa]";
+  const link = "font-medium text-ink-15 transition hover:text-ink-17";
 </script>
 
-<p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#a1a1aa]">
+<p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-14">
   <a class={`inline-flex items-center gap-1.5 ${link}`} href="/rss.xml">
     <Rss class="size-3.5" aria-hidden="true" /> RSS feed
   </a>
