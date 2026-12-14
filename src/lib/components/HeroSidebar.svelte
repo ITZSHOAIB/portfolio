@@ -22,7 +22,7 @@
 </script>
 
 <aside
-    class="border-b border-ink-9 bg-ink-1 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto [scrollbar-color:var(--color-ink-9)_transparent] [scrollbar-width:thin] lg:border-b-0 lg:border-r"
+    class="border-b border-ink-9 bg-page lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto [scrollbar-color:var(--color-ink-9)_transparent] [scrollbar-width:thin] lg:border-b-0 lg:border-r"
 >
     <div class="flex h-full flex-col justify-between">
         <div>
@@ -62,7 +62,7 @@
                     class="mt-7 flex items-center gap-4 border-t border-ink-9 pt-7 short:mt-5 short:pt-5"
                 >
                     <img
-                        class="size-26 rounded-2xl object-cover short:size-20"
+                        class="size-26 rounded-lg object-cover short:size-20"
                         src={site.profileImage.path}
                         alt={`Portrait of ${profile.name}`}
                     />
@@ -90,7 +90,7 @@
 
                 {#if openToWorkText}
                     <p
-                        class="mt-7 short:mt-5 inline-flex items-center gap-2 rounded-md border border-ink-9 bg-ink-3 px-3 py-2 text-sm font-medium text-ink-16"
+                        class="mt-7 short:mt-5 inline-flex items-center gap-2 rounded-md border border-ink-9 bg-control px-3 py-2 text-sm font-medium text-ink-16"
                     >
                         <span
                             class="size-2 rounded-full bg-ok"
@@ -111,7 +111,7 @@
                         Get in touch
                     </a>
                     <a
-                        class="inline-flex items-center gap-2 rounded-md border border-ink-9 px-3 py-2.5 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-ink-3"
+                        class="inline-flex items-center gap-2 rounded-md border border-ink-9 px-3 py-2.5 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                         href="/resume.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -120,7 +120,7 @@
                         Resume
                     </a>
                     <a
-                        class="inline-flex items-center justify-center rounded-md border border-ink-9 px-3 py-2.5 text-ink-16 transition hover:border-ink-11 hover:bg-ink-3"
+                        class="inline-flex items-center justify-center rounded-md border border-ink-9 px-3 py-2.5 text-ink-16 transition hover:border-ink-11 hover:bg-control"
                         href="/resume.pdf"
                         download
                         aria-label="Download resume"
@@ -130,7 +130,7 @@
                     </a>
                     {#if hasBlog}
                         <a
-                            class="inline-flex items-center gap-2 rounded-md border border-ink-9 px-3 py-2.5 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-ink-3"
+                            class="inline-flex items-center gap-2 rounded-md border border-ink-9 px-3 py-2.5 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                             href="/blog"
                         >
                             <BookOpen class="size-4" />
@@ -161,7 +161,7 @@
                 >
                     {#each profile.links as link}
                         <a
-                            class="inline-flex size-10 items-center justify-center rounded-md border border-ink-9 bg-ink-3 transition hover:border-ink-11 hover:bg-ink-5"
+                            class="inline-flex size-10 items-center justify-center rounded-md border border-ink-9 bg-control transition hover:border-ink-11 hover:bg-control-hover"
                             href={link.href}
                             target={link.href.startsWith("http")
                                 ? "_blank"

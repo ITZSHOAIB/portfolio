@@ -55,7 +55,8 @@
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
-  <meta name="theme-color" content={site.themeColor} />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content={site.themeColor} />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
   <link rel="canonical" href={url} />
   <link
     rel="alternate"

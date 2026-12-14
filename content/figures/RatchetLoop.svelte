@@ -84,18 +84,18 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    border: 1px solid #27272a;
+    border: 1px solid var(--color-ink-9);
     border-radius: 0.6rem;
-    background: #0a0a0a;
+    background: var(--color-ink-3);
     padding: 0.7rem 0.8rem;
     font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.25;
-    color: #a1a1aa;
+    color: var(--color-ink-14);
     transition: border-color 300ms, background-color 300ms, color 300ms;
   }
-  .ratchet-step.done { color: #d4d4d8; }
-  .ratchet-step.active { border-color: #7dd3fc; background: rgba(125, 211, 252, 0.07); color: #fafafa; }
+  .ratchet-step.done { color: var(--color-ink-15); }
+  .ratchet-step.active { border-color: var(--accent-ink); background: color-mix(in srgb, var(--accent-ink) 7%, transparent); color: var(--color-ink-17); }
   .ratchet-num {
     flex: none;
     display: grid;
@@ -103,17 +103,17 @@
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 999px;
-    background: #27272a;
+    background: var(--color-ink-9);
     font-size: 0.75rem;
-    color: #d4d4d8;
+    color: var(--color-ink-15);
     transition: background-color 300ms, color 300ms;
   }
-  .ratchet-step.active .ratchet-num { background: #7dd3fc; color: #000000; }
+  .ratchet-step.active .ratchet-num { background: var(--accent-ink); color: var(--color-ink-0); }
   .ratchet-return, :global(.ratchet-next) { display: none; }
-  .return-line, .return-head { fill: none; stroke: #3f3f46; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .return-line, .return-head { fill: none; stroke: var(--color-ink-10); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .return-pulse {
     fill: none;
-    stroke: #7dd3fc;
+    stroke: var(--accent-ink);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 0.14 1;
@@ -136,18 +136,18 @@
       width: 1rem;
       height: 1rem;
       transform: translateY(-50%);
-      color: #52525b;
+      color: var(--color-ink-11);
     }
-    .ratchet-step.done :global(.ratchet-next) { color: #7dd3fc; }
+    .ratchet-step.done :global(.ratchet-next) { color: var(--accent-ink); }
   }
   .ratchet-detail {
     min-height: 3.5rem;
     margin-top: 0.75rem;
-    border-top: 1px solid #27272a;
+    border-top: 1px solid var(--color-ink-9);
     padding-top: 0.9rem;
     font-size: 0.925rem;
     line-height: 1.65;
-    color: #d4d4d8;
+    color: var(--color-ink-15);
   }
   .ratchet-detail-text { animation: detail-in 300ms ease-out; }
   @keyframes detail-in {
@@ -158,14 +158,14 @@
     display: grid;
     gap: 0.4rem;
     margin: 0.75rem 0 0;
-    border-top: 1px solid #27272a;
+    border-top: 1px solid var(--color-ink-9);
     padding: 0.9rem 0 0;
     list-style: none;
     font-size: 0.9rem;
     line-height: 1.6;
-    color: #a1a1aa;
+    color: var(--color-ink-14);
   }
-  .ratchet-list strong { color: #fafafa; }
+  .ratchet-list strong { color: var(--color-ink-17); }
   @media (prefers-reduced-motion: reduce) {
     .return-pulse, .ratchet-detail-text { animation: none; }
     .ratchet-step, .ratchet-num { transition: none; }

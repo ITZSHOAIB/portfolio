@@ -14,7 +14,7 @@
   <div class="mt-4 grid gap-3 sm:grid-cols-2">
     {#each projects as project}
       <a
-        class="group rounded-lg border border-ink-9 bg-ink-3 p-4 transition hover:border-ink-11 hover:bg-ink-5"
+        class="group rounded-lg border border-ink-9 bg-surface p-4 transition hover:border-ink-11 hover:bg-surface-hover"
         href={link(project)}
         target={project.page ? undefined : "_blank"}
         rel={project.page ? undefined : "noopener noreferrer"}

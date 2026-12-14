@@ -106,11 +106,11 @@
     <div class="anatomy-detail">
       {#key active}
         <div class="anatomy-detail-body">
-          <p class="flex items-center gap-2 text-base font-semibold text-[#fafafa]">
-            <part.icon class="size-4 text-[#7dd3fc]" aria-hidden="true" />{part.label}
+          <p class="flex items-center gap-2 text-base font-semibold text-ink-17">
+            <part.icon class="size-4 text-accent" aria-hidden="true" />{part.label}
           </p>
-          <p class="mt-1 text-sm leading-6 text-[#a1a1aa]">{part.why}</p>
-          <p class="mt-1 text-sm leading-6 text-[#8a8a93]">{part.examples}</p>
+          <p class="mt-1 text-sm leading-6 text-ink-14">{part.why}</p>
+          <p class="mt-1 text-sm leading-6 text-ink-13">{part.examples}</p>
         </div>
         <span class="anatomy-progress" aria-hidden="true"></span>
       {/key}
@@ -123,9 +123,9 @@
     position: relative;
     display: grid;
     padding: 2.4rem 0.75rem 1rem;
-    border: 1px solid #1f1f23;
+    border: 1px solid var(--color-ink-8);
     border-radius: 0.875rem;
-    background: #050505;
+    background: var(--color-ink-1);
   }
   .anatomy-frame-label {
     position: absolute;
@@ -135,7 +135,7 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #8a8a93;
+    color: var(--color-ink-13);
   }
   .anatomy-row {
     display: grid;
@@ -147,20 +147,20 @@
     flex-direction: column;
     align-items: center;
     gap: 0.35rem;
-    border: 1px solid #27272a;
+    border: 1px solid var(--color-ink-9);
     border-radius: 0.5rem;
-    background: #0a0a0a;
+    background: var(--color-ink-3);
     padding: 0.65rem 0.25rem;
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.2;
-    color: #a1a1aa;
+    color: var(--color-ink-14);
     transition: border-color 300ms, background-color 300ms, color 300ms;
   }
   .anatomy-part.active {
-    border-color: #7dd3fc;
-    background: rgba(125, 211, 252, 0.07);
-    color: #fafafa;
+    border-color: var(--accent-ink);
+    background: color-mix(in srgb, var(--accent-ink) 7%, transparent);
+    color: var(--color-ink-17);
   }
   .anatomy-wires {
     display: block;
@@ -171,16 +171,16 @@
   .anatomy-wires.flip { transform: scaleY(-1); }
   .wire {
     fill: none;
-    stroke: #3f3f46;
+    stroke: var(--color-ink-10);
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
     transition: stroke 300ms;
   }
-  .wire-on { stroke: #7dd3fc; }
+  .wire-on { stroke: var(--accent-ink); }
   /* A short bright segment travels from the part to the model. */
   .wire-pulse {
     fill: none;
-    stroke: #e0f5ff;
+    stroke: light-dark(#075985, #e0f5ff);
     stroke-width: 2.5;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
@@ -196,18 +196,18 @@
     display: grid;
     place-items: center;
     width: min(13rem, 62%);
-    border: 1px solid #7dd3fc;
+    border: 1px solid var(--accent-ink);
     border-radius: 999px;
-    background: #0b1a22;
+    background: color-mix(in srgb, var(--accent-ink) 12%, var(--color-surface));
     padding: 0.7rem 1rem;
     font-weight: 700;
-    color: #fafafa;
+    color: var(--color-ink-17);
   }
   .anatomy-detail {
     position: relative;
     margin-top: 1rem;
     min-height: 6.5rem;
-    border-top: 1px solid #27272a;
+    border-top: 1px solid var(--color-ink-9);
     padding-top: 1rem;
   }
   .anatomy-detail-body { animation: detail-in 300ms ease-out; }
@@ -222,7 +222,7 @@
     left: 0;
     height: 1px;
     width: 100%;
-    background: #7dd3fc;
+    background: var(--accent-ink);
     transform-origin: left;
     animation: progress var(--step) linear both;
   }
@@ -238,10 +238,10 @@
     list-style: none;
     font-size: 0.9rem;
     line-height: 1.6;
-    color: #a1a1aa;
+    color: var(--color-ink-14);
   }
-  .anatomy-list strong { color: #fafafa; }
-  .anatomy-list span { color: #8a8a93; }
+  .anatomy-list strong { color: var(--color-ink-17); }
+  .anatomy-list span { color: var(--color-ink-13); }
   @media (max-width: 420px) {
     .anatomy-part { font-size: 0.72rem; }
   }

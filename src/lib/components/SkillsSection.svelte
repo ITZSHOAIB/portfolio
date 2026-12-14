@@ -23,7 +23,7 @@
         <div class="flex flex-wrap gap-2">
             {#each skills.primary as skill}
                 <span
-                    class="inline-flex px-3 py-2 items-center gap-2 rounded-md border border-ink-9 bg-ink-3 text-sm font-medium whitespace-nowrap text-ink-16 transition hover:border-ink-11 hover:bg-ink-5"
+                    class="inline-flex px-3 py-2 items-center gap-2 rounded-md border border-ink-9 bg-control text-sm font-medium whitespace-nowrap text-ink-16 transition hover:border-ink-11 hover:bg-control-hover"
                 >
                     <IconMark
                         icon={skillIcons[skill]}
@@ -52,7 +52,7 @@
             <div class="flex flex-wrap gap-1.5">
                 {#each skills.secondary as skill}
                     <span
-                        class="inline-flex px-2.5 py-2 items-center gap-2 rounded-md border border-ink-9 bg-ink-1 text-xs font-medium whitespace-nowrap text-ink-15"
+                        class="inline-flex px-2.5 py-2 items-center gap-2 rounded-md border border-ink-9 bg-control text-xs font-medium whitespace-nowrap text-ink-15"
                     >
                         <IconMark
                             icon={skillIcons[skill]}

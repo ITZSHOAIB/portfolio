@@ -120,7 +120,7 @@
           {#each data.post.tags as tag}
             <li>
               <a
-                class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
+                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
                 href={`/tags/${tagSlug(tag)}`}>{tag}</a
               >
             </li>
@@ -153,7 +153,7 @@
         <nav class="mt-16 grid gap-3 sm:grid-cols-2" aria-label="More posts">
           {#if data.newer}
             <a
-              class="rounded-lg border border-ink-9 bg-ink-3 p-4 transition hover:border-ink-11"
+              class="rounded-lg border border-ink-9 bg-surface p-4 transition hover:border-ink-11"
               href={`/blog/${data.newer.slug}`}
             >
               <span class="flex items-center gap-1.5 text-xs text-ink-14">
@@ -164,7 +164,7 @@
           {:else}<span></span>{/if}
           {#if data.older}
             <a
-              class="rounded-lg border border-ink-9 bg-ink-3 p-4 text-right transition hover:border-ink-11 sm:col-start-2"
+              class="rounded-lg border border-ink-9 bg-surface p-4 text-right transition hover:border-ink-11 sm:col-start-2"
               href={`/blog/${data.older.slug}`}
             >
               <span class="flex items-center justify-end gap-1.5 text-xs text-ink-14">

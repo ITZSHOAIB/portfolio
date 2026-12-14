@@ -13,9 +13,9 @@ export const site = {
   language: "en",
   locale: "en_US",
   twitterHandle: "@0xSohab",
-  themeColor: "#000000",
-  // Highlight colour (links, active filters, progress bar). A 6-digit hex such as #7dd3fc.
-  accent: "#7dd3fc",
+  themeColor: "#09090b",
+  // Highlight colour (links, active filters, progress bar). A 6-digit hex such as #7cc3e3.
+  accent: "#7cc3e3",
   image: {
     path: "/images/og-image.png",
     width: 1668,

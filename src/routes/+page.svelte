@@ -225,7 +225,8 @@
     <meta name="twitter:image:alt" content={data.site.image.alt} />
     <meta name="twitter:image:width" content={String(data.site.image.width)} />
     <meta name="twitter:image:height" content={String(data.site.image.height)} />
-    <meta name="theme-color" content={data.site.themeColor} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={data.site.themeColor} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="color-scheme" content="light dark" />
     {@html jsonLdScript}
     {#if data.site.analyticsToken}
@@ -237,9 +238,9 @@
     {/if}
 </svelte:head>
 
-<div class="min-h-screen bg-ink-0 text-ink-17">
+<div class="min-h-screen bg-page text-ink-17">
     <header
-        class="sticky top-0 z-40 border-b border-ink-9 bg-ink-0/88 backdrop-blur-xl lg:hidden"
+        class="sticky top-0 z-40 border-b border-ink-9 bg-page/88 backdrop-blur-xl lg:hidden"
     >
         <div
             class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4"

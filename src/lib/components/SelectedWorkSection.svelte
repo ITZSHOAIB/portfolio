@@ -14,7 +14,7 @@
   <div class="flex flex-wrap gap-2">
     {#each stack as tag}
       <span
-        class="inline-flex min-h-7 items-center rounded-md border border-ink-9 bg-ink-5 px-2.5 text-xs font-medium text-ink-15"
+        class="inline-flex min-h-7 items-center rounded-md border border-ink-9 bg-control px-2.5 text-xs font-medium text-ink-15"
       >
         {tag}
       </span>
@@ -49,7 +49,7 @@
   <div class="grid gap-4">
     {#if featured}
       <article
-        class="grid overflow-hidden rounded-lg border border-ink-9 bg-ink-3 lg:grid-cols-[minmax(0,1fr)_15rem]"
+        class="grid overflow-hidden rounded-lg border border-ink-9 bg-surface lg:grid-cols-[minmax(0,1fr)_15rem]"
       >
         <div class="flex flex-col gap-5 p-5 sm:p-7">
           <div>
@@ -71,7 +71,7 @@
           class="grid grid-cols-2 gap-px border-t border-ink-9 bg-ink-9 lg:grid-cols-1 lg:border-t-0 lg:border-l"
         >
           {#each featured.metrics as metric}
-            <div class="flex flex-col-reverse justify-center bg-ink-4 p-5 sm:p-6">
+            <div class="flex flex-col-reverse justify-center bg-surface p-5 sm:p-6">
               <dt class="mt-1 text-xs leading-5 text-ink-14">{metric.label}</dt>
               <dd class="text-2xl font-semibold tracking-tight text-ink-17 sm:text-3xl">
                 {metric.value}
@@ -83,7 +83,7 @@
     {/if}
 
     <div
-      class="divide-y divide-ink-9 overflow-hidden rounded-lg border border-ink-9 bg-ink-3"
+      class="divide-y divide-ink-9 overflow-hidden rounded-lg border border-ink-9 bg-surface"
     >
       {#each rest as item}
         <article

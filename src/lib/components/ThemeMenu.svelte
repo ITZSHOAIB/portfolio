@@ -30,7 +30,7 @@
 <!-- An icon with a native select laid over it: phones get their own picker, and the
      icon is picked in CSS (styles.css) so it is right before hydration. -->
 <span
-  class={`theme-menu relative inline-grid size-8 place-items-center rounded-md text-ink-14 transition hover:bg-ink-6 hover:text-ink-17 ${className}`}
+  class={`theme-menu relative inline-grid size-8 place-items-center rounded-md text-ink-14 transition hover:bg-control hover:text-ink-17 ${className}`}
   title="Theme"
 >
   <Monitor class="theme-icon-system size-4" aria-hidden="true" />

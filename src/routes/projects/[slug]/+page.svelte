@@ -38,7 +38,7 @@
   {@html jsonLdScript}
 </svelte:head>
 
-<div class="project-page min-h-screen bg-ink-0 text-ink-17">
+<div class="project-page min-h-screen bg-page text-ink-17">
   <header class="border-b border-ink-9">
     <div class="mx-auto flex min-h-16 max-w-3xl items-center justify-between px-4">
       <a

@@ -36,17 +36,17 @@
     <div class="grid gap-4">
         {#if featuredProject}
             <a
-                class="group grid overflow-hidden rounded-lg border border-ink-9 bg-ink-3 transition hover:border-ink-11 hover:bg-ink-5 lg:grid-cols-[16rem_minmax(0,1fr)]"
+                class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
                 href={cardHref(featuredProject)}
                 target={isInternal(featuredProject) ? undefined : "_blank"}
                 rel={isInternal(featuredProject) ? undefined : "noopener noreferrer"}
             >
                 {#if featuredProject.image}
                     <div
-                        class="flex items-center border-b border-ink-9 bg-ink-1 p-2.5 sm:p-3 lg:border-r lg:border-b-0"
+                        class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-ink-9 bg-ink-0"
+                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${featuredProject.image.width} / ${featuredProject.image.height};`}
                         >
                             <img
@@ -73,13 +73,13 @@
                                 </h3>
                                 {#if featuredProject.language}
                                 <span
-                                    class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15"
+                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                                 >
                                     {featuredProject.language}
                                 </span>
                                 {/if}
                                 <span
-                                    class="rounded-md border border-ink-10 bg-ink-6 px-2 py-1 text-xs font-semibold text-[light-dark(#166534,#22c55e)]"
+                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-[light-dark(#166534,#22c55e)]"
                                 >
                                     Active
                                 </span>
@@ -138,16 +138,16 @@
         {#each primaryProjects as project}
             {#if project.image}
                 <a
-                    class="group grid overflow-hidden rounded-lg border border-ink-9 bg-ink-3 transition hover:border-ink-11 hover:bg-ink-5 lg:grid-cols-[16rem_minmax(0,1fr)]"
+                    class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
                 >
                     <div
-                        class="flex items-center border-b border-ink-9 bg-ink-1 p-2.5 sm:p-3 lg:border-r lg:border-b-0"
+                        class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-ink-9 bg-ink-0"
+                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${project.image.width} / ${project.image.height};`}
                         >
                             <img
@@ -173,14 +173,14 @@
                                     </h3>
                                     {#if project.language}
                                     <span
-                                        class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15"
+                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                                     >
                                         {project.language}
                                     </span>
                                     {/if}
                                     {#if project.updated}
                                     <span
-                                        class="rounded-md border border-ink-10 bg-ink-6 px-2 py-1 text-xs font-semibold text-ink-15"
+                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                                     >
                                         {project.updated}
                                     </span>
@@ -239,7 +239,7 @@
                 </a>
             {:else}
                 <a
-                    class="group grid gap-5 rounded-lg border border-ink-9 bg-ink-3 p-5 transition hover:border-ink-11 hover:bg-ink-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem]"
+                    class="group grid gap-5 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem]"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -253,7 +253,7 @@
                             </h3>
                             {#if project.language}
                             <span
-                                class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15"
+                                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                             >
                                 {project.language}
                             </span>
@@ -316,7 +316,7 @@
         <div class="grid gap-4 md:grid-cols-2">
             {#each secondaryProjects as project}
                 <a
-                    class="group rounded-lg border border-ink-9 bg-ink-3 p-5 transition hover:border-ink-11 hover:bg-ink-5"
+                    class="group rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -343,7 +343,7 @@
                     >
                         {#if project.language}
                         <span
-                            class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15"
+                            class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
                         >
                             {project.language}
                         </span>

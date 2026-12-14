@@ -5,7 +5,7 @@
 
 <section class="author-note" aria-label="About the author">
   <img
-    class="size-14 shrink-0 rounded-xl object-cover"
+    class="size-14 shrink-0 rounded-lg object-cover"
     src={site.profileImage.path}
     alt={site.profileImage.alt}
     width="56"
