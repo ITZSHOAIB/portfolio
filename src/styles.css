@@ -51,6 +51,8 @@
   --accent: #7cc3e3;
   /* A light accent is unreadable on white, so light mode darkens it. */
   --accent-ink: light-dark(color-mix(in oklab, var(--accent) 45%, #000), var(--accent));
+  /* Decorative light, not text: only a touch deeper in light mode so it still reads as light. */
+  --accent-glow: light-dark(color-mix(in oklab, var(--accent) 80%, #0369a1), var(--accent));
   color-scheme: light dark;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -128,11 +130,29 @@ img {
 .prose-post img { max-width: 100%; border-radius: var(--radius-lg); }
 .prose-post hr { border-color: var(--color-ink-9); }
 
-/* "Ask AI" trigger: a control with the accent on its icon, and on its border on hover. */
+/* "Ask AI" trigger: an accent light travels the border at an uneven pace (a quick lap,
+   a slow drift, a near pause), so it reads as alive rather than mechanical. */
+@property --ask-ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 .ask-ai {
-  border: 1px solid var(--color-ink-9);
-  background: var(--color-control);
-  transition: border-color 150ms, background-color 150ms;
+  --ask-ai-fill: var(--color-control);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--ask-ai-fill), var(--ask-ai-fill)) padding-box,
+    conic-gradient(
+        from var(--ask-ai-angle),
+        var(--color-ink-9) 0deg,
+        var(--accent-glow) 60deg,
+        var(--color-ink-9) 120deg,
+        var(--color-ink-9) 360deg
+      )
+      border-box;
+  animation: ask-ai-travel 11s infinite;
+  transition: box-shadow 200ms ease;
 }
 
 .ask-ai svg {
@@ -142,8 +162,17 @@ img {
 
 .ask-ai:hover,
 .ask-ai:focus-visible {
-  border-color: var(--accent-ink);
-  background: var(--color-control-hover);
+  --ask-ai-fill: var(--color-control-hover);
+  box-shadow: 0 0 16px -6px color-mix(in srgb, var(--accent-glow) 70%, transparent);
+}
+
+/* Three laps per cycle, each at its own pace; the ends are whole turns, so it loops cleanly. */
+@keyframes ask-ai-travel {
+  0% { --ask-ai-angle: 0deg; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  22% { --ask-ai-angle: 360deg; animation-timing-function: ease-in-out; }
+  58% { --ask-ai-angle: 540deg; animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+  68% { --ask-ai-angle: 600deg; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { --ask-ai-angle: 1080deg; }
 }
 
 .ask-ai:hover svg,
@@ -164,6 +193,7 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ask-ai,
   .ask-ai-dialog[open] {
     animation: none;
   }
