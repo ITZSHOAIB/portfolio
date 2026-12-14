@@ -8,7 +8,7 @@
 </script>
 
 <article
-  class="group relative rounded-lg border border-ink-9 bg-ink-3 transition hover:border-ink-11 hover:bg-ink-5 p-5 sm:p-6 md:grid md:grid-cols-[1.3fr_1fr] md:items-center md:gap-8"
+  class="group relative rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover p-5 sm:p-6 md:grid md:grid-cols-[1.3fr_1fr] md:items-center md:gap-8"
 >
   {#if post.cover}
     <img
@@ -42,7 +42,7 @@
         {#each post.tags as tag}
           <li>
             <a
-              class="rounded-md border border-ink-9 bg-ink-5 px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
+              class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
               href={`/tags/${tagSlug(tag)}`}>{tag}</a
             >
           </li>

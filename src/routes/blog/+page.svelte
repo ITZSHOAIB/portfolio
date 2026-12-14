@@ -88,7 +88,7 @@
         {#each data.tags as { tag, slug, count }}
           <li>
             <a
-              class="rounded-md border border-ink-9 bg-ink-5 px-2.5 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
+              class="rounded-md border border-ink-9 bg-control px-2.5 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
               href={`/tags/${slug}`}>{tag} <span class="text-ink-13">{count}</span></a
             >
           </li>
@@ -112,7 +112,7 @@
           </div>
         </section>
       {:else}
-        <div class="rounded-lg border border-ink-9 bg-ink-3 p-6 text-ink-14">
+        <div class="rounded-lg border border-ink-9 bg-surface p-6 text-ink-14">
           {#if filtering}
             No posts match.
             <button type="button" class="font-medium text-accent underline underline-offset-4" onclick={() => (filter = { ...emptyFilter })}>Clear the filters</button>

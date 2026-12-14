@@ -7,19 +7,19 @@
 /* Colour themes. ink-0 is the page and ink-18 the strongest contrast; each step is
    light-dark(light value, dark value), picked by the root's color-scheme below. */
 @theme {
-  --color-ink-0: light-dark(#ffffff, #000000);
-  --color-ink-1: light-dark(#fcfcfc, #050505);
-  --color-ink-2: light-dark(#fafafa, #070707);
-  --color-ink-3: light-dark(#f8f8f9, #0a0a0a);
-  --color-ink-4: light-dark(#f4f4f5, #0d0d0d);
-  --color-ink-5: light-dark(#f2f2f4, #111111);
-  --color-ink-6: light-dark(#ededf0, #151515);
-  --color-ink-7: light-dark(#e9e9ec, #18181b);
-  --color-ink-8: light-dark(#e6e6e9, #1f1f23);
-  --color-ink-9: light-dark(#e4e4e7, #27272a);
+  --color-ink-0: light-dark(#ffffff, #09090b);
+  --color-ink-1: light-dark(#fcfcfc, #0c0c0e);
+  --color-ink-2: light-dark(#fafafa, #0e0e10);
+  --color-ink-3: light-dark(#f8f8f9, #111113);
+  --color-ink-4: light-dark(#f4f4f5, #141416);
+  --color-ink-5: light-dark(#f2f2f4, #18181b);
+  --color-ink-6: light-dark(#ededf0, #1b1b1e);
+  --color-ink-7: light-dark(#e9e9ec, #1f1f22);
+  --color-ink-8: light-dark(#e6e6e9, #232327);
+  --color-ink-9: light-dark(#e4e4e7, #2a2a2e);
   --color-ink-10: light-dark(#d4d4d8, #3f3f46);
   --color-ink-11: light-dark(#a1a1aa, #52525b);
-  --color-ink-12: light-dark(#71717a, #808089);
+  --color-ink-12: light-dark(#71717a, #85858e);
   --color-ink-13: light-dark(#63636b, #8a8a93);
   --color-ink-14: light-dark(#52525b, #a1a1aa);
   --color-ink-15: light-dark(#3f3f46, #d4d4d8);
@@ -27,8 +27,19 @@
   --color-ink-17: light-dark(#09090b, #fafafa);
   --color-ink-18: light-dark(#000000, #ffffff);
   --color-ok: light-dark(#059669, #34d399);
-  --color-lilac: light-dark(#7c3aed, #c4b5fd);
   --color-scrim: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.75));
+
+  /* Background roles. Use these, not raw ink steps, so every surface matches. */
+  --color-page: var(--color-ink-0);
+  --color-inset: var(--color-ink-1); /* recessed inside a surface: fields, image wells */
+  --color-surface: var(--color-ink-3); /* any container on the page: cards, panels, code, callouts */
+  --color-surface-hover: var(--color-ink-4);
+  --color-control: var(--color-ink-5); /* chips, tags, badges, small buttons */
+  --color-control-hover: var(--color-ink-7);
+
+  /* Two radii: md for controls, lg for containers. */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 }
 
 /* Desktop screens too short for the full sidebar, e.g. 1366x768 laptops. */
@@ -37,7 +48,7 @@
 /* Follows the system until the reader picks a theme; app.html restores the pick before paint. */
 :root {
   /* Overridden from site.accent in the root layout. */
-  --accent: #7dd3fc;
+  --accent: #7cc3e3;
   /* A light accent is unreadable on white, so light mode darkens it. */
   --accent-ink: light-dark(color-mix(in oklab, var(--accent) 45%, #000), var(--accent));
   color-scheme: light dark;
@@ -65,7 +76,7 @@
 
 html {
   min-width: 320px;
-  background: var(--color-ink-0);
+  background: var(--color-page);
 }
 
 /* Lock page scroll behind an open modal dialog. */
@@ -111,57 +122,33 @@ img {
 .prose-post ol { list-style: decimal; }
 .prose-post li + li { margin-top: 0.4rem; }
 .prose-post blockquote { border-left: 2px solid var(--color-ink-10); padding-left: 1rem; color: var(--color-ink-14); }
-.prose-post code { border-radius: 0.375rem; background: var(--color-ink-5); border: 1px solid var(--color-ink-9); padding: 0.1rem 0.35rem; font-size: 0.9em; }
-.prose-post pre { overflow-x: auto; border-radius: 0.5rem; border: 1px solid var(--color-ink-9); background: var(--color-ink-3); padding: 1rem; font-size: 0.9rem; line-height: 1.7; }
+.prose-post code { border-radius: var(--radius-md); background: var(--color-control); border: 1px solid var(--color-ink-9); padding: 0.1rem 0.35rem; font-size: 0.9em; }
+.prose-post pre { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-ink-9); background: var(--color-surface); padding: 1rem; font-size: 0.9rem; line-height: 1.7; }
 .prose-post pre code { border: 0; background: transparent; padding: 0; }
-.prose-post img { max-width: 100%; border-radius: 0.5rem; }
+.prose-post img { max-width: 100%; border-radius: var(--radius-lg); }
 .prose-post hr { border-color: var(--color-ink-9); }
 
-/* "Ask AI" trigger: a slow gradient light travelling around the border. */
-@property --ask-ai-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
+/* "Ask AI" trigger: a control with the accent on its icon, and on its border on hover. */
 .ask-ai {
-  --ask-ai-fill: var(--color-ink-3);
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--ask-ai-fill), var(--ask-ai-fill)) padding-box,
-    conic-gradient(
-        from var(--ask-ai-angle),
-        var(--color-ink-9) 0deg,
-        #a78bfa 50deg,
-        #38bdf8 100deg,
-        var(--color-ink-9) 150deg,
-        var(--color-ink-9) 360deg
-      )
-      border-box;
-  animation: ask-ai-spin 6s linear infinite;
-  transition: box-shadow 200ms ease;
+  border: 1px solid var(--color-ink-9);
+  background: var(--color-control);
+  transition: border-color 150ms, background-color 150ms;
 }
 
 .ask-ai svg {
-  color: var(--color-lilac);
+  color: var(--accent-ink);
   transition: transform 300ms ease;
 }
 
 .ask-ai:hover,
 .ask-ai:focus-visible {
-  --ask-ai-fill: light-dark(#f1f1f3, #141414);
-  box-shadow: 0 0 18px -6px rgb(167 139 250 / 0.5);
+  border-color: var(--accent-ink);
+  background: var(--color-control-hover);
 }
 
 .ask-ai:hover svg,
 .ask-ai:focus-visible svg {
   transform: rotate(-12deg) scale(1.1);
-}
-
-@keyframes ask-ai-spin {
-  to {
-    --ask-ai-angle: 360deg;
-  }
 }
 
 /* Ask AI dialog: a short fade and lift on open. */
@@ -177,7 +164,6 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-ai,
   .ask-ai-dialog[open] {
     animation: none;
   }
@@ -185,14 +171,9 @@ img {
 
 .prose-post table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.6; }
 .prose-post th, .prose-post td { border: 1px solid var(--color-ink-9); padding: 0.6rem 0.8rem; text-align: left; vertical-align: top; }
-.prose-post th { background: var(--color-ink-3); color: var(--color-ink-17); font-weight: 600; }
+.prose-post th { background: var(--color-surface); color: var(--color-ink-17); font-weight: 600; }
 
-/* Project pages: a faint glow, a soft title gradient, and a gentle entrance. */
-.project-page {
-  background:
-    radial-gradient(50rem 22rem at 50% -6rem, color-mix(in srgb, var(--color-ink-17) 6%, transparent), transparent 70%),
-    var(--color-ink-0);
-}
+/* Project pages: a soft title gradient and a gentle entrance. */
 .title-gradient {
   background: linear-gradient(180deg, var(--color-ink-18) 40%, var(--color-ink-15) 110%);
   -webkit-background-clip: text;
@@ -201,15 +182,14 @@ img {
 }
 .prose-post figure, .prose-post p:has(> img[src$=".svg"]) {
   border: 1px solid var(--color-ink-9);
-  border-radius: 0.75rem;
-  background: radial-gradient(30rem 10rem at 50% 0%, color-mix(in srgb, var(--color-ink-17) 5%, transparent), transparent 70%), var(--color-ink-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   padding: 1rem;
 }
 .prose-post img[src$=".svg"] { width: 100%; border-radius: 0; }
 .prose-post tbody tr { transition: background-color 150ms; }
-.prose-post tbody tr:hover { background: var(--color-ink-4); }
+.prose-post tbody tr:hover { background: var(--color-surface-hover); }
 .prose-post a { transition: text-decoration-color 150ms; }
-.prose-post pre { background: linear-gradient(180deg, var(--color-ink-4), var(--color-ink-3)); }
 
 @keyframes reveal-up {
   from { opacity: 0; transform: translateY(10px); }

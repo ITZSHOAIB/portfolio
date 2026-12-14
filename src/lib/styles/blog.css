@@ -1,17 +1,17 @@
 /* Blog pages: article typography extras, code highlighting, and subtle motion. */
 
-.blog-page { background: var(--color-ink-0); }
+.blog-page { background: var(--color-page); }
 .blog-page ::selection { background: color-mix(in srgb, var(--accent-ink) 28%, transparent); color: var(--color-ink-18); }
 .blog-title { text-wrap: balance; letter-spacing: -0.02em; }
 .blog-page .prose-post p,
 .blog-page .prose-post li { text-wrap: pretty; }
-.blog-page :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 0.25rem; }
+.blog-page :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: var(--radius-md); }
 .skip-link {
   position: absolute;
   left: 1rem;
   top: -4rem;
   z-index: 60;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   background: var(--color-ink-17);
   padding: 0.5rem 0.9rem;
   font-size: 0.875rem;
@@ -37,7 +37,7 @@
 
 /* Shiki output: keep the site's own surface, let the token colors through. */
 .blog-page .prose-post pre.shiki {
-  background: var(--color-ink-3) !important;
+  background: var(--color-surface) !important;
 }
 .blog-page .prose-post pre.shiki code { font-size: 0.875rem; }
 /* github-light comments (#6e7781) miss 4.5:1 on the code surface; use its newer grey. */
@@ -48,12 +48,12 @@
   --rcg-accent: var(--accent-ink);
   --rcg-border-color: var(--color-ink-9);
   --rcg-focus-color: var(--accent-ink);
-  --rcg-tab-background-active: var(--color-ink-4);
+  --rcg-tab-background-active: var(--color-surface-hover);
   --rcg-tab-color: var(--color-ink-14);
   overflow: hidden;
   border: 1px solid var(--color-ink-9);
-  border-radius: 0.5rem;
-  background: var(--color-ink-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 .blog-page .prose-post .rcg-tab {
   padding: 0.55rem 0.95rem;
@@ -86,9 +86,9 @@
   text-align: left;
   vertical-align: top;
 }
-.blog-page .prose-post th { background: var(--color-ink-3); color: var(--color-ink-17); font-weight: 600; }
+.blog-page .prose-post th { background: var(--color-surface); color: var(--color-ink-17); font-weight: 600; }
 .blog-page .prose-post tbody tr { transition: background-color 150ms; }
-.blog-page .prose-post tbody tr:hover { background: var(--color-ink-4); }
+.blog-page .prose-post tbody tr:hover { background: var(--color-surface-hover); }
 
 /* Entrance */
 @keyframes blog-reveal-up {
@@ -114,51 +114,39 @@
   width: 100%;
   aspect-ratio: 1200 / 630;
   object-fit: cover;
-  border: 1px solid var(--color-ink-8);
-  border-radius: 0.6rem;
-  background: var(--color-ink-0);
+  border: 1px solid var(--color-ink-9);
+  border-radius: var(--radius-lg);
+  background: var(--color-inset);
 }
 @media (min-width: 640px) {
   .post-card-cover { width: 19rem; flex-shrink: 0; align-self: center; }
   .post-card--stacked .post-card-cover { width: 100%; align-self: auto; }
 }
 
-/* Callouts: GitHub-style `> [!TIP]` alerts, a soft tinted card with an icon. */
+/* Callouts: GitHub-style `> [!TIP]` alerts, a quiet panel with a small label.
+   Only warnings colour their label, because there the colour carries meaning. */
 .blog-page .prose-post .callout {
-  border: 1px solid color-mix(in srgb, var(--callout, var(--color-ink-11)) 22%, var(--color-ink-7));
-  border-radius: 0.875rem;
-  background: color-mix(in srgb, var(--callout, var(--color-ink-11)) 6%, var(--color-ink-1));
-  padding: 1rem 1.15rem;
+  border: 1px solid var(--color-ink-9);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: 1.1rem 1.25rem;
   color: var(--color-ink-15);
 }
 .blog-page .prose-post .callout > * + * { margin-top: 0.5rem; }
 .blog-page .prose-post .callout-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-ink-17);
+  color: var(--callout, var(--color-ink-13));
 }
-.blog-page .prose-post .callout-icon {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-  color: var(--callout, var(--color-ink-14));
-}
-.callout-note { --callout: var(--color-ink-14); }
-.callout-tip { --callout: var(--color-ok); }
-.callout-important { --callout: var(--accent-ink); }
 .callout-warning { --callout: light-dark(#b45309, #fcd34d); }
 .callout-caution { --callout: light-dark(#dc2626, #f87171); }
-.callout-tldr { --callout: var(--color-lilac); }
 
 /* ```prompt boxes: copyable, with "Open in" links. */
 .blog-page .prose-post .prompt-box {
   overflow: hidden;
   border: 1px solid var(--color-ink-9);
-  border-radius: 0.6rem;
-  background: var(--color-ink-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 .blog-page .prose-post .prompt-head {
   display: flex;
@@ -167,7 +155,6 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
   border-bottom: 1px solid var(--color-ink-9);
-  background: var(--color-ink-4);
   padding: 0.6rem 0.9rem;
 }
 .blog-page .prose-post .prompt-title { font-size: 0.85rem; font-weight: 600; color: var(--color-ink-17); }
@@ -179,8 +166,8 @@
   gap: 0.35rem;
   cursor: pointer;
   border: 1px solid var(--color-ink-9);
-  border-radius: 0.4rem;
-  background: var(--color-ink-4);
+  border-radius: var(--radius-md);
+  background: var(--color-control);
   min-height: 2rem;
   padding: 0.25rem 0.7rem;
   font-size: 0.78rem;
@@ -191,7 +178,7 @@
   transition: border-color 150ms, color 150ms;
 }
 .blog-page .prose-post .prompt-action:hover,
-.post-action:hover { border-color: var(--color-ink-11); color: var(--color-ink-17); }
+.post-action:hover { border-color: var(--color-ink-11); background: var(--color-control-hover); color: var(--color-ink-17); }
 .blog-page .prose-post .prompt-text {
   border: 0;
   border-radius: 0;
@@ -235,7 +222,7 @@
   height: 2rem;
   border: 1px solid var(--color-ink-9);
   border-radius: 999px;
-  background: var(--color-ink-3);
+  background: var(--color-control);
   color: var(--color-ink-14);
   cursor: pointer;
   transition: border-color 150ms, color 150ms;
@@ -250,7 +237,7 @@
   height: 2rem;
   border: 1px solid var(--color-ink-9);
   border-radius: 999px;
-  background: var(--color-ink-3);
+  background: var(--color-control);
   color: var(--color-ink-14);
   cursor: pointer;
   transition: border-color 150ms, color 150ms;
@@ -265,12 +252,12 @@
 .blog-figure.is-paused *,
 .blog-figure.is-paused *::before,
 .blog-figure.is-paused *::after { animation-play-state: paused !important; }
-.blog-page .prose-post video { width: 100%; border-radius: 0.5rem; }
+.blog-page .prose-post video { width: 100%; border-radius: var(--radius-lg); }
 
 /* Post action bar under the title. */
 .post-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .post-actions-label { margin-right: 0.15rem; font-size: 0.8rem; color: var(--color-ink-13); }
-.post-action { min-height: 2rem; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+.post-action { min-height: 2rem; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: var(--radius-md); padding: 0.3rem 0.8rem; font-size: 0.8rem; }
 
 /* Floating "Ask" toolbar for selected text. */
 .ask-selection {
@@ -281,8 +268,8 @@
   gap: 0.15rem;
   transform: translate(-50%, -100%);
   border: 1px solid var(--color-ink-10);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--color-ink-3) 94%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   box-shadow: 0 12px 32px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
   backdrop-filter: blur(10px);
   padding: 0.25rem;
@@ -303,7 +290,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border-radius: 0.4rem;
+  border-radius: var(--radius-md);
   padding: 0.3rem 0.55rem;
   color: var(--color-ink-17);
   cursor: pointer;
@@ -312,7 +299,7 @@
 .ask-selection a:hover,
 .ask-selection button:hover,
 .ask-selection a:focus-visible,
-.ask-selection button:focus-visible { background: var(--color-ink-9); }
+.ask-selection button:focus-visible { background: var(--color-control-hover); }
 @keyframes ask-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -324,8 +311,8 @@
   gap: 1rem;
   margin-top: 3.5rem;
   border: 1px solid var(--color-ink-9);
-  border-radius: 0.75rem;
-  background: var(--color-ink-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   padding: 1.1rem 1.2rem;
 }
 .author-link {
@@ -346,7 +333,7 @@
   width: 100%;
   aspect-ratio: 1200 / 630;
   object-fit: cover;
-  border: 1px solid var(--color-ink-8);
-  border-radius: 0.6rem;
-  background: var(--color-ink-0);
+  border: 1px solid var(--color-ink-9);
+  border-radius: var(--radius-lg);
+  background: var(--color-inset);
 }

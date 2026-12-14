@@ -19,11 +19,11 @@
     description={copy.experience.description}
   />
 
-  <div class="divide-y divide-ink-9 overflow-hidden rounded-lg border border-ink-9 bg-ink-3">
+  <div class="divide-y divide-ink-9 overflow-hidden rounded-lg border border-ink-9 bg-surface">
     {#each experience as item, index}
-      <details class="group transition-colors open:bg-ink-4" open={index === 0}>
+      <details class="group" open={index === 0}>
         <summary
-          class="grid cursor-pointer list-none gap-5 p-5 outline-none transition hover:bg-ink-5 focus-visible:bg-ink-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
+          class="grid cursor-pointer list-none gap-5 p-5 outline-none transition hover:bg-surface-hover focus-visible:bg-surface-hover sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
         >
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-14">
@@ -78,7 +78,7 @@
           <div class="mt-5 flex flex-wrap gap-2 border-t border-ink-9 pt-5">
             {#each item.stack as tag}
               <span
-                class="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-ink-9 bg-ink-5 px-2.5 text-xs font-medium text-ink-15"
+                class="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-ink-9 bg-control px-2.5 text-xs font-medium text-ink-15"
               >
                 <IconMark
                   icon={skillIcons[tag]}

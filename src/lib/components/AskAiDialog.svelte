@@ -109,7 +109,7 @@
   bind:this={dialog}
   onclick={closeOnBackdrop}
   aria-labelledby="ask-ai-title"
-  class="ask-ai-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-lg border border-ink-9 bg-ink-3 p-0 text-ink-17 [scrollbar-color:var(--color-ink-9)_transparent] [scrollbar-width:thin] backdrop:bg-scrim backdrop:backdrop-blur-sm"
+  class="ask-ai-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-lg border border-ink-9 bg-surface p-0 text-ink-17 [scrollbar-color:var(--color-ink-9)_transparent] [scrollbar-width:thin] backdrop:bg-scrim backdrop:backdrop-blur-sm"
 >
   <div class="p-5 sm:p-6">
     <div class="flex items-start justify-between gap-4">
@@ -124,7 +124,7 @@
       </div>
       <button
         type="button"
-        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-14 transition hover:bg-ink-7 hover:text-ink-17"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-14 transition hover:bg-control-hover hover:text-ink-17"
         onclick={() => dialog.close()}
         aria-label="Close"
       >
@@ -134,13 +134,13 @@
 
     <fieldset class="mt-5">
       <legend class="sr-only">Question</legend>
-      <div class="grid grid-cols-2 gap-1 rounded-lg border border-ink-9 bg-ink-1 p-1 sm:grid-cols-4">
+      <div class="grid grid-cols-2 gap-1 rounded-lg border border-ink-9 bg-inset p-1 sm:grid-cols-4">
         {#each questions as q}
           <label
             class="cursor-pointer rounded-md px-2 py-2 text-center text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink-11 {selected ===
             q.id
               ? 'bg-ink-17 text-ink-0'
-              : 'text-ink-14 hover:bg-ink-7 hover:text-ink-17'}"
+              : 'text-ink-14 hover:bg-control-hover hover:text-ink-17'}"
           >
             <input class="sr-only" type="radio" name="ask-ai-question" value={q.id} bind:group={selected} />
             {q.label}
@@ -155,7 +155,7 @@
           Job posting
         </span>
         <textarea
-          class="mt-2 block h-28 w-full resize-y rounded-md border border-ink-9 bg-ink-1 p-3 text-sm leading-6 text-ink-16 placeholder:text-ink-11 focus:border-ink-11 focus:outline-none"
+          class="mt-2 block h-28 w-full resize-y rounded-md border border-ink-9 bg-inset p-3 text-sm leading-6 text-ink-16 placeholder:text-ink-11 focus:border-ink-11 focus:outline-none"
           placeholder="Paste the job description here"
           bind:value={posting}
         ></textarea>
@@ -198,7 +198,7 @@
       {/if}
     </p>
 
-    <div class="mt-4 rounded-md border border-ink-9 bg-ink-1 p-3">
+    <div class="mt-4 rounded-md border border-ink-9 bg-inset p-3">
       <p class="text-xs font-medium text-ink-12">Using another AI? Copy this prompt.</p>
       <div class="mt-2 flex items-start gap-3">
         <p class="min-w-0 flex-1 whitespace-pre-line text-sm leading-6 text-ink-14 [overflow-wrap:anywhere] line-clamp-4">
@@ -223,7 +223,7 @@
           agent can search my work or compare it with a posting.
         </p>
         <div
-          class="flex items-center gap-3 rounded-md border border-ink-9 bg-ink-1 py-2 pl-3 pr-2"
+          class="flex items-center gap-3 rounded-md border border-ink-9 bg-inset py-2 pl-3 pr-2"
         >
           <code class="min-w-0 flex-1 font-mono text-xs leading-5 text-ink-16 [overflow-wrap:anywhere]">
             <span class="mr-1.5 select-none text-ink-11">$</span>{command}

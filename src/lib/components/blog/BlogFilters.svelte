@@ -26,7 +26,7 @@
   const chip =
     "rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:border-ink-11";
   const on = "border-accent bg-accent/10 text-accent";
-  const off = "border-ink-9 bg-ink-5 text-ink-15";
+  const off = "border-ink-9 bg-control text-ink-15";
 </script>
 
 <div class="mt-6 grid gap-3 sm:mt-8 sm:gap-4" role="search">
@@ -43,12 +43,12 @@
       bind:value={filter.q}
       placeholder="Search posts"
       autocomplete="off"
-      class="w-full rounded-lg border border-ink-9 bg-ink-3 py-2.5 pl-10 pr-3 text-sm text-ink-17 placeholder:text-ink-13 transition hover:border-ink-11"
+      class="w-full rounded-lg border border-ink-9 bg-surface py-2.5 pl-10 pr-3 text-sm text-ink-17 placeholder:text-ink-13 transition hover:border-ink-11"
     />
   </div>
   <button
     type="button"
-    class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-ink-9 bg-ink-3 px-3.5 text-sm font-medium text-ink-15 transition hover:border-ink-11 sm:hidden"
+    class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-ink-9 bg-surface px-3.5 text-sm font-medium text-ink-15 transition hover:border-ink-11 sm:hidden"
     aria-expanded={open}
     aria-controls="blog-filter-chips"
     onclick={() => (open = !open)}

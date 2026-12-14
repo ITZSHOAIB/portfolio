@@ -43,7 +43,7 @@
 
 {#if items.length > 1}
   {#if variant === "inline"}
-    <details class="rounded-lg border border-ink-9 bg-ink-3 p-4">
+    <details class="rounded-lg border border-ink-9 bg-surface p-4">
       <summary class="cursor-pointer text-sm font-semibold text-ink-15">
         On this page
       </summary>

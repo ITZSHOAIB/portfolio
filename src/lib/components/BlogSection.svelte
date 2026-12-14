@@ -22,11 +22,11 @@
     <div class="grid gap-4">
       {#each posts as post}
         <a
-          class="group rounded-lg border border-ink-9 bg-ink-3 p-5 transition hover:border-ink-11 hover:bg-ink-5"
+          class="group rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover"
           href={`/blog/${post.slug}`}
         >
           <div
-            class="mb-5 inline-flex items-center gap-2 rounded-md border border-ink-9 bg-ink-5 px-3 py-2 text-sm font-semibold text-ink-16"
+            class="mb-5 inline-flex items-center gap-2 rounded-md border border-ink-9 bg-control px-3 py-2 text-sm font-semibold text-ink-16"
           >
             <FileText class="size-4 text-ink-14" />
             {post.published} · {post.readingMinutes} min read
