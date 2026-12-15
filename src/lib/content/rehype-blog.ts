@@ -3,6 +3,7 @@ import { SKIP, visit } from "unist-util-visit";
 import { aiTargets, chatUrl } from "$lib/ai/links";
 import { figures } from "$content/figures";
 import { FIGURE_LINE } from "$lib/content/figures";
+import variants from "$content/illustrations/variants.json";
 
 // Blog-only markdown extensions. Each keeps the source readable as plain
 // markdown, so the raw .md copy and the feeds stay useful.
@@ -168,10 +169,31 @@ export function rehypeFeedCodeGroups(mode: RenderMode) {
   };
 }
 
+// Drawn illustrations (content/illustrations) come in a light and a dark file, and an
+// animation also has a still. variants.json, written by the renderer, lists them by the
+// light file's path. On the page both themes are sent, and CSS shows the one that matches;
+// each falls back to its still when the reader prefers reduced motion. Feeds get the light file.
+type Variant = { dark?: string; still?: string; stillDark?: string };
+const illustrationVariants = variants as Record<string, Variant>;
+
+function themedImage(image: Element, v: Variant): Element {
+  const src = String(image.properties.src);
+  const picture = (cls: string, file: string, still: string | undefined, props: Element["properties"]) =>
+    el("picture", { className: [cls] }, [
+      ...(still ? [el("source", { media: "(prefers-reduced-motion: reduce)", srcSet: still })] : []),
+      el("img", { ...props, src: file }),
+    ]);
+  const props = { ...image.properties };
+  return el("span", { className: ["themed-media"] }, [
+    picture("themed-light", src, v.still, props),
+    picture("themed-dark", v.dark ?? src, v.stillDark ?? v.still, props),
+  ]);
+}
+
 // Images load lazily. An image alone in a paragraph with a title,
 // `![alt](/images/x.png "Caption")`, becomes a captioned figure.
-export function rehypeMedia() {
-  return (tree: Root) => {
+export function rehypeMedia(mode: RenderMode = "page") {
+  return () => (tree: Root) => {
     visit(tree, "element", (node, index, parent) => {
       if (node.tagName === "img") {
         node.properties.loading ??= "lazy";
@@ -187,8 +209,9 @@ export function rehypeMedia() {
       delete image.properties.title;
       image.properties.loading ??= "lazy";
       image.properties.decoding ??= "async";
+      const v = illustrationVariants[String(image.properties.src)];
       parent.children[index] = el("figure", { className: ["media-figure"] }, [
-        image,
+        mode === "page" && v ? themedImage(image, v) : image,
         el("figcaption", {}, [text(caption)]),
       ]);
       return SKIP;

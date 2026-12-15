@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../kit/tokens.css" />
+<style>
+  #fig { width: 920px; height: 620px; }
+  .sec { position: absolute; }
+  .rowc { display: flex; justify-content: space-between; align-items: center; }
+  .sw { display: flex; gap: 8px; }
+  .sw div { width: 54px; height: 26px; border-radius: var(--r-sm); border: 1px solid var(--line); }
+</style>
+<div id="fig">
+  <div class="sec" style="left: 40px; top: 36px"><div class="eyebrow">Illustration pattern / sohab.dev</div><div class="title" style="margin-top: 6px">Our drawing, around their UI.</div></div>
+
+  <!-- the drawing layer -->
+  <div class="sec eyebrow quiet" style="left: 40px; top: 108px">The drawing / our brand</div>
+  <div class="sec sw" style="left: 40px; top: 132px">
+    <div style="background: var(--accent); border-color: var(--accent)"></div>
+    <div style="background: var(--coral-fill); border-color: var(--coral)"></div>
+    <div style="background: var(--surface)"></div>
+    <div style="background: var(--paper)"></div>
+  </div>
+  <div class="sec muted" style="left: 40px; top: 166px; font-family: var(--mono); font-size: 10.5px; width: 260px">mint: yours · coral: risk</div>
+
+  <div class="block" id="srv" style="left: 40px; top: 204px; width: 270px; height: 128px">
+    <div class="eyebrow">Your MCP server</div>
+    <div style="font-size: 15px; font-weight: 500; margin-top: 4px; letter-spacing: -.01em">Every capability, built once</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px"><span class="tool hot">show_blockers</span><span class="tool hot">assign_task</span><span class="tool">report</span></div>
+  </div>
+
+  <div class="sec boundary" style="left: 40px; top: 360px; width: 270px; height: 74px; padding: 11px 13px">
+    <div class="eyebrow" style="color: var(--coral)">Sandbox / trust line</div>
+    <div style="display: flex; gap: 14px; margin-top: 12px"><span class="status hot">saved</span><span class="status risk">blocked</span><span class="status">to do</span></div>
+  </div>
+
+  <div class="sec" style="left: 40px; top: 462px; width: 270px">
+    <div style="display: flex; gap: 6px; align-items: center"><span class="step">1</span><span class="step">2</span><span class="step">3</span><span class="muted" style="font-family: var(--mono); font-size: 10.5px; margin-left: 6px">steps</span></div>
+  </div>
+
+  <!-- the UI layer -->
+  <div class="sec eyebrow quiet" style="left: 400px; top: 108px">The UI / what we depict</div>
+  <div class="ui ui-win" style="left: 400px; top: 132px; width: 480px; height: 448px">
+    <div class="ui-bar"><i></i><i></i><i></i>AI chat</div>
+    <div style="padding: 16px 22px; display: flex; flex-direction: column; gap: 12px">
+      <div class="ui-user">What's blocking the sprint?</div>
+      <div class="ui-app" id="app">
+        <div class="ui-apph"><span class="tl-logo">T</span><b>Tasklane</b><code>show_blockers</code></div>
+        <div class="ui-appb">
+          <div class="rowc"><b style="font-size: 14px; font-weight: 600">Onboarding flow</b><span class="tl-badge red">Blocked</span></div>
+          <div style="color: var(--ui-sub); font-size: 11.5px; margin-top: 2px">Waiting on a review for 3 days</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px">
+            <div class="tl-col"><h6>To do</h6><div class="tl-card">Export CSV</div></div>
+            <div class="tl-col"><h6>Doing</h6><div class="tl-card">Onboarding <span class="tl-badge red" style="margin-top: 4px">Blocked</span></div></div>
+            <div class="tl-col"><h6>Review</h6><div class="tl-card">Invites <span class="tl-badge green" style="margin-top: 4px">Ready</span></div></div>
+          </div>
+          <div class="rowc" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ui-border)"><span style="display: flex; align-items: center; gap: 8px"><span class="tl-av">M</span>Ask Mia to review it</span><span style="display: flex; gap: 6px; flex-shrink: 0; white-space: nowrap"><span class="tl-btn ghost">Later</span><span class="tl-btn" id="assign">Assign</span></span></div>
+        </div>
+      </div>
+      <div class="ui-say">Only one thing. Onboarding has waited three days for a review.</div>
+    </div>
+    <div class="ui-composer" style="position: absolute; left: 22px; right: 22px; bottom: 16px">Reply…<span class="ui-send">↑</span></div>
+  </div>
+  <svg class="arrows" id="arrows"></svg>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  import { frame, corners, note, arrow } from "../kit/kit.js";
+  window.FIGURE = { width: 920, height: 620, themes: ["light", "dark"] };
+  await document.fonts.ready;
+  const fig = document.getElementById("fig");
+  frame(fig, { inset: 18, seed: 4, dots: 80 });
+  corners(fig, document.getElementById("srv"));
+  const app = document.getElementById("app");
+  app.classList.add("callout");
+  const s = document.getElementById("arrows");
+  const r = (el) => { const a = el.getBoundingClientRect(), f = fig.getBoundingClientRect(); return { l: a.left - f.left, t: a.top - f.top, r: a.right - f.left, b: a.bottom - f.top }; };
+  const A = r(app), S = r(document.getElementById("srv")), B = r(document.getElementById("assign"));
+  arrow(s, [[S.r, S.t + 64], [A.l - 8, S.t + 64]], { cls: "hot", size: 8 });
+  arrow(s, [[48, 527], [160, 527]], { size: 7 });
+  arrow(s, [[48, 551], [160, 551]], { size: 7, cls: "hot" });
+  arrow(s, [[48, 575], [160, 575]], { size: 7, dash: true });
+  note(fig, s, [A.l + 40, A.t - 6], [A.l + 40, A.t - 30], "your MCP App", { side: "right", hot: true });
+  const L = r(document.querySelector(".tl-logo"));
+  note(fig, s, [L.l - 2, L.t + 8], [372, 186], "the product's own brand", { side: "left" });
+  note(fig, s, [500, 147], [612, 114], "a generic host", { side: "right" });
+  ["neutral", "the post's path", "later, optional"].forEach((t, i) => {
+    const d = document.createElement("div"); d.className = "note"; d.textContent = t;
+    d.style.left = "172px"; d.style.top = `${520 + i * 24}px`; fig.appendChild(d);
+  });
+  window.READY = true;
+</script>

@@ -1,5 +1,7 @@
 # Blog covers
 
+> New posts get covers in the colourful design language instead: see section 9 of `content/illustrations/DESIGN.md`. Each one is its own design, with no template. This kit made the older dark covers, which stay as they are.
+
 Every post cover uses one design: the Plico update-card language, adapted for a blog thumbnail. The frame, type, colours and layout stay fixed. Each post changes only its text and its illustration.
 
 ```

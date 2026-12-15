@@ -1,8 +1,12 @@
 <script lang="ts">
-  import { ArrowUpRight, FileText } from "@lucide/svelte";
+  import PostCard from "$lib/components/blog/PostCard.svelte";
   import type { BlogPost } from "$lib/types/portfolio";
 
+  // The latest few, in the same card as the blog page; the rest are one click away.
+  const LATEST = 3;
+
   let { posts }: { posts: BlogPost[] } = $props();
+  const latest = $derived(posts.slice(0, LATEST));
 </script>
 
 <section
@@ -16,33 +20,12 @@
       </p>
       <a
         class="text-sm font-medium text-ink-14 transition hover:text-ink-17 lg:mt-3 lg:inline-block"
-        href="/blog">All posts →</a
+        href="/blog">All {posts.length} posts →</a
       >
     </div>
     <div class="grid gap-4">
-      {#each posts as post}
-        <a
-          class="group rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover"
-          href={`/blog/${post.slug}`}
-        >
-          <div
-            class="mb-5 inline-flex items-center gap-2 rounded-md border border-ink-9 bg-control px-3 py-2 text-sm font-semibold text-ink-16"
-          >
-            <FileText class="size-4 text-ink-14" />
-            {post.published} · {post.readingMinutes} min read
-          </div>
-          <div class="flex items-start justify-between gap-4">
-            <h3 class="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
-              {post.title}
-            </h3>
-            <ArrowUpRight
-              class="size-5 shrink-0 text-ink-14 transition group-hover:text-ink-17"
-            />
-          </div>
-          <p class="mt-4 max-w-2xl text-sm leading-7 text-ink-14">
-            {post.description}
-          </p>
-        </a>
+      {#each latest as post (post.slug)}
+        <PostCard {post} level={3} />
       {/each}
     </div>
   </div>

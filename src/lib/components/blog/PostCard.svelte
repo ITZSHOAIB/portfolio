@@ -15,14 +15,17 @@
   class={`post-card group relative flex flex-col gap-4 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 ${stacked ? "post-card--stacked" : "sm:flex-row sm:items-center sm:gap-8"}`}
 >
   {#if post.cover}
-    <img
-      class={`post-card-cover ${stacked ? "" : "sm:order-2"}`}
-      src={post.cover}
-      alt=""
-      width="1200"
-      height="630"
-      loading="lazy"
-    />
+    <picture class="contents">
+      {#if post.coverAnimated}<source media="(prefers-reduced-motion: reduce)" srcset={post.cover} />{/if}
+      <img
+        class={`post-card-cover ${stacked ? "" : "sm:order-2"}`}
+        src={post.coverAnimated ?? post.cover}
+        alt=""
+        width="1200"
+        height="630"
+        loading="lazy"
+      />
+    </picture>
   {/if}
   <div class="min-w-0 flex-1">
     <p class="text-sm text-ink-14">

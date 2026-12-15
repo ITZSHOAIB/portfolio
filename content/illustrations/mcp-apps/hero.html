@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../kit/tokens.css" />
+<style>
+  #fig { width: 760px; height: 400px; }
+  .at { position: absolute; }
+  .appw { left: 40px; top: 74px; width: 430px; height: 290px; }
+  .chatw { left: 494px; top: 74px; width: 226px; height: 290px; }
+  .appw .tl-side { width: 96px; }
+  .pc { background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 8px; padding: 8px; }
+  .pc h6 { font-size: 9.5px; font-weight: 600; color: var(--ui-sub); letter-spacing: .02em; margin-bottom: 6px; }
+  .pc .tl-card { font-size: 10.5px; padding: 5px 7px; }
+  .pc.board { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 0; border: 0; background: none; }
+  .pc.board .tl-col { padding: 6px; gap: 5px; }
+  .pc svg { display: block; width: 100%; height: 40px; }
+  .chat { padding: 10px; display: flex; flex-direction: column; gap: 8px; height: calc(100% - 30px); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px); }
+  .chat > * { flex-shrink: 0; }
+  .ui-user { font-size: 11px; padding: 6px 10px; }
+  .ui-apph { padding: 5px 8px; font-size: 10.5px; }
+  .ui-appb { padding: 7px 8px; }
+  .ui-appb .pc { border: 0; padding: 0; }
+  .ui-appb .pc.board { grid-template-columns: 1fr 1fr; }
+  .lg { width: 14px; height: 14px; font-size: 8px; }
+  .fly { position: absolute; left: 0; top: 0; z-index: 40; transform-origin: 0 0; pointer-events: none; }
+  .src { outline: 1.5px solid transparent; outline-offset: 4px; }
+</style>
+<div id="fig">
+  <div class="at eyebrow quiet" style="left: 40px; top: 44px">Your app / the full product</div>
+  <div class="at eyebrow" style="left: 494px; top: 44px">The chat / your MCP Apps</div>
+
+  <div class="ui ui-win appw">
+    <div class="ui-bar"><i></i><i></i><i></i>tasklane.app</div>
+    <div class="tl-shell">
+      <div class="tl-side"><div class="tl-brand"><span class="tl-logo">T</span>Tasklane</div><div>Inbox</div><div class="on">Sprints</div><div>Roadmap</div><div>Reports</div><div>Settings</div></div>
+      <div class="tl-main" style="padding: 10px 12px">
+        <div class="tl-h" style="font-size: 13.5px; margin-bottom: 8px">Sprint 14</div>
+        <div class="pc board src" id="p0">
+          <div class="tl-col"><h6>To do</h6><div class="tl-card">Export CSV</div><div class="tl-card">Safari login</div></div>
+          <div class="tl-col"><h6>Doing</h6><div class="tl-card">Onboarding</div></div>
+          <div class="tl-col"><h6>Review</h6><div class="tl-card">Invites</div></div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 8px">
+          <div class="pc src" id="p1" style="flex: 1.3"><h6>Signups</h6><svg viewBox="0 0 120 40"><path d="M2 28 L22 22 L42 24 L62 12 L80 32 L100 16 L118 10" fill="none" stroke="var(--tl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="32" r="3.2" fill="var(--tl-red)"/></svg></div>
+          <div class="pc src" id="p2" style="flex: 1"><h6>New task</h6><div class="tl-field" style="font-size: 10.5px; padding: 4px 7px; color: var(--ui-sub); font-weight: 400">Title…</div><span class="tl-btn" style="font-size: 10px; padding: 4px 9px; margin-top: 6px">Create</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui ui-win chatw">
+    <div class="ui-bar"><i></i><i></i><i></i>AI chat</div>
+    <div class="chat" id="chat">
+      <div class="ui-user" id="q0">What's left this sprint?</div>
+      <div class="ui-app" id="s0"><div class="ui-apph"><span class="tl-logo lg">T</span><b>Tasklane</b></div><div class="ui-appb">
+        <div class="pc board"><div class="tl-col"><h6>To do</h6><div class="tl-card">Export CSV</div><div class="tl-card">Safari login</div></div><div class="tl-col"><h6>Doing</h6><div class="tl-card">Onboarding</div></div></div>
+      </div></div>
+      <div class="ui-user" id="q1">Why did signups dip?</div>
+      <div class="ui-app" id="s1"><div class="ui-apph"><span class="tl-logo lg">T</span><b>Tasklane</b></div><div class="ui-appb">
+        <div class="pc"><h6>Signups · Mar 4</h6><svg viewBox="0 0 120 40"><path d="M2 28 L22 22 L42 24 L62 12 L80 32 L100 16 L118 10" fill="none" stroke="var(--tl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="32" r="3.2" fill="var(--tl-red)"/></svg></div>
+      </div></div>
+      <div class="ui-user" id="q2">Add a task: fix Safari login</div>
+      <div class="ui-app" id="s2"><div class="ui-apph"><span class="tl-logo lg">T</span><b>Tasklane</b></div><div class="ui-appb">
+        <div style="display: flex; gap: 6px; align-items: center"><div class="tl-field" style="flex: 1; font-size: 10.5px; padding: 4px 7px">Fix Safari login</div><span class="tl-btn" style="font-size: 10px; padding: 4px 9px">Create</span></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  import { frame, prog, lerp, autoplay } from "../kit/kit.js";
+  const fig = document.getElementById("fig");
+  const $ = (id) => document.getElementById(id);
+  const BEAT = 3600, D = BEAT * 3 + 1800;
+  window.FIGURE = { width: 760, height: 400, duration: D, fps: 15, quality: 85, outWidth: 1140, themes: ["light", "dark"], still: BEAT * 3 + 300 };
+  await document.fonts.ready;
+  frame(fig, { inset: 18, seed: 5, dots: 60 });
+
+  // A copy of each chat card travels from the app to its place in the chat.
+  const flies = [0, 1, 2].map((i) => {
+    const f = $(`s${i}`).cloneNode(true);
+    f.removeAttribute("id");
+    f.classList.add("fly", "ui");
+    fig.appendChild(f);
+    return f;
+  });
+  const box = (el) => {
+    const a = el.getBoundingClientRect(), b = fig.getBoundingClientRect();
+    return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+  };
+
+  window.render = (t) => {
+    const chat = $("chat");
+    const fadeAll = prog(t, D - 700, 500); // clear the chat before the loop starts again
+    for (let i = 0; i < 3; i++) {
+      const s = i * BEAT + 300;
+      const q = $(`q${i}`), slot = $(`s${i}`), src = $(`p${i}`), fly = flies[i];
+      const qk = prog(t, s, 260);
+      q.style.display = slot.style.display = t < s ? "none" : "";
+      q.style.opacity = qk * (1 - fadeAll);
+      q.style.transform = `translateY(${(1 - qk) * 6}px)`;
+      // our layer marks the piece of the app the question needs
+      const hi = prog(t, s + 400, 300) * (1 - prog(t, s + 2400, 400));
+      src.style.outlineColor = `color-mix(in srgb, var(--accent) ${Math.round(hi * 100)}%, transparent)`;
+      chat.scrollTop = chat.scrollHeight;
+      const k = prog(t, s + 900, 1000);
+      const landed = t >= s + 1900;
+      slot.style.opacity = landed ? 1 - fadeAll : 0;
+      if (t >= s + 900 && !landed) {
+        const a = box(src), b = box(slot);
+        const sc = lerp(a.w / b.w, 1, k);
+        const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k) - Math.sin(Math.PI * k) * 40;
+        fly.style.display = "";
+        fly.style.width = `${b.w}px`;
+        fly.style.transform = `translate(${x}px, ${y}px) scale(${sc})`;
+        fly.style.opacity = Math.min(1, k * 4);
+        fly.style.boxShadow = `0 16px 30px -12px rgba(0,0,0,${0.35 * Math.sin(Math.PI * k)})`;
+      } else fly.style.display = "none";
+    }
+  };
+  window.render(0);
+  window.READY = true;
+  autoplay();
+</script>

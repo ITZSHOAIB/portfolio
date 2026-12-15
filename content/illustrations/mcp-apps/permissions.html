@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../kit/tokens.css" />
+<style>
+  #fig { width: 880px; height: 460px; }
+  .at { position: absolute; }
+  .w1 { left: 40px; top: 112px; width: 330px; height: 150px; }
+  .w2 { left: 40px; top: 288px; width: 330px; height: 132px; }
+  .srv { left: 488px; top: 112px; width: 352px; height: 308px; }
+  .chk { display: flex; align-items: center; gap: 9px; padding: 5px 0; font-size: 12.5px; color: var(--body); }
+  .chk i { width: 14px; height: 14px; border-radius: 3px; background: var(--accent); color: var(--paper); font-style: normal; font-size: 9px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+</style>
+<div id="fig">
+  <div class="at" style="left: 40px; top: 38px"><div class="eyebrow" style="color: var(--coral)">Permissions / hidden is not protected</div><div class="title" style="margin-top: 5px">Two callers, one tool. Your server can't tell them apart.</div></div>
+
+  <div class="ui ui-win w1">
+    <div class="ui-bar"><i></i><i></i><i></i>AI chat · your view</div>
+    <div style="padding: 12px">
+      <div class="ui-app">
+        <div class="ui-apph"><span class="tl-logo">T</span><b>Tasklane</b><code>show_sprint</code></div>
+        <div class="ui-appb" style="display: flex; gap: 8px; align-items: center">
+          <div class="tl-card" style="border-color: var(--tl); box-shadow: 0 8px 18px -8px rgb(0 0 0 / .35); transform: rotate(-2deg)">Safari login</div>
+          <span style="color: var(--ui-sub); font-size: 11.5px">drag to Review →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ui ui-win w2">
+    <div class="ui-bar"><i></i><i></i><i></i>any MCP client with a token</div>
+    <div class="ui-term"><span class="p">$</span> call <span class="s">move_issue</span><br>&nbsp;&nbsp;{ id: 212, to: "done" }<br><span class="p"># no view, no click</span></div>
+  </div>
+
+  <div class="block srv" id="srv">
+    <div class="eyebrow">Your MCP server</div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px"><span class="tool hot" id="tool">move_issue</span><span class="muted" style="font-family: var(--mono); font-size: 10.5px">only the view calls it… in theory</span></div>
+    <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line)">
+      <div style="font-size: 15px; font-weight: 500; letter-spacing: -.01em; margin-bottom: 8px">So check every call</div>
+      <div class="chk"><i>✓</i>Is the token valid, and for this server?</div>
+      <div class="chk"><i>✓</i>Can this user edit issue 212?</div>
+      <div class="chk"><i>✓</i>Is “done” a move they're allowed?</div>
+      <div class="chk" style="color: var(--muted); font-family: var(--mono); font-size: 10.5px; margin-top: 6px">Same checks, whoever calls.</div>
+    </div>
+  </div>
+  <svg class="arrows" id="arrows"></svg>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  import { frame, corners, arrow } from "../kit/kit.js";
+  window.FIGURE = { width: 880, height: 460, themes: ["light", "dark"] };
+  await document.fonts.ready;
+  const fig = document.getElementById("fig");
+  frame(fig, { inset: 18, seed: 61, dots: 60 });
+  corners(fig, document.getElementById("srv"));
+  const t = document.getElementById("tool").getBoundingClientRect(), f = fig.getBoundingClientRect();
+  const tx = t.left - f.left - 6, ty = t.top - f.top + t.height / 2;
+  const s = document.getElementById("arrows");
+  arrow(s, [[378, 186], [430, 186], [430, ty - 4], [tx, ty - 4]], { size: 7 });
+  arrow(s, [[378, 352], [450, 352], [450, ty + 4], [tx, ty + 4]], { size: 7 });
+  s.lastElementChild.previousElementSibling.style.stroke = "var(--coral)";
+  s.lastElementChild.style.stroke = "var(--coral)";
+  s.lastElementChild.previousElementSibling.setAttribute("stroke-dasharray", "4 4");
+  window.READY = true;
+</script>
