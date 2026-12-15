@@ -26,5 +26,8 @@
   },
   "/images/blog/mcp-apps/two-doors.webp": {
     "dark": "/images/blog/mcp-apps/two-doors.dark.webp"
+  },
+  "/images/blog/your-subagent-is-a-tool-call/cover.webp": {
+    "still": "/images/blog/your-subagent-is-a-tool-call/cover.still.webp"
   }
 }

@@ -110,7 +110,7 @@ Specimen: `content/illustrations/specimen/pattern.html`. Render it with `OUT_DIR
 
 Post covers are louder than the figures. A cover is what a reader sees before they click: on the homepage, in the blog list, and when it's shared. So it should be bright, bold and alive. The site around it stays calm (dark zinc, one accent), so a bright cover reads as deliberate.
 
-**Every cover is its own design.** There is no cover template and no shared cover kit. Each post gets a concept drawn from its own idea, with its own composition, its own stage and its own motion. Two covers side by side should look like siblings, never like the same layout with new words. What they share is the language below.
+**Every cover is its own design.** There is no cover template and no shared cover kit. Each post gets a concept drawn from its own idea, with its own composition, its own stage and its own motion. Two covers side by side should look like siblings, never like the same layout with new words. Not the same structure either: if one cover is a central card with things around it, the next must not be. What they share is the language below.
 
 The first one is the MCP Apps cover (`mcp-apps/cover.html`): an example of the language, not a starting point to copy.
 
@@ -118,16 +118,20 @@ The first one is the MCP Apps cover (`mcp-apps/cover.html`): an example of the l
 
 Before drawing, write the post's idea as one visual sentence, then draw that.
 
-- MCP Apps: "your product's pieces show up inside the chat" → product cards fly into an AI chat.
+- MCP Apps: "software keeps getting closer to you, and the chat is the next step" → a staircase of eras (install it, open a tab, get the app, just ask); a ball hops up, and on the top step the chat's answer is the title.
 - A post on subagents might be a manager handing a sealed task to a worker. A post on evals might be a wall of pass/fail cards with one turning red. Find the picture only this post could have.
 
-The concept decides the layout. The title might be on the left, across the top, or set into the scene. The stage might be a chat, a terminal, a board, a desk or a machine, or none at all.
+The concept decides the layout, and the cover is **one scene, not a layout**. Never split it into a text column and a picture column, or a text row and a picture row. The title lives inside the scene as part of the idea: typed into a composer, written as a tool call's argument, printed on a ticket, stamped on a box. Everything else on the cover acts the idea out around it.
+
+**Only the title.** No subtitle, no `sohab.dev / blog` mark, no tag chips. One animated idea and the title, nothing else.
+
+Example: "Your subagent is a tool call" (`your-subagent-is-a-tool-call/cover.html`). The title is the `task` argument of a big `delegate_researcher({ task: "…" })` card in the centre. While it runs, the subagent's whole loop (its task, searches, tickets, steps, `finish`) bursts out across the frame, then folds back into the card, and one result drops out below.
 
 ### What every cover shares
 
 - **Warm, lit backgrounds**, never the site's dark zinc. Paper, sand, a soft pastel, or a bold flat colour, with a quiet texture (contour lines, a grid, grain or dots) chosen for the post.
 - **Bold, flat colour.** Saturated colours used as large flat shapes, a few per cover, and at least one dark ink for contrast. No gradients on surfaces, no glows, no neon.
-- **Big confident type.** Inter at 700–800, tight tracking, short lines. One emphasis device for the punch (a label, a highlight, a strike, a colour), different per cover. The `sohab.dev` mark appears small somewhere.
+- **Big confident type.** Inter at 700–800, tight tracking, short lines. One emphasis device for the punch (a label, a highlight, a strike, a colour), different per cover.
 - **Real-looking things.** When the cover shows software, it looks like a believable product with plausible content (names, amounts, counts, buttons), never lorem ipsum and never a real company's product.
 - **Depth through tilt and shadow.** Objects sit at slight angles (2–18°) with soft drop shadows, so the cover feels physical rather than diagrammatic.
 - **Friendly shapes.** Generous radii and pills are fine on covers, unlike in the figures.
@@ -142,5 +146,5 @@ The concept decides the layout. The title might be on the left, across the top, 
 
 ### Writing on a cover
 
-- The title is the post's title, or its claim in under 40 characters.
-- At most one supporting sentence, under 50 characters.
+- The title is the post's title, or its claim in under 40 characters. It is the only sentence on the cover; any other words belong to the scene (a tool name, a ticket, a button).
+- Hold frames still between moves: constant drifting or bobbing bloats the file (3 MB versus 600 KB).

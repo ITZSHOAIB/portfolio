@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=block" />
+<style>
+  /* Cover for "Your subagent is a tool call" (DESIGN.md, section 9).
+     The title is the tool call. While it runs, the subagent's whole loop bursts out of it
+     across the frame; then it all folds back in, and one result is left. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17132b; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background-color: #e9e2ff;
+    background-image: radial-gradient(circle, rgb(23 19 43 / .15) 1.3px, transparent 1.6px); background-size: 22px 22px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  /* the tool call: the title */
+  .call { position: absolute; left: 600px; top: 300px; width: 720px; transform: translate(-50%, -50%) rotate(-1.5deg); background: #fff; border-radius: 28px; padding: 26px 34px 30px; z-index: 20;
+    box-shadow: 0 40px 70px -30px rgb(40 20 90 / .55), 0 0 0 1px rgb(0 0 0 / .04); }
+  .head { display: flex; align-items: center; gap: 12px; font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 600; color: #7a6fa3; }
+  .head .fn { color: #17132b; }
+  .head .ico { width: 36px; height: 36px; border-radius: 11px; background: #ff7a45; color: #fff; display: grid; place-items: center; font-size: 19px; }
+  .status { margin-left: auto; font-family: "Inter", sans-serif; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 7px 14px; display: flex; align-items: center; gap: 8px; }
+  .status.run { background: #fff0e6; color: #d4561f; }
+  .status.done { background: #dcf5e6; color: #0e7a42; }
+  .status i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; display: block; }
+  h1 { font-size: 74px; line-height: 1; letter-spacing: -.045em; font-weight: 800; margin: 14px 0 0 30px; }
+  h1 .q { color: #b3a8d6; font-weight: 700; }
+  .hl { position: relative; white-space: nowrap; }
+  .hl::before { content: ""; position: absolute; left: -8px; right: -10px; top: 50%; bottom: 0; background: #ffd84d; border-radius: 6px 14px 8px 12px; transform: rotate(-1.5deg); z-index: -1; }
+  .tail { font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 600; color: #7a6fa3; margin-top: 12px; }
+
+  .result { position: absolute; left: 600px; top: 486px; transform-origin: 50% 0; z-index: 21; background: #17132b; color: #fff; border-radius: 16px; padding: 14px 22px; font-size: 21px; font-weight: 600; white-space: nowrap; box-shadow: 0 20px 34px -16px rgb(23 19 43 / .6); }
+  .result b { color: #7fe0c4; font-weight: 600; }
+
+  /* the subagent's loop, bursting out */
+  .bit { position: absolute; left: 0; top: 0; border-radius: 20px; padding: 16px 20px; z-index: 10; white-space: nowrap; box-shadow: 0 22px 38px -20px rgb(40 20 90 / .5); }
+  .bit .k { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+  .bit .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin-top: 3px; }
+  .bit .m { font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 700; }
+</style>
+<div id="fig">
+  <div id="bits">
+    <div class="bit" data-to="150,92,-9" style="background: #7c6cf2; color: #fff"><div class="k">subagent</div><div class="v" style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#fff;color:#7c6cf2;display:grid;place-items:center;font-size:17px">R</span>researcher</div></div>
+    <div class="bit" data-to="520,62,4" style="background: #17132b; color: #fff"><div class="k" style="color:#c9bfff">task · all it sees</div><div class="v" style="font-size:20px">Who owns vpn-legacy?</div></div>
+    <div class="bit" data-to="960,96,8" style="background: #7fe0c4"><span class="m">search_tickets("vpn")</span></div>
+    <div class="bit" data-to="1095,300,-6" style="background: #ffd84d"><div class="k">ticket #4417</div><div class="v">VPN access broken</div></div>
+    <div class="bit" data-to="1010,520,7" style="background: #ff9ec7"><span class="m">finish({ owner, sure })</span></div>
+    <div class="bit" data-to="200,535,-7" style="background: #fff"><div class="k" style="color:#0e7a42">ticket #4420 ✓</div><div class="v">owner: network team</div></div>
+    <div class="bit" data-to="95,318,6" style="background: #ff7a45; color: #fff"><div class="k">its own loop</div><div class="v">↻ step 3 of 3</div></div>
+    <div class="bit" data-to="610,600,-3" style="background: #7fe0c4"><span class="m">search_tickets("VPN owner")</span></div>
+  </div>
+
+  <div class="call" id="call">
+    <div class="head"><span class="ico">⤵</span><span class="fn">delegate_researcher</span>({ task:<span class="status run" id="st"><i></i><span id="stt">running</span></span></div>
+    <h1><span class="q">“</span>Your subagent is<br /><span class="hl">a tool call</span><span class="q">”</span></h1>
+    <div class="tail">})</div>
+  </div>
+  <div class="result mono" id="res">→ { owner: <b>"network team"</b>, sure: <b>true</b> }</div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const prog = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const back = (v) => { const c = 1.6; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  const D = 7200;
+  const T = { out: 500, hold: 1500, back: 3900, res: 4900, fade: D - 600 };
+  window.FIGURE = { width: 1200, height: 630, duration: D, fps: 20, quality: 80, outWidth: 1200, still: 2700 };
+  await document.fonts.ready;
+
+  const bits = [...document.querySelectorAll(".bit")].map((el, i) => {
+    const [x, y, r] = el.dataset.to.split(",").map(Number);
+    return { el, x: x - el.offsetWidth / 2, y: y - el.offsetHeight / 2, r, i, w: el.offsetWidth, h: el.offsetHeight };
+  });
+  const CX = 600, CY = 300;
+
+  window.render = (t) => {
+    t = ((t % D) + D) % D;
+    bits.forEach((b) => {
+      // burst out in turn, float while the subagent works, fold back in reverse order
+      const o = back(prog(t, T.out + b.i * 90, 650));
+      const inn = ease(prog(t, T.back + (bits.length - 1 - b.i) * 70, 550));
+      const k = clamp(o) * (1 - inn) + (o > 1 ? (o - 1) * (1 - inn) : 0);
+      const x = lerp(CX - b.w / 2, b.x, k), y = lerp(CY - b.h / 2, b.y, k);
+      const s = lerp(0.25, 1, Math.min(k, 1.1));
+      b.el.style.opacity = t < T.out + b.i * 90 ? 0 : clamp(k * 3);
+      b.el.style.transform = `translate(${x}px, ${y}px) rotate(${lerp(0, b.r, k)}deg) scale(${s})`;
+    });
+    const done = t >= T.back + 500;
+    $("st").className = `status ${done ? "done" : "run"}`;
+    $("stt").textContent = done ? "1 result" : "running";
+    const rk = prog(t, T.res, 500);
+    const fade = 1 - prog(t, T.fade, 450);
+    $("res").style.opacity = t < T.res ? 0 : fade;
+    $("res").style.transform = `translate(-50%, 0) rotate(1.5deg) scale(${0.5 + 0.5 * back(rk)})`;
+    if (t >= T.fade) { $("st").className = "status run"; $("stt").textContent = "running"; }
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
