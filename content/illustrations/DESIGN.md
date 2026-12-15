@@ -118,7 +118,7 @@ The first one is the MCP Apps cover (`mcp-apps/cover.html`): an example of the l
 
 Before drawing, write the post's idea as one visual sentence, then draw that.
 
-- MCP Apps: "software keeps getting closer to you, and the chat is the next step" → a staircase of eras (install it, open a tab, get the app, just ask); a ball hops up, and on the top step the chat's answer is the title.
+- MCP Apps: "your product's pieces show up inside the chat" → product cards fly into an AI chat, one question at a time. (This first cover keeps its title column, subtitle and host chips; it predates the one-scene rule and the user chose to keep it.)
 - A post on subagents might be a manager handing a sealed task to a worker. A post on evals might be a wall of pass/fail cards with one turning red. Find the picture only this post could have.
 
 The concept decides the layout, and the cover is **one scene, not a layout**. Never split it into a text column and a picture column, or a text row and a picture row. The title lives inside the scene as part of the idea: typed into a composer, written as a tool call's argument, printed on a ticket, stamped on a box. Everything else on the cover acts the idea out around it.
