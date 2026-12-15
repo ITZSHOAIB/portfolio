@@ -1,6 +1,6 @@
 # Illustration design pattern
 
-How the figures inside posts on sohab.dev look. Post covers have their own kit (`content/covers`). Figures share the covers' language, so a post and its cover read as one set of drawings.
+How the figures inside posts on sohab.dev look. Post covers use the colourful style in section 9, louder than the figures. The older dark covers are in `content/covers`.
 
 ## 0. Two layers
 
@@ -105,3 +105,47 @@ Tokens are in `tokens.css` under "the UI". Classes start with `ui-` (the host, w
 - Keep example data plausible and small: three tasks, not twelve.
 
 Specimen: `content/illustrations/specimen/pattern.html`. Render it with `OUT_DIR=<somewhere> node content/illustrations/kit/render.mjs content/illustrations/specimen`, so it isn't published with the site.
+
+## 9. Covers: the colourful style
+
+Post covers use their own style, louder than the figures. A cover is what a reader sees before they click: on the homepage, in the blog list, and when it's shared. So it should be bright, bold and alive. The site around it stays calm (dark zinc, one accent), so a bright cover reads as deliberate.
+
+First used by the MCP Apps post: `mcp-apps/cover.html`. The shared look is `kit/cover.css` and `kit/cover.js`. A new cover copies that page and changes its words and its cards.
+
+### The look
+
+- **Paper.** Warm sand `#efe6d8`, with white contour lines (55% white, 3.2px) looping out of two corners (`contours()`). No gradients.
+- **Copy, left.** A small mark (a coral square and `sohab.dev / blog` in Geist Mono), then the title in Inter 800 at 76px, tracking −0.045em, three short lines. The last words sit on a black label, tilted −2°, in paper-coloured text. Below: one sentence in Inter 500 at 25px, then white pill chips for the hosts or tools the post is about. Pills are fine here, on the cover only.
+- **Stage, right.** The thing the post is about, shown as a believable product: for MCP Apps, an AI chat window (white, radius 22, tilted 2.5°, a big soft shadow). It can be another surface for another post (a terminal, an IDE, a dashboard), drawn the same way.
+- **Product cards.** The colour comes from here. Each card is one product, in one bold colour from the palette, with real-looking content: names, amounts, counts, a button. Radius 18, padding 16–18px, Inter 700–800 for numbers. Never two cards the same colour.
+- **Edges.** Two or three plain blocks of palette colour, tilted 12–18°, peeking in at the frame's edges behind the stage, as if more cards are waiting.
+
+| Palette | Hex | |
+|---|---|---|
+| Paper | `#efe6d8` | background |
+| Ink | `#16151a` | title, label, send button |
+| Indigo | `#4f46e5` | a card |
+| Yellow | `#ffc83d` | a card (ink text) |
+| Coral | `#ff5a36` | a card, the mark, "blocked" |
+| Green | `#12804a` on white | a primary button on a white card |
+| Pink `#ff8fb8`, teal `#39b6a1`, violet `#7c6cf2` | | edge blocks, more cards |
+| Peach | `#ffe3d3` | the user's chat bubble |
+
+### Motion
+
+- A cover loops in 6–8 seconds: one beat per card, about 1.9s each.
+- A beat: the question appears in the chat, then the card flies in from below the frame on an arc (800ms, cubic in-out, rising 120px), turning from its tilt to the stage's tilt, and settles with a small overshoot (`back()`). Once landed it lives inside the thread and scrolls with it.
+- The thread glides up (500ms) as each new question arrives. At the end, everything fades (400ms) and the loop starts on an empty chat.
+- Render at 20 fps, quality 80. Aim for under 800 KB.
+
+### Files
+
+- `cover.html` renders to `images/blog/<post>/cover.webp` (animated) and `cover.still.webp`. Set `still` in `window.FIGURE` to a frame with a card in mid-flight: it's the more alive moment.
+- Make the 1200x630 JPEG from the still: `ffmpeg -i cover.still.webp -vf scale=1200:630:flags=lanczos -q:v 3 content/public/images/blog/<slug>.jpg`.
+- In the post's frontmatter, `cover:` is the JPEG (link previews, reduced motion) and `coverAnimated:` is the WebP (the cards play it).
+
+### Writing on a cover
+
+- The title is the post's title, or its claim in under 40 characters. Put the punch on the black label.
+- The sentence says what the reader gets, in under 50 characters.
+- Card content is plausible and specific (`Invoice #2291, $4,200 to Northwind`), never lorem ipsum, never a real company's product.

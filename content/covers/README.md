@@ -1,5 +1,7 @@
 # Blog covers
 
+> New posts use the colourful cover style instead: see section 9 of `content/illustrations/DESIGN.md` and the MCP Apps cover (`content/illustrations/mcp-apps/cover.html`). This kit made the older dark covers, which stay as they are.
+
 Every post cover uses one design: the Plico update-card language, adapted for a blog thumbnail. The frame, type, colours and layout stay fixed. Each post changes only its text and its illustration.
 
 ```
