@@ -59,6 +59,8 @@ Under the hood it's simpler than it sounds:
 
 Here's one round trip. A user asks Claude to "show my sprint". The model calls your `show_sprint` tool, your server returns the sprint as data, and Claude renders your sprint view inline. The user drags a card to "In review". The view calls `move_issue`, a tool only the view can see. Your server checks the user can do it, updates the issue and returns the new sprint, and the board re-renders. **Nobody typed a prompt for that drag.**
 
+::figure mcp-app-round-trip
+
 The view can also talk to the conversation. It can tell the model what it's showing, and it can post a message as the user. The order matters. In a test I ran, a button sent "Ask Claude about this order" with only the order's id. Claude answered from the first tool result, which was stale, and said it had no way to look further. Sending what the view showed as model context first fixed it.
 
 ## MCP server vs. MCP Apps: why you need both
@@ -88,6 +90,8 @@ The shape that works is the other way round: **many small MCP Apps on one big se
 ![The Zillow app in full screen inside ChatGPT, with a large map of listings next to the conversation.](/images/blog/mcp-apps/zillow-fullscreen.webp "Small doesn't mean shallow: the Zillow app in full screen in ChatGPT. Screenshot: OpenAI.")
 
 **The chat becomes the navigation.** In your app, a person clicks through menus to find the right screen. In Claude, they say what they want, and the model opens the right app with the right data already in it. You don't need a menu when the user can just ask.
+
+::figure mcp-apps-in-chat
 
 ## Example: a project tracker inside Claude
 

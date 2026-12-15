@@ -6,6 +6,8 @@ import RatchetLoop from "./RatchetLoop.svelte";
 import RouterVsLoop from "./RouterVsLoop.svelte";
 import StructuredResults from "./StructuredResults.svelte";
 import InteriorContractor from "./InteriorContractor.svelte";
+import McpAppRoundTrip from "./McpAppRoundTrip.svelte";
+import McpAppsInChat from "./McpAppsInChat.svelte";
 
 // Figures a post can place with `::figure <id>` on a line of its own.
 // An unknown id fails the build. Each figure needs a component and a caption
@@ -19,6 +21,8 @@ export const figureComponents: Record<string, Component> = {
   "router-vs-loop": RouterVsLoop,
   "structured-results": StructuredResults,
   "interior-contractor": InteriorContractor,
+  "mcp-app-round-trip": McpAppRoundTrip,
+  "mcp-apps-in-chat": McpAppsInChat,
 };
 
 export const figures: Record<string, FigureMeta> = {
@@ -54,5 +58,15 @@ export const figures: Record<string, FigureMeta> = {
     caption: "A contractor fits out a house through four trades. Each trade sees only its work order, every result comes back to the contractor, and a \"can't\" changes the plan.",
     description:
       "A client, a contractor with a four-step plan (wiring, sink in the island, paint, island) and a house with a living room, a bare brick wall and a kitchen. The client asks for the brick wall to be kept bare, and the contractor turns the request into the plan. None of the trades ever hears the client. Each job takes two steps: a work order travels from the contractor to a trade, then the trade's result travels back to the contractor and lands under the plan, which updates. 1. The electrician gets \"outlets · brick bare\" and returns \"done: 6 outlets\"; wiring is ticked. 2. The plumber gets \"sink in the island\" and returns \"no drain there\", shown in red; the plan row is crossed out. The contractor reads it, rewrites the row as \"sink on wall\" and sends a new order, and the plumber returns \"done: sink in\". 3. The painter gets \"paint · brick bare\" and returns \"done: painted\". 4. The carpenter gets \"island, no sink\" and returns \"done: island\". The client says \"perfect\". In agent terms, the contractor is the main agent, each trade is a subagent, a work order is the task (the subagent never sees the conversation, so the brick wall has to be written on the order), and each call back is a tool result, including the failure that changed the plan.",
+  },
+  "mcp-app-round-trip": {
+    caption: "One round trip. Every message goes through the host: the view never talks to your server directly.",
+    description:
+      "Three parts: the AI chat (the host), which renders your view in a sandboxed iframe; the wire between the host and your server; and your MCP server, with two tools (show_sprint, and move_issue, which only the view can call) and one view resource, ui://tasklane/sprint.html. 1. You ask Claude to show your sprint. 2. The model picks the show_sprint tool by its description and calls it. 3. The server returns the sprint as data, and the tool's _meta.ui.resourceUri points at its view. 4. The host fetches the view, one HTML file, and renders it in a sandboxed iframe with the data: a board with To do, Doing and Review columns. 5. You drag Fix login to Review. The view can't reach your API, so it asks the host over postMessage to call move_issue. 6. The host forwards the call over its own connection, and the server checks the user can do it, then moves the issue. 7. The updated sprint comes back the same way and the board re-renders with Fix login in Review. Nobody typed a prompt for the drag.",
+  },
+  "mcp-apps-in-chat": {
+    caption: "Three questions, three tools on one server, three small apps in the same chat. (Illustration: Tasklane is made up and the conversation is scripted.)",
+    description:
+      "A chat window, with the three tools of one MCP server above it: show_sprint, show_signups and create_tasks. 1. You ask what's left in the sprint. Tasklane's show_sprint opens a sprint board with To do, In progress and Review columns. You drag Fix login on Safari from To do to Review, and a note says it was moved to Review and saved in Tasklane. 2. You ask why signups dipped last week. show_signups opens a line chart of the last seven days with a dip on Wednesday, marked 212 signups, down 38 percent, and the assistant says Wednesday is the day the Safari login bug went out. 3. You ask for tasks so it can't happen again. create_tasks opens a preview of two tasks for Sprint 15, a Safari login test in CI and an alert when daily signups drop 20 percent, with Edit and Create buttons. You click Create, and a note says the two tasks were created and saved in Tasklane.",
   },
 };
