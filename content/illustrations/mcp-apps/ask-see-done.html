@@ -106,7 +106,7 @@
   T.t2 = T.send2 + 300; T.t2open = T.t2 + 800; T.s2 = T.t2open + 500;
   T.toCreate = [T.s2 + 1100, T.s2 + 2100]; T.click2 = T.toCreate[1] + 200;
   const D = T.click2 + 2600;
-  window.FIGURE = { width: 880, height: 500, duration: D, fps: 15, quality: 85, outWidth: 1240, themes: ["light", "dark"], still: D - 400 };
+  window.FIGURE = { width: 880, height: 500, duration: D, fps: 15, quality: 85, outWidth: 1240, still: D - 400 };
   await document.fonts.ready;
   frame(fig, { inset: 18, seed: 12, dots: 60 });
   corners(fig, $("srv"));

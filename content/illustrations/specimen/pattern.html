@@ -64,7 +64,7 @@
 <script>window.READY = false;</script>
 <script type="module">
   import { frame, corners, note, arrow } from "../kit/kit.js";
-  window.FIGURE = { width: 920, height: 620, themes: ["light", "dark"] };
+  window.FIGURE = { width: 920, height: 620 };
   await document.fonts.ready;
   const fig = document.getElementById("fig");
   frame(fig, { inset: 18, seed: 4, dots: 80 });

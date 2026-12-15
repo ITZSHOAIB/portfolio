@@ -1,5 +1,5 @@
 /* The illustration design pattern (content/illustrations/DESIGN.md) as CSS.
-   Every colour is light-dark(), so one page renders both themes: render.mjs sets the colour scheme.
+   Figures are drawn light only: the blog shows one set of assets in every theme.
 
    Two layers:
    - The drawing (our brand): paper, frame, notes, arrows, eyebrows, blocks for things with no UI.
@@ -9,46 +9,44 @@
 @import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=block");
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   /* ---- the drawing ---- */
-  --paper: light-dark(#f7f7f6, #0a0b0b);
-  --rule: light-dark(#e3e5e4, #1b201f);
-  --mark: light-dark(#b9bfbd, #3a4341);
-  --surface: light-dark(#ffffff, #101312);
-  --inset: light-dark(#f2f3f2, #0d0f0f);
-  --line: light-dark(#d9dddb, #232928);
-  --strong: light-dark(#0b0d0c, #eef2f0);
-  --body: light-dark(#4a5250, #b7c0bd);
-  --muted: light-dark(#6f7976, #8b9693);
-  --accent: light-dark(#1f7f69, #62bfa8);
-  --accent-fill: light-dark(#e2f2ed, #0f1f1b);
-  --accent-line: light-dark(#9fd3c4, #24493f);
-  --coral: light-dark(#b4371c, #ff8a70);
-  --coral-fill: light-dark(#fbe7e1, #24120e);
+  --paper: #f7f7f6;
+  --rule: #e3e5e4;
+  --mark: #b9bfbd;
+  --surface: #ffffff;
+  --inset: #f2f3f2;
+  --line: #d9dddb;
+  --strong: #0b0d0c;
+  --body: #4a5250;
+  --muted: #6f7976;
+  --accent: #1f7f69;
+  --accent-fill: #e2f2ed;
+  --accent-line: #9fd3c4;
+  --coral: #b4371c;
+  --coral-fill: #fbe7e1;
   --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --r-sm: 4px;   /* tools, steps, tiles */
   --r-md: 6px;   /* blocks, boundaries, callouts */
 
   /* ---- the UI: a generic AI chat host ---- */
   --ui-font: "Inter", system-ui, sans-serif;
-  --ui-bg: light-dark(#ffffff, #1c1c1e);
-  --ui-panel: light-dark(#f7f7f8, #232325);
-  --ui-bubble: light-dark(#f0f0f2, #2c2c2f);
-  --ui-border: light-dark(#e5e5e8, #343437);
-  --ui-text: light-dark(#18181b, #ececee);
-  --ui-sub: light-dark(#6b6b73, #9a9aa2);
+  --ui-bg: #ffffff;
+  --ui-panel: #f7f7f8;
+  --ui-bubble: #f0f0f2;
+  --ui-border: #e5e5e8;
+  --ui-text: #18181b;
+  --ui-sub: #6b6b73;
   --ui-r-win: 10px; --ui-r-card: 8px; --ui-r-ctl: 6px;
 
   /* ---- the UI: Tasklane, the made-up product. Its own brand: indigo. ---- */
-  --tl: light-dark(#5b5bd6, #8b8cf8);
-  --tl-ink: light-dark(#ffffff, #14142b);
-  --tl-soft: light-dark(#eeeefc, #26264a);
-  --tl-red: light-dark(#c4320a, #ff8f6b);   --tl-red-bg: light-dark(#fdeae4, #3a1d14);
-  --tl-amber: light-dark(#a15c00, #f5b74e); --tl-amber-bg: light-dark(#fdf1d8, #3a2a10);
-  --tl-green: light-dark(#18794e, #4cc38a); --tl-green-bg: light-dark(#e3f5ea, #15301f);
+  --tl: #5b5bd6;
+  --tl-ink: #ffffff;
+  --tl-soft: #eeeefc;
+  --tl-red: #c4320a;   --tl-red-bg: #fdeae4;
+  --tl-amber: #a15c00; --tl-amber-bg: #fdf1d8;
+  --tl-green: #18794e; --tl-green-bg: #e3f5ea;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: transparent; }
@@ -95,7 +93,7 @@ svg.arrows circle.lead { fill: var(--muted); }
 .ui code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 500; }
 
 /* an app window, as an OS draws it */
-.ui-win { position: absolute; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-win); overflow: hidden; box-shadow: light-dark(0 14px 34px -18px rgb(0 0 0 / .28), 0 14px 34px -18px rgb(0 0 0 / .8)); }
+.ui-win { position: absolute; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-win); overflow: hidden; box-shadow: 0 14px 34px -18px rgb(0 0 0 / .28); }
 .ui-bar { height: 30px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); display: flex; align-items: center; gap: 6px; padding: 0 11px; font-size: 11.5px; color: var(--ui-sub); }
 .ui-bar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
 .ui-bar i:nth-child(1) { background: #ff5f57; } .ui-bar i:nth-child(2) { background: #febc2e; } .ui-bar i:nth-child(3) { background: #28c840; margin-right: 8px; }
@@ -120,7 +118,7 @@ svg.arrows circle.lead { fill: var(--muted); }
 .tl-badge.amber { background: var(--tl-amber-bg); color: var(--tl-amber); }
 .tl-badge.green { background: var(--tl-green-bg); color: var(--tl-green); }
 .tl-badge.indigo { background: var(--tl-soft); color: var(--tl); }
-.tl-card { background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-ctl); padding: 7px 9px; font-weight: 500; font-size: 11.5px; box-shadow: 0 1px 0 light-dark(rgb(0 0 0 / .04), rgb(0 0 0 / .3)); }
+.tl-card { background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-ctl); padding: 7px 9px; font-weight: 500; font-size: 11.5px; box-shadow: 0 1px 0 rgb(0 0 0 / .04); }
 .tl-col { background: var(--ui-panel); border-radius: var(--ui-r-card); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .tl-col h6 { font-size: 10px; font-weight: 600; color: var(--ui-sub); letter-spacing: .02em; }
 .tl-av { width: 20px; height: 20px; border-radius: 50%; background: var(--tl-soft); color: var(--tl); font-size: 9.5px; font-weight: 700; display: grid; place-items: center; }

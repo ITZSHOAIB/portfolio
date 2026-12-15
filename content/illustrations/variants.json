@@ -1,31 +1,12 @@
 {
   "/images/blog/mcp-apps/ask-see-done.webp": {
-    "still": "/images/blog/mcp-apps/ask-see-done.still.webp",
-    "stillDark": "/images/blog/mcp-apps/ask-see-done.still.dark.webp",
-    "dark": "/images/blog/mcp-apps/ask-see-done.dark.webp"
-  },
-  "/images/blog/mcp-apps/big-vs-small.webp": {
-    "dark": "/images/blog/mcp-apps/big-vs-small.dark.webp"
+    "still": "/images/blog/mcp-apps/ask-see-done.still.webp"
   },
   "/images/blog/mcp-apps/cover.webp": {
     "still": "/images/blog/mcp-apps/cover.still.webp"
   },
   "/images/blog/mcp-apps/hero.webp": {
-    "still": "/images/blog/mcp-apps/hero.still.webp",
-    "stillDark": "/images/blog/mcp-apps/hero.still.dark.webp",
-    "dark": "/images/blog/mcp-apps/hero.dark.webp"
-  },
-  "/images/blog/mcp-apps/one-server-three-doors.webp": {
-    "dark": "/images/blog/mcp-apps/one-server-three-doors.dark.webp"
-  },
-  "/images/blog/mcp-apps/permissions.webp": {
-    "dark": "/images/blog/mcp-apps/permissions.dark.webp"
-  },
-  "/images/blog/mcp-apps/round-trip.webp": {
-    "dark": "/images/blog/mcp-apps/round-trip.dark.webp"
-  },
-  "/images/blog/mcp-apps/two-doors.webp": {
-    "dark": "/images/blog/mcp-apps/two-doors.dark.webp"
+    "still": "/images/blog/mcp-apps/hero.still.webp"
   },
   "/images/blog/your-subagent-is-a-tool-call/cover.webp": {
     "still": "/images/blog/your-subagent-is-a-tool-call/cover.still.webp"

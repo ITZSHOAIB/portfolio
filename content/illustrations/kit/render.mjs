@@ -1,12 +1,12 @@
 // Usage: node content/illustrations/kit/render.mjs content/illustrations/<post> [figure ...]
 // Renders each <figure>.html in the folder to content/public/images/blog/<post>/<figure>.webp.
 //
-// A page sets window.FIGURE = { width, height, scale?, themes?, duration?, fps?, quality?, outWidth?, still? }
-// in CSS pixels. themes: ["light", "dark"] renders <figure>.webp and <figure>.dark.webp.
+// A page sets window.FIGURE = { width, height, scale?, duration?, fps?, quality?, outWidth?, still? }
+// in CSS pixels, and is drawn light: the blog shows one set of assets in every theme.
 // With a duration it is animated: render.mjs calls window.render(t) for every frame and encodes
-// an animated WebP; `still` (ms) is the frame saved as <figure>.still(.dark).webp for reduced motion.
-// The variants it wrote are recorded in content/illustrations/variants.json, which the site reads
-// to serve the right file for the reader's theme and motion setting.
+// an animated WebP; `still` (ms) is the frame saved as <figure>.still.webp for reduced motion.
+// The stills it wrote are recorded in content/illustrations/variants.json, which the site reads
+// to serve a still to readers who prefer reduced motion.
 //
 // Needs playwright-core (not a dependency of the site: point PLAYWRIGHT_CORE at a folder where it
 // is installed, e.g. `npm i --prefix /tmp/pw playwright-core`), Microsoft Edge (CHANNEL=chrome for
@@ -62,52 +62,48 @@ for (const name of pages) {
   const scale = fig.scale ?? 2;
   const made = {};
 
-  for (const theme of fig.themes ?? ["light"]) {
-    const suffix = theme === "light" ? "" : `.${theme}`;
-    const page = await browser.newPage({ viewport: { width: fig.width, height: fig.height }, deviceScaleFactor: scale, colorScheme: theme });
-    page.on("pageerror", (e) => console.error(`${name}: ${e.message}`));
-    await page.goto(url);
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => window.READY !== false);
-    const out = join(outDir, `${name}${suffix}.webp`);
-    const work = join(tmpdir(), `ill-${post}-${name}${suffix}`);
-    rmSync(work, { recursive: true, force: true });
-    mkdirSync(work, { recursive: true });
+  const page = await browser.newPage({ viewport: { width: fig.width, height: fig.height }, deviceScaleFactor: scale, colorScheme: "light" });
+  page.on("pageerror", (e) => console.error(`${name}: ${e.message}`));
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => window.READY !== false);
+  const out = join(outDir, `${name}.webp`);
+  const work = join(tmpdir(), `ill-${post}-${name}`);
+  rmSync(work, { recursive: true, force: true });
+  mkdirSync(work, { recursive: true });
 
-    if (!fig.duration) {
+  if (!fig.duration) {
+    const png = join(work, "still.png");
+    await page.locator("#fig").screenshot({ path: png });
+    webp(png, out);
+  } else {
+    const fps = fig.fps ?? 15;
+    const frames = Math.round((fig.duration / 1000) * fps);
+    for (let i = 0; i < frames; i++) {
+      await page.evaluate((t) => window.render(t), (i * 1000) / fps);
+      await page.locator("#fig").screenshot({ path: join(work, `f${String(i).padStart(4, "0")}.png`) });
+    }
+    const w = fig.outWidth ?? fig.width * scale;
+    execFileSync("ffmpeg", [
+      "-loglevel", "error", "-y", "-framerate", String(fps), "-i", join(work, "f%04d.png"),
+      "-vf", `scale=${w}:-1:flags=lanczos`,
+      "-c:v", "libwebp_anim", "-quality", String(fig.quality ?? 85), "-compression_level", "6", "-preset", "drawing", "-loop", "0", out,
+    ]);
+    if (fig.still !== undefined) {
+      await page.evaluate((t) => window.render(t), fig.still);
       const png = join(work, "still.png");
       await page.locator("#fig").screenshot({ path: png });
-      webp(png, out);
-    } else {
-      const fps = fig.fps ?? 15;
-      const frames = Math.round((fig.duration / 1000) * fps);
-      for (let i = 0; i < frames; i++) {
-        await page.evaluate((t) => window.render(t), (i * 1000) / fps);
-        await page.locator("#fig").screenshot({ path: join(work, `f${String(i).padStart(4, "0")}.png`) });
-      }
-      const w = fig.outWidth ?? fig.width * scale;
-      execFileSync("ffmpeg", [
-        "-loglevel", "error", "-y", "-framerate", String(fps), "-i", join(work, "f%04d.png"),
-        "-vf", `scale=${w}:-1:flags=lanczos`,
-        "-c:v", "libwebp_anim", "-quality", String(fig.quality ?? 85), "-compression_level", "6", "-preset", "drawing", "-loop", "0", out,
-      ]);
-      if (fig.still !== undefined) {
-        await page.evaluate((t) => window.render(t), fig.still);
-        const png = join(work, "still.png");
-        await page.locator("#fig").screenshot({ path: png });
-        const stillOut = join(outDir, `${name}.still${suffix}.webp`);
-        webp(png, stillOut);
-        report(stillOut);
-        made[theme === "light" ? "still" : "stillDark"] = `/images/blog/${post}/${name}.still${suffix}.webp`;
-      }
+      const stillOut = join(outDir, `${name}.still.webp`);
+      webp(png, stillOut);
+      report(stillOut);
+      made.still = `/images/blog/${post}/${name}.still.webp`;
     }
-    if (theme === "dark") made.dark = `/images/blog/${post}/${name}.dark.webp`;
-    report(out);
-    // KEEP_FRAMES=1 leaves the PNG frames in the temp folder, to check them one by one.
-    if (process.env.KEEP_FRAMES) console.log(`frames: ${work}`);
-    else rmSync(work, { recursive: true, force: true });
-    await page.close();
   }
+  report(out);
+  // KEEP_FRAMES=1 leaves the PNG frames in the temp folder, to check them one by one.
+  if (process.env.KEEP_FRAMES) console.log(`frames: ${work}`);
+  else rmSync(work, { recursive: true, force: true });
+  await page.close();
 
   const key = `/images/blog/${post}/${name}.webp`;
   if (Object.keys(made).length) variants[key] = made;
