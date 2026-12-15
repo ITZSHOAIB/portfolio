@@ -7,6 +7,9 @@
   "/images/blog/mcp-apps/big-vs-small.webp": {
     "dark": "/images/blog/mcp-apps/big-vs-small.dark.webp"
   },
+  "/images/blog/mcp-apps/cover.webp": {
+    "still": "/images/blog/mcp-apps/cover.still.webp"
+  },
   "/images/blog/mcp-apps/hero.webp": {
     "still": "/images/blog/mcp-apps/hero.still.webp",
     "stillDark": "/images/blog/mcp-apps/hero.still.dark.webp",

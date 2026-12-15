@@ -11,14 +11,17 @@
   class="group relative rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover p-5 sm:p-6 md:grid md:grid-cols-[1.3fr_1fr] md:items-center md:gap-8"
 >
   {#if post.cover}
-    <img
-      class="featured-cover"
-      src={post.cover}
-      alt=""
-      width="1200"
-      height="630"
-      fetchpriority="high"
-    />
+    <picture class="contents">
+      {#if post.coverAnimated}<source media="(prefers-reduced-motion: reduce)" srcset={post.cover} />{/if}
+      <img
+        class="featured-cover"
+        src={post.coverAnimated ?? post.cover}
+        alt=""
+        width="1200"
+        height="630"
+        fetchpriority="high"
+      />
+    </picture>
   {/if}
   <div class="mt-5 md:mt-0">
     <p class="flex flex-wrap items-center gap-x-2 text-sm text-ink-14">

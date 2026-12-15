@@ -88,6 +88,8 @@ export type BlogPost = {
   projects: string[];
   /** Thumbnail path under content/public/, shown on the blog list card only. */
   cover?: string;
+  /** Animated version of the cover for the cards; `cover` is still used for link previews and reduced motion. */
+  coverAnimated?: string;
   /** Former slugs. /blog/<alias> redirects permanently to the post (see /_redirects). */
   aliases: string[];
   readingMinutes: number;

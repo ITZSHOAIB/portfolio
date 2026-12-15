@@ -99,6 +99,7 @@ function checkPosts(root: string, cards: Card[], problems: Problem[]) {
       problems.push({ file, field: "published", message: `"${data.published}" is not a date. Use 2026-01-31 or 2026-01-31T14:30.` });
     }
     if (data.cover) checkImage(root, file, "cover", data.cover, problems);
+    if (data.coverAnimated) checkImage(root, file, "coverAnimated", data.coverAnimated, problems);
     for (const project of parseList(data.projects)) {
       if (!cards.some((card) => card.name === project)) {
         problems.push({ file, field: "projects", message: `project "${project}" is not in content/github-projects.ts. Fix the name or add the card.` });
