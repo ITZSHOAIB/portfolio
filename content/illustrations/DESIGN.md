@@ -30,14 +30,16 @@ Every figure has two layers, and they never borrow from each other.
 
 ## 2. The drawing: canvas
 
-| | Light | Dark |
-|---|---|---|
-| Paper | `#f7f7f6` | `#0a0b0b` (the covers' background) |
-| Rules, dot field | `#e3e5e4` | `#1b201f` |
-| Crosshair marks | `#b9bfbd` | `#3a4341` |
-| Surface (blocks) | `#ffffff` | `#101312` |
-| Border | `#d9dddb` | `#232928` |
-| Text strong / body / muted | `#0b0d0c` / `#4a5250` / `#6f7976` | `#eef2f0` / `#b7c0bd` / `#8b9693` |
+| | Value |
+|---|---|
+| Paper | `#f7f7f6` |
+| Rules, dot field | `#e3e5e4` |
+| Crosshair marks | `#b9bfbd` |
+| Surface (blocks) | `#ffffff` |
+| Border | `#d9dddb` |
+| Text strong / body / muted | `#0b0d0c` / `#4a5250` / `#6f7976` |
+
+- Figures are drawn light only. One set of assets serves every theme, so a reader in dark mode sees the same figure.
 
 - **The frame.** Every figure has the covers' frame: rules inset 18px from each edge, a crosshair where they cross, and a sparse dot field (`frame()` in `kit.js`).
 - **Corners.** Blocks get crosshair marks on their corners (`corners()`).
@@ -45,11 +47,11 @@ Every figure has two layers, and they never borrow from each other.
 
 ## 3. The drawing: colour
 
-| Role | Means | Light | Dark |
-|---|---|---|---|
-| **Accent** (mint, the covers' accent) | Your product's server and tools, the path the post is about, success, callouts | ink `#1f7f69`, fill `#e2f2ed`, line `#9fd3c4` | ink `#62bfa8`, fill `#0f1f1b`, line `#24493f` |
-| **Coral** | Risk, blocked, the sandbox boundary, auth | ink `#b4371c`, fill `#fbe7e1` | ink `#ff8a70`, fill `#24120e` |
-| **Neutral** | Everything else | greys above | greys above |
+| Role | Means | Colour |
+|---|---|---|
+| **Accent** (mint, the covers' accent) | Your product's server and tools, the path the post is about, success, callouts | ink `#1f7f69`, fill `#e2f2ed`, line `#9fd3c4` |
+| **Coral** | Risk, blocked, the sandbox boundary, auth | ink `#b4371c`, fill `#fbe7e1` |
+| **Neutral** | Everything else | greys above |
 
 The accent goes on the subject and the one path that matters. If everything is mint, nothing is.
 
@@ -75,9 +77,8 @@ Tokens are in `tokens.css` under "the UI". Classes start with `ui-` (the host, w
 
 - **Windows** look like the OS draws them: radius 10, a 30px title bar, red/yellow/green dots, a soft shadow, and the app's name in the bar.
 - **The AI chat host** is neutral: the user's message in a grey bubble (radius 12) on the right, the model's text plain, a composer at the bottom. An MCP App appears as a bordered card (radius 8) with a header: the product's logo tile, its name and the tool name in small mono.
-- **Tasklane** (the made-up project tracker) uses indigo `#5b5bd6` light / `#8b8cf8` dark for its logo, primary buttons and selection. Its badges are radius 4, in red, amber or green tints. Board columns are radius 8 panels holding radius 6 cards. Avatars are round.
+- **Tasklane** (the made-up project tracker) uses indigo `#5b5bd6` for its logo, primary buttons and selection. Its badges are radius 4, in red, amber or green tints. Board columns are radius 8 panels holding radius 6 cards. Avatars are round.
 - UI text is Inter, 12.5px, with real-looking content: names, counts, dates.
-- The UI layer follows the theme too: in dark mode the host and the product use their dark themes, as real apps do.
 
 ## 6. Motion
 
@@ -92,9 +93,9 @@ Tokens are in `tokens.css` under "the UI". Classes start with `ui-` (the host, w
 ## 7. Sizes and files
 
 - Design in CSS pixels, 640–920 wide, and render at 2x. Text stays 11px or larger at 1x.
-- Each figure renders to `<name>.webp` (light) and `<name>.dark.webp` (dark). Set `themes: ["light", "dark"]` in `window.FIGURE`. An animation also gets `<name>.still.webp` and `<name>.still.dark.webp`.
-- Target sizes: stills under 120 KB, animations under 400 KB per theme. Encode animations at quality 85 (the default): lower breaks flat dark panels into blocks.
-- The post references the light file only: `![alt](/images/blog/<post>/<name>.webp "caption")`. The site finds the siblings and serves the one that matches the theme and the reader's motion setting.
+- Each figure renders to `<name>.webp`, drawn light. An animation also gets `<name>.still.webp`: the frame readers who prefer reduced motion see.
+- Target sizes: stills under 120 KB, animations under 400 KB. Encode animations at quality 85 (the default): lower breaks flat panels into blocks.
+- The post references the one file: `![alt](/images/blog/<post>/<name>.webp "caption")`. The site finds its still and serves it to readers who prefer reduced motion.
 - Fonts load from Google Fonts, so render online, as the covers do.
 
 ## 8. Writing in figures

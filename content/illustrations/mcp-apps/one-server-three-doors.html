@@ -56,7 +56,7 @@
 <script>window.READY = false;</script>
 <script type="module">
   import { frame, corners, arrow } from "../kit/kit.js";
-  window.FIGURE = { width: 880, height: 500, themes: ["light", "dark"] };
+  window.FIGURE = { width: 880, height: 500 };
   await document.fonts.ready;
   const fig = document.getElementById("fig");
   frame(fig, { inset: 18, seed: 52, dots: 60 });

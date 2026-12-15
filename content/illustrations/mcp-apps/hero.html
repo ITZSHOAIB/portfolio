@@ -71,7 +71,7 @@
   const fig = document.getElementById("fig");
   const $ = (id) => document.getElementById(id);
   const BEAT = 3600, D = BEAT * 3 + 1800;
-  window.FIGURE = { width: 760, height: 400, duration: D, fps: 15, quality: 85, outWidth: 1140, themes: ["light", "dark"], still: BEAT * 3 + 300 };
+  window.FIGURE = { width: 760, height: 400, duration: D, fps: 15, quality: 85, outWidth: 1140, still: BEAT * 3 + 300 };
   await document.fonts.ready;
   frame(fig, { inset: 18, seed: 5, dots: 60 });
 

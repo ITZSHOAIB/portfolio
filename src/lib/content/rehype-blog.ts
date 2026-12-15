@@ -169,24 +169,17 @@ export function rehypeFeedCodeGroups(mode: RenderMode) {
   };
 }
 
-// Drawn illustrations (content/illustrations) come in a light and a dark file, and an
-// animation also has a still. variants.json, written by the renderer, lists them by the
-// light file's path. On the page both themes are sent, and CSS shows the one that matches;
-// each falls back to its still when the reader prefers reduced motion. Feeds get the light file.
-type Variant = { dark?: string; still?: string; stillDark?: string };
+// Drawn illustrations (content/illustrations) are rendered light only, and an animation
+// also has a still. variants.json, written by the renderer, lists the stills by the file's
+// path. A figure with a still serves it to readers who prefer reduced motion; feeds get
+// the same file.
+type Variant = { still?: string };
 const illustrationVariants = variants as Record<string, Variant>;
 
-function themedImage(image: Element, v: Variant): Element {
-  const src = String(image.properties.src);
-  const picture = (cls: string, file: string, still: string | undefined, props: Element["properties"]) =>
-    el("picture", { className: [cls] }, [
-      ...(still ? [el("source", { media: "(prefers-reduced-motion: reduce)", srcSet: still })] : []),
-      el("img", { ...props, src: file }),
-    ]);
-  const props = { ...image.properties };
-  return el("span", { className: ["themed-media"] }, [
-    picture("themed-light", src, v.still, props),
-    picture("themed-dark", v.dark ?? src, v.stillDark ?? v.still, props),
+function stillImage(image: Element, still: string): Element {
+  return el("picture", {}, [
+    el("source", { media: "(prefers-reduced-motion: reduce)", srcSet: still }),
+    el("img", { ...image.properties }),
   ]);
 }
 
@@ -209,9 +202,9 @@ export function rehypeMedia(mode: RenderMode = "page") {
       delete image.properties.title;
       image.properties.loading ??= "lazy";
       image.properties.decoding ??= "async";
-      const v = illustrationVariants[String(image.properties.src)];
+      const still = illustrationVariants[String(image.properties.src)]?.still;
       parent.children[index] = el("figure", { className: ["media-figure"] }, [
-        mode === "page" && v ? themedImage(image, v) : image,
+        mode === "page" && still ? stillImage(image, still) : image,
         el("figcaption", {}, [text(caption)]),
       ]);
       return SKIP;
