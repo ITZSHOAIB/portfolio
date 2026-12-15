@@ -1,0 +1,207 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../kit/tokens.css" />
+<style>
+  #fig { width: 880px; height: 500px; }
+  .at { position: absolute; }
+  .chatw { left: 40px; top: 70px; width: 468px; height: 400px; }
+  .scroll { position: absolute; top: 30px; left: 0; right: 0; bottom: 62px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px); }
+  .thread { padding: 16px 20px; display: flex; flex-direction: column; gap: 11px; }
+  .thread > * { flex-shrink: 0; }
+  .ui-say { font-size: 12.5px; }
+  .ui-apph .st { margin-left: auto; font-size: 10.5px; color: var(--ui-sub); }
+  .ui-appb { overflow: hidden; }
+  .composer { position: absolute; left: 20px; right: 20px; bottom: 16px; }
+  .caret { display: inline-block; width: 1.5px; height: 13px; background: var(--ui-text); vertical-align: -2px; margin-left: 1px; }
+  .ph { color: var(--ui-sub); }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .field { display: grid; grid-template-columns: 56px 1fr; align-items: center; padding: 3px 0; font-size: 12px; }
+  .field span { color: var(--ui-sub); }
+  .field .tl-field { padding: 4px 8px; font-size: 12px; }
+  .done { color: var(--tl-green); font-weight: 600; font-size: 12px; }
+  .hidden { display: none !important; }
+
+  .tlw { left: 532px; top: 70px; width: 308px; height: 224px; }
+  .bd { position: relative; margin: 10px; height: 174px; }
+  .colbg { position: absolute; top: 0; bottom: 0; width: 92px; background: var(--ui-panel); border-radius: 8px; }
+  .colbg h6 { position: absolute; top: 7px; left: 8px; font-size: 9.5px; font-weight: 600; color: var(--ui-sub); }
+  .kc { position: absolute; width: 80px; font-size: 10.5px; padding: 5px 7px; }
+  .kc .who { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-weight: 500; font-size: 9.5px; color: var(--ui-sub); }
+  .kc .who i { width: 13px; height: 13px; border-radius: 50%; background: var(--tl-soft); color: var(--tl); font-style: normal; font-size: 7.5px; font-weight: 700; display: grid; place-items: center; }
+  .kc .tl-badge { font-size: 9px; padding: 1px 5px; }
+
+  .srv { left: 532px; top: 314px; width: 308px; height: 156px; }
+  .log { margin-top: 12px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); line-height: 1.75; }
+  .log b { color: var(--accent); font-weight: 500; }
+</style>
+<div id="fig">
+  <div class="at eyebrow" style="left: 40px; top: 42px">In the chat / your MCP Apps</div>
+  <div class="at eyebrow quiet" style="left: 532px; top: 42px">In Tasklane / the full app</div>
+
+  <div class="ui ui-win chatw">
+    <div class="ui-bar"><i></i><i></i><i></i>AI chat</div>
+    <div class="scroll" id="scroll">
+      <div class="thread">
+        <div class="ui-user" id="u1">What's blocking the sprint?</div>
+        <div class="ui-app" id="t1">
+          <div class="ui-apph"><span class="tl-logo">T</span><b>Tasklane</b><code>show_blockers</code><span class="st" id="t1s">Running…</span></div>
+          <div class="ui-appb" id="t1b">
+            <div class="row"><b style="font-size: 13.5px; font-weight: 600">Onboarding flow</b><span class="tl-badge red" id="t1tag">Blocked</span></div>
+            <div style="color: var(--ui-sub); font-size: 11.5px; margin-top: 2px">Waiting on a review for 3 days</div>
+            <div class="row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ui-border)">
+              <span style="display: flex; align-items: center; gap: 8px"><span class="tl-av">M</span>Ask Mia to review it</span>
+              <span class="tl-btn" id="assign">Assign</span>
+            </div>
+          </div>
+        </div>
+        <div class="ui-say" id="s1"></div>
+        <div class="ui-user" id="u2">Add a task: fix the Safari login bug</div>
+        <div class="ui-app" id="t2">
+          <div class="ui-apph"><span class="tl-logo">T</span><b>Tasklane</b><code>draft_task</code><span class="st" id="t2s">Running…</span></div>
+          <div class="ui-appb" id="t2b">
+            <div style="font-size: 11px; font-weight: 600; color: var(--ui-sub); margin-bottom: 4px">New task · check before saving</div>
+            <div class="field"><span>Title</span><div class="tl-field">Fix the Safari login bug</div></div>
+            <div class="field"><span>Sprint</span><div class="tl-field">Sprint 14</div></div>
+            <div class="field"><span>Label</span><div><span class="tl-badge red">Bug</span></div></div>
+            <div style="display: flex; gap: 6px; margin-top: 8px; align-items: center" id="acts"></div>
+          </div>
+        </div>
+        <div class="ui-say" id="s2"></div>
+      </div>
+    </div>
+    <div class="ui-composer composer"><span id="txt"></span><span class="ui-send">↑</span></div>
+  </div>
+
+  <div class="ui ui-win tlw">
+    <div class="ui-bar"><i></i><i></i><i></i>tasklane.app · Sprint 14</div>
+    <div class="bd">
+      <div class="colbg" style="left: 0"><h6>To do</h6></div><div class="colbg" style="left: 98px"><h6>Doing</h6></div><div class="colbg" style="left: 196px"><h6>Review</h6></div>
+      <div class="tl-card kc" id="kcsv">Export CSV</div>
+      <div class="tl-card kc" id="kdark">Dark mode</div>
+      <div class="tl-card kc" id="kbill">Billing copy</div>
+      <div class="tl-card kc" id="kinv">Invites</div>
+      <div class="tl-card kc" id="konb">Onboarding<div class="who" id="konbw"></div></div>
+      <div class="tl-card kc" id="knew">Fix Safari login<div class="who"><span class="tl-badge red">Bug</span></div></div>
+    </div>
+  </div>
+
+  <div class="block srv" id="srv">
+    <div class="eyebrow">Tasklane MCP server / behind both</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px"><span class="tool" id="c0">show_blockers</span><span class="tool" id="c1">move_issue</span><span class="tool" id="c2">draft_task</span><span class="tool" id="c3">create_task</span></div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  import { frame, corners, CURSOR_SVG, prog, typed, typedEnd, cursorAt, pressed, autoplay } from "../kit/kit.js";
+  const fig = document.getElementById("fig");
+  const $ = (id) => document.getElementById(id);
+
+  const Q1 = "What's blocking the sprint?";
+  const Q2 = "Add a task: fix the Safari login bug";
+  const S1 = "Only one thing. Onboarding has waited three days for a review.";
+  const S2 = "Here's the draft. Check it, then create it.";
+  const T = { q1: 400, send1: 2300, t1: 2600, t1open: 3400, s1: 3900, toAssign: [5200, 6300], click1: 6500, q2: 7600 };
+  T.send2 = typedEnd(Q2, T.q2, 18) + 300;
+  T.t2 = T.send2 + 300; T.t2open = T.t2 + 800; T.s2 = T.t2open + 500;
+  T.toCreate = [T.s2 + 1100, T.s2 + 2100]; T.click2 = T.toCreate[1] + 200;
+  const D = T.click2 + 2600;
+  window.FIGURE = { width: 880, height: 500, duration: D, fps: 15, quality: 85, outWidth: 1240, themes: ["light", "dark"], still: D - 400 };
+  await document.fonts.ready;
+  frame(fig, { inset: 18, seed: 12, dots: 60 });
+  corners(fig, $("srv"));
+  fig.insertAdjacentHTML("beforeend", CURSOR_SVG);
+  const cur = fig.querySelector(".cursor");
+
+  const show = (el, t, at, dy = 8) => {
+    const k = prog(t, at, 280);
+    el.classList.toggle("hidden", t < at);
+    el.style.opacity = k;
+    el.style.transform = `translateY(${(1 - k) * dy}px)`;
+  };
+  const open = (body, t, at) => {
+    body.style.display = t < at ? "none" : "";
+    if (t < at) return;
+    body.style.maxHeight = "none";
+    const h = body.scrollHeight;
+    body.style.maxHeight = `${h * prog(t, at, 420)}px`;
+  };
+  const rel = (el) => {
+    const a = el.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    return [a.left - f.left + a.width * 0.45, a.top - f.top + a.height * 0.55];
+  };
+
+  window.render = (t) => {
+    let txt = "";
+    if (t >= T.q1 && t < T.send1) txt = typed(Q1, t, T.q1, 18);
+    if (t >= T.q2 && t < T.send2) txt = typed(Q2, t, T.q2, 18);
+    const typing = (t >= T.q1 && t < T.send1) || (t >= T.q2 && t < T.send2);
+    $("txt").className = txt ? "" : "ph";
+    $("txt").innerHTML = txt ? txt + (typing ? '<span class="caret"></span>' : "") : "Reply…";
+
+    show($("u1"), t, T.send1);
+    show($("t1"), t, T.t1);
+    open($("t1b"), t, T.t1open);
+    $("t1s").textContent = t < T.t1open ? "Running…" : "";
+    $("s1").textContent = typed(S1, t, T.s1, 45);
+    $("s1").classList.toggle("hidden", t < T.s1);
+    const a1 = t >= T.click1 + 120;
+    $("assign").textContent = a1 ? "✓ Assigned" : "Assign";
+    $("assign").className = a1 ? "tl-btn ghost" : "tl-btn";
+    $("assign").style.color = a1 ? "var(--tl-green)" : "";
+    $("assign").style.transform = `scale(${pressed(t, T.click1)})`;
+    $("t1tag").textContent = a1 ? "In review" : "Blocked";
+    $("t1tag").className = "tl-badge " + (a1 ? "green" : "red");
+
+    show($("u2"), t, T.send2);
+    show($("t2"), t, T.t2);
+    open($("t2b"), t, T.t2open);
+    $("t2s").textContent = t < T.t2open ? "Running…" : "";
+    $("s2").textContent = typed(S2, t, T.s2, 45);
+    $("s2").classList.toggle("hidden", t < T.s2);
+    const c2 = t >= T.click2 + 120;
+    $("acts").innerHTML = c2
+      ? '<span class="done">✓ Created TL-219 in Sprint 14</span>'
+      : `<span class="tl-btn" id="create" style="transform: scale(${pressed(t, T.click2)})">Create</span><span class="tl-btn ghost">Edit</span>`;
+
+    // the full app follows along
+    const col = (c) => 6 + c * 98;
+    const place = (el, x, y, o = 1) => { el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.opacity = o; };
+    const mv = prog(t, T.click1 + 300, 700);
+    place($("kcsv"), col(0), 26);
+    place($("kdark"), col(0), 58);
+    place($("kbill"), col(1), 26);
+    place($("kinv"), col(2), 26);
+    place($("konb"), col(1) + mv * 98, 58 + mv * 0 - Math.sin(Math.PI * mv) * 16);
+    $("konb").style.transform = `rotate(${Math.sin(Math.PI * mv) * 4}deg)`;
+    $("konbw").innerHTML = t >= T.click1 + 300 ? "<i>M</i>Mia · in review" : '<span class="tl-badge red">Blocked</span>';
+    const nk = prog(t, T.click2 + 300, 400);
+    place($("knew"), col(0), 90 + (1 - nk) * 10, nk);
+
+    // the server: which tool ran, and who called it
+    const flash = (id, at, len = 900) => $(id).classList.toggle("hot", t >= at && t < at + len);
+    flash("c0", T.t1, T.t1open - T.t1 + 300);
+    flash("c1", T.click1);
+    flash("c2", T.t2, T.t2open - T.t2 + 300);
+    flash("c3", T.click2);
+    const log = [[T.t1, "show_blockers", "the model"], [T.click1, "move_issue", "the view, on a click"], [T.t2, "draft_task", "the model"], [T.click2, "create_task", "the view, on a click"]].filter(([at]) => t >= at).slice(-2);
+    $("log").innerHTML = log.map(([, fn, who]) => `<b>←</b> ${fn} · from ${who}`).join("<br>");
+
+    const sc = $("scroll");
+    sc.scrollTop = sc.scrollHeight - sc.clientHeight;
+
+    // pointer
+    const rest = [420, 300], low = [380, 380];
+    const keys = [[0, ...rest], [T.toAssign[0], ...rest]];
+    if (t >= T.toAssign[0] - 1) keys.push([T.toAssign[1], ...rel($("assign"))], [T.click1 + 700, ...rel($("assign"))], [T.click1 + 1500, ...low]);
+    if (t >= T.toCreate[0] - 1 && $("create")) window._create = rel($("create"));
+    if (t >= T.toCreate[0] - 1) keys.push([T.toCreate[0], ...low], [T.toCreate[1], ...window._create], [T.click2 + 600, ...window._create], [T.click2 + 1400, 330, 380]);
+    const [x, y] = cursorAt(keys, t);
+    cur.style.left = `${x}px`;
+    cur.style.top = `${y}px`;
+    cur.style.transform = `scale(${(t >= T.click1 && t < T.click1 + 160) || (t >= T.click2 && t < T.click2 + 160) ? 0.85 : 1})`;
+  };
+  window.render(0);
+  window.READY = true;
+  autoplay();
+</script>

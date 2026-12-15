@@ -17,7 +17,7 @@ Here's my bet. **In a few years, most products people use at work will reach the
 
 If you've spent years building your app, that probably sounds like bad news. It isn't. **Your app doesn't go away**, and the work you put into it isn't wasted. It stays the best experience of your product. It just stops being the only way in, and the components you already built are what your product will look like inside the chat.
 
-![On the left, a project tracker called Tasklane with three parts outlined: its sprint board, a signups chart and a new-task form. Dotted paths carry each part into a chat on the right, where it appears as a small card answering a question: what's left this sprint, add a task, and why did signups dip.](/images/blog/mcp-apps/pieces-into-chat.webp "Your app stays. Its pieces show up in the chat, where people ask for them. (Illustration: Tasklane is made up.)")
+![Animation. On the left, the Tasklane web app: a sidebar, a sprint board, a signups chart and a new-task form. On the right, an AI chat. Someone asks what's left this sprint, and the sprint board lifts out of the app and lands in the chat as a card. They ask why signups dipped, and the chart flies over. They ask to add a task, and the new-task form follows.](/images/blog/mcp-apps/hero.webp "Your app stays. Its pieces show up in the chat, the moment someone asks for them. (Illustration: Tasklane is made up.)")
 
 Think of a brand with a flagship store. The flagship has every product and every aisle, and it stays open. But most shoppers spend their day in the big department store across the street, so the brand opens a counter there too: in its own colours, with just what a shopper needs right now, stocked from the same stockroom. When a shopper wants more, the counter points them across the street.
 
@@ -38,7 +38,7 @@ And people aren't your only users anymore. Take a project tracker. Today a perso
 
 MCP Apps are interactive views that an MCP server ships with its tools, so Claude, ChatGPT and other AI chats can show your product's own UI right in the conversation. To see why that matters, it helps to separate the two pieces.
 
-![Three steps in a chat. 1, you ask: \"What's blocking the sprint?\" 2, your app opens: a Tasklane card shows the blocked onboarding task and an Assign button to ask Mia to review. 3, one click, done: \"Assigned to Mia, saved in Tasklane\", and the assistant says the sprint is back on track.](/images/blog/mcp-apps/ask-see-done.webp "An MCP App in three steps: you ask, the product's own view opens, and one click saves the work in the product. (Illustration: Tasklane is made up.)")
+![Animation in two windows. In an AI chat, someone asks what's blocking the sprint. A Tasklane card opens: Onboarding flow, blocked, with a button to ask Mia to review it. The pointer clicks Assign, the card says Assigned, and in the Tasklane app on the right the Onboarding card moves to Review. Then they ask to add a task. A preview opens to check first, they click Create, and the new task appears in the app's To do column. Below the app, the Tasklane MCP server lists each tool as it's called: show_blockers and draft_task from the model, move_issue and create_task from the view, on a click.](/images/blog/mcp-apps/ask-see-done.webp "You ask, your app's view opens, one click does the work, and the full app shows the same change. One server behind both. (Illustration: Tasklane is made up.)")
 
 An **MCP server** exposes tools: functions with a name, a description and an input schema. The model calls them to read data or take actions. That's the agent's door. It works with no UI at all.
 
@@ -59,7 +59,11 @@ Under the hood it's simpler than it sounds:
 
 Here's one round trip. A user asks Claude to "show my sprint". The model calls your `show_sprint` tool, your server returns the sprint as data, and Claude renders your sprint view inline. The user drags a card to "In review". The view calls `move_issue`, a tool only the view can see. Your server checks the user can do it, updates the issue and returns the new sprint, and the board re-renders. **Nobody typed a prompt for that drag.**
 
+![A swimlane diagram with four lanes: you, the AI chat, your view in a sandboxed iframe, and your MCP server. Steps 1 to 4 are the model's turn: you say show my sprint, the model calls show_sprint, the server returns the data and the ui:// page, and the chat renders the board in your view. Steps 5 to 8 are highlighted as the user clicks, with no prompt and no model: you drag a card, the view calls move_issue, the chat passes it on and adds your token, the server checks and saves, and the view redraws with the new sprint.](/images/blog/mcp-apps/round-trip.webp "One round trip. The model opens the view; after that, clicks go straight to your server through the host.")
+
 The view can also talk to the conversation. It can tell the model what it's showing, and it can post a message as the user. The order matters. In a test I ran, a button sent "Ask Claude about this order" with only the order's id. Claude answered from the first tool result, which was stale, and said it had no way to look further. Sending what the view showed as model context first fixed it.
+
+For a deeper look at how the pieces fit together, read [MCP Apps in a nutshell](https://smithg09.substack.com/p/mcp-apps-in-a-nutshell) by Smith Gajjar.
 
 ## MCP server vs. MCP Apps: why you need both
 
@@ -82,6 +86,8 @@ OpenAI: "A common first thought is to list all of your product's features and as
 Claude's design guidelines say the same in layout terms. "Design your app as an extension of the conversation rather than a separate app that appears alongside it." They list "deep navigation such as drill-ins, breadcrumbs, or multiple views" as something to avoid.
 
 There are mechanical reasons too. The model picks a tool by its description, and one `open_app` tool describes nothing. A whole app also brings its router, its login and its own network calls, which the sandbox blocks.
+
+![Two AI chats with the same request, move the login bug to review. Left, marked with a cross, your whole app in one frame: Tasklane's sidebar, tabs and board squeezed into the chat, covered by a sign-in form, with an error saying the fetch to api.tasklane.app was blocked by the sandbox. Right, marked with a tick, many small apps on one server: an update_task card shows Safari login moved to Review, and a find_tasks card lists what's left in the sprint.](/images/blog/mcp-apps/big-vs-small.webp "The same request two ways. A whole app brings its own login and network calls, which the sandbox blocks. Small apps open for one job, already logged in through the host.")
 
 The shape that works is the other way round: **many small MCP Apps on one big server**. Each MCP App is a focused view for one job. Underneath them, the server is the whole product: every capability, as tools an agent can call. Small doesn't mean shallow, either. An app can start as a card in the conversation and open full screen when the job needs room. Claude's guidelines: "Full screen mode gives complex interactions an immersive interface."
 
@@ -120,11 +126,11 @@ Look at what happened to the product. Everything a person does in the tracker ca
 
 What changes is that your app stops being the only door. Think of the MCP Apps as your product reaching out to where people already are. Someone in Claude asks about the sprint, and your board opens right there, with your design and your interactions. When they need more, the app links them to the exact place in your full product. Some users will live in your app all day. Others will touch your product mostly from Claude. Both are your users, and both are using your product.
 
-![Two windows side by side. Left, labelled \"Your app, the full product\": the Tasklane web app with its sidebar, tabs and a four-column sprint board. Right, labelled \"In the chat, an MCP App\": a chat where someone asks what's left in the sprint, and a Tasklane card lists the three open tasks with an Open in Tasklane link.](/images/blog/mcp-apps/two-doors.webp "Same product, two doors: the full app, and an MCP App in the chat that links back to it. (Illustration: Tasklane is made up.)")
+![Two windows. Left, labelled your app, the full product: the Tasklane web app with its sidebar, tabs and a four-column sprint board. Right, labelled an MCP App, one job in the chat: someone asks what's left in the sprint, and a Tasklane card lists three open tasks with an Open in Tasklane link. A dotted arrow runs from the link back to the app, labelled when the job needs more room.](/images/blog/mcp-apps/two-doors.webp "Same product, two doors: the full app, and an MCP App in the chat that links back to it. (Illustration: Tasklane is made up.)")
 
 What it does flip is how you build. Today most teams build the web app and add an API for integrations. In the MCP world, the server comes first, because every interface is a client of it: your full app, the apps in Claude and ChatGPT, and agents with no UI at all. Build each capability once, in the server, and every door gets it.
 
-![A dark block at the bottom labelled \"Your MCP server, every capability, built once\" is wired to three windows above it: your app with its sprint board, an AI chat showing the Tasklane card with an Assign button, and an AI agent calling find_tasks, update_task and assign_task.](/images/blog/mcp-apps/one-server-three-doors.webp "Server first: one MCP server behind your app, your MCP Apps in the chat, and AI agents calling your tools. (Illustration.)")
+![Three windows on top: your app with its sprint board, an AI chat with a Tasklane card and an Assign button, and an AI agent calling find_tasks, update_task and assign_task. Arrows connect each one to a block below: your MCP server, every capability built once, with tools find_tasks, update_task, assign_task, show_sprint, create_tasks and report.](/images/blog/mcp-apps/one-server-three-doors.webp "Server first: your app, your MCP Apps and AI agents are all clients of one MCP server. (Illustration.)")
 
 > This isn't a rewrite. It's more reach for the product you already have.
 
@@ -134,7 +140,7 @@ The same capabilities, the same design and the same brand, in more places people
 
 **Design tools, not pages.** Each tool is named for a job a person or agent wants done, with a description the model can act on. `find_tasks` is a tool. `GET /v2/issues/search` is an endpoint.
 
-**Your components become your apps.** You already have a task row, a status picker and a sprint board. If they're reusable components, they're most of your MCP Apps already. I'm building [to-mcp-app](https://github.com/ITZSHOAIB/to-mcp-app), an open-source library that runs an existing React component as an MCP App with one config file. It isn't released yet, but a prototype ran an unchanged component in Claude and ChatGPT.
+**Your components become your apps.** You already have a task row, a status picker and a sprint board. If they're reusable components, they're most of your MCP Apps already. [Smith Gajjar](https://www.smithgajjar.dev/) and I are building [to-mcp-app](https://github.com/ITZSHOAIB/to-mcp-app), an open-source library that runs an existing React component as an MCP App with one config file. It isn't released yet, but a prototype ran an unchanged component in Claude and ChatGPT.
 
 **Descriptions are your new discoverability.** The model reads them to decide whether to call you, and it reads nothing else about the tool. I made the same point about subagents in [Your subagent is a tool call](/blog/your-subagent-is-a-tool-call). Write them for the model, the way you'd write a landing page for a person.
 
@@ -147,6 +153,8 @@ The same capabilities, the same design and the same brand, in more places people
 **Authentication.** The MCP spec uses OAuth, and the token is issued for your server. If your server calls other APIs, the spec says it "MUST NOT pass through the token it received from the MCP client". Each upstream gets its own token.
 
 **Permissions.** A tool only your app can call is hidden from the model, not protected. Any MCP client holding a valid token can call it, and a host without MCP Apps lists it to its model like any other tool. Claude adds another reason: "When your view calls your own server's tools with `app.callServerTool`, the user doesn't see the prompt." So check every call on your server as if it came from any code holding the user's token.
+
+![Hidden from the model is not protected. Two callers on the left: your view in the chat, where a card is dragged to Review, and any MCP client with a token, calling move_issue to set issue 212 to done with no view and no click. Both arrows reach the same move_issue tool on your MCP server, which only the view calls in theory. Below it: so check every call. Is the token valid for this server, can this user edit issue 212, and is done a move they're allowed.](/images/blog/mcp-apps/permissions.webp "A tool only your view calls is still a tool anyone with a token can call. Check every call on the server.")
 
 **Trust.** Your app runs in a frame the host controls, next to answers you didn't write. The spec's own threat model lists phishing. Users will trust your app only as far as they trust the host.
 
@@ -183,6 +191,7 @@ Read this codebase and list the jobs a user does with this product, as one sente
 - MCP, [MCP Apps specification](https://github.com/modelcontextprotocol/ext-apps/blob/ceb8dba531b4b381f9167b850ee30c221c806e8f/specification/2026-01-26/apps.mdx), and the [authorization security considerations](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/f440e1ea5997b8d47a736435652f99ccb7b5eeed/docs/specification/2026-07-28/basic/authorization/security-considerations.mdx)
 - Anthropic, [Your favorite work tools are now interactive connectors inside Claude](https://claude.com/blog/interactive-tools-in-claude) (January 2026)
 - Anthropic, [MCP Apps design guidelines](https://claude.com/docs/connectors/building/mcp-apps/design-guidelines) and [App tools](https://claude.com/docs/connectors/building/mcp-apps/app-tools), Claude docs
+- Smith Gajjar, [MCP Apps in a nutshell](https://smithg09.substack.com/p/mcp-apps-in-a-nutshell), Substack
 - OpenAI, [What makes a great ChatGPT app](https://developers.openai.com/blog/what-makes-a-great-chatgpt-app), OpenAI developer blog
 - TechCrunch, [Anthropic launches interactive Claude apps, including Slack and other workplace tools](https://techcrunch.com/2026/01/26/anthropic-launches-interactive-claude-apps-including-slack-and-other-workplace-tools/) (January 2026), source of the Asana screenshot
 - TechCrunch, [ChatGPT reaches 900M weekly active users](https://techcrunch.com/2026/02/27/chatgpt-reaches-900m-weekly-active-users) (February 2026)

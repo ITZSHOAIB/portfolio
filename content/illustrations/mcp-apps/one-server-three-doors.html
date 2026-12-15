@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../kit/tokens.css" />
+<style>
+  #fig { width: 880px; height: 500px; }
+  .at { position: absolute; }
+  .w { top: 70px; width: 252px; height: 214px; }
+  .cb { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .w .tl-side { width: 82px; font-size: 10.5px; }
+  .srv { left: 128px; top: 352px; width: 624px; height: 106px; }
+</style>
+<div id="fig">
+  <div class="at eyebrow quiet" style="left: 40px; top: 42px">Your app</div>
+  <div class="at eyebrow quiet" style="left: 314px; top: 42px">Your MCP Apps, in the chat</div>
+  <div class="at eyebrow quiet" style="left: 588px; top: 42px">AI agents, no UI</div>
+
+  <div class="ui ui-win w" style="left: 40px">
+    <div class="ui-bar"><i></i><i></i><i></i>tasklane.app</div>
+    <div class="tl-shell">
+      <div class="tl-side"><div class="tl-brand"><span class="tl-logo">T</span>Tasklane</div><div>Inbox</div><div class="on">Sprints</div><div>Roadmap</div></div>
+      <div class="tl-main" style="padding: 10px">
+        <div class="tl-h" style="font-size: 13px; margin-bottom: 8px">Sprint 14</div>
+        <div class="tl-board" style="grid-template-columns: 1fr 1fr"><div class="tl-col"><h6>To do</h6><div class="tl-card">Export</div><div class="tl-card">Dark mode</div></div><div class="tl-col"><h6>Doing</h6><div class="tl-card">Invites</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui ui-win w" style="left: 314px">
+    <div class="ui-bar"><i></i><i></i><i></i>AI chat</div>
+    <div class="cb">
+      <div class="ui-user">What's blocked?</div>
+      <div class="ui-app">
+        <div class="ui-apph"><span class="tl-logo">T</span><b>Tasklane</b></div>
+        <div class="ui-appb">
+          <div style="display: flex; justify-content: space-between; font-weight: 600">Onboarding<span class="tl-badge red">Blocked</span></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px">Ask Mia<span class="tl-btn" style="padding: 4px 10px; font-size: 11px">Assign</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui ui-win w" style="left: 588px">
+    <div class="ui-bar"><i></i><i></i><i></i>agent</div>
+    <div class="ui-term"><span class="p">&gt;</span> triage tonight's bugs<br><span class="a">→</span> find_tasks<span class="p">(type: bug)</span><br><span class="ok">✓</span> 4 found<br><span class="a">→</span> update_task<span class="p">(#212, high)</span><br><span class="ok">✓</span> updated<br><span class="a">→</span> assign_task<span class="p">(#212, Mia)</span><br><span class="ok">✓</span> assigned</div>
+  </div>
+
+  <div class="block srv" id="srv">
+    <div class="eyebrow">Your MCP server / every capability, built once</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px">
+      <span class="tool hot">find_tasks</span><span class="tool hot">update_task</span><span class="tool hot">assign_task</span><span class="tool hot">show_sprint</span><span class="tool hot">create_tasks</span><span class="tool hot">report</span>
+    </div>
+    <div class="muted" style="font-family: var(--mono); font-size: 10.5px; margin-top: 12px">Every door is a client of it.</div>
+  </div>
+  <svg class="arrows" id="arrows"></svg>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  import { frame, corners, arrow } from "../kit/kit.js";
+  window.FIGURE = { width: 880, height: 500, themes: ["light", "dark"] };
+  await document.fonts.ready;
+  const fig = document.getElementById("fig");
+  frame(fig, { inset: 18, seed: 52, dots: 60 });
+  corners(fig, document.getElementById("srv"));
+  const s = document.getElementById("arrows");
+  for (const x of [166, 440, 714]) arrow(s, [[x, 294], [x, 342]], { both: true, size: 7, cls: "hot" });
+  window.READY = true;
+</script>

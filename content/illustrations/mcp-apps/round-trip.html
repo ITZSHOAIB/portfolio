@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../kit/tokens.css" />
+<style>
+  #fig { width: 920px; height: 470px; }
+  .at { position: absolute; }
+  .lane { position: absolute; left: 40px; right: 40px; height: 76px; border-top: 1px solid var(--line); }
+  .lane:last-of-type { border-bottom: 1px solid var(--line); }
+  .who { position: absolute; left: 40px; width: 140px; height: 76px; display: flex; flex-direction: column; justify-content: center; }
+  .who b { font-size: 13.5px; font-weight: 500; }
+  .who span { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .band { position: absolute; top: 104px; bottom: 50px; left: 570px; right: 40px; background: var(--accent-fill); border-left: 1px solid var(--accent-line); border-right: 1px solid var(--accent-line); }
+  .ev { position: absolute; transform: translate(-50%, -50%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 5px 8px; font-size: 11.5px; font-weight: 500; text-align: center; line-height: 1.3; max-width: 88px; z-index: 3; }
+  .ev.q { font-family: var(--ui-font); background: var(--ui-bubble); border-color: transparent; border-radius: 10px; color: var(--ui-text); }
+  .ev.ok { border-color: var(--accent-line); color: var(--accent); background: var(--accent-fill); }
+  .ev.ghost { background: transparent; border: 0; font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--muted); max-width: 100px; }
+  .num { position: absolute; transform: translate(-50%, 0); top: 74px; }
+  .mini { display: flex; gap: 3px; margin-top: 4px; justify-content: center; }
+  .mini i { width: 18px; height: 10px; border-radius: 2px; background: var(--tl-soft); display: block; }
+  .mini i:nth-child(2) { background: var(--tl); }
+</style>
+<div id="fig">
+  <div class="at" style="left: 40px; top: 36px"><span class="eyebrow">One round trip / show my sprint</span></div>
+  <div class="at eyebrow quiet" style="left: 200px; top: 58px">The model's turn</div>
+  <div class="at eyebrow" style="left: 582px; top: 58px">The user clicks / no prompt, no model</div>
+  <div class="band"></div>
+  <div id="lanes"></div>
+  <svg class="arrows" id="arrows"></svg>
+  <div id="evs"></div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  import { frame, arrow } from "../kit/kit.js";
+  window.FIGURE = { width: 920, height: 470, themes: ["light", "dark"] };
+  await document.fonts.ready;
+  const fig = document.getElementById("fig");
+  frame(fig, { inset: 18, seed: 21, dots: 60 });
+
+  const L = { you: 142, host: 218, view: 294, srv: 370 };
+  const lanes = [["you", "You", "in the chat"], ["host", "The AI chat", "the host"], ["view", "Your view", "sandboxed iframe"], ["srv", "Your MCP server", "tools + ui:// page"]];
+  document.getElementById("lanes").innerHTML = lanes
+    .map(([k, a, b]) => `<div class="lane" style="top:${L[k] - 38}px"></div><div class="who" style="top:${L[k] - 38}px"><b style="${k === "srv" ? "color:var(--accent)" : ""}">${a}</b><span>${b}</span></div>`)
+    .join("");
+  const s = document.getElementById("arrows");
+  const evs = document.getElementById("evs");
+  // [from lane, html, class, to lane, html, class, hot path?]
+  const steps = [
+    ["you", "“Show my sprint”", "q", "host", "reads it", "", false],
+    ["host", "calls a tool", "", "srv", "<code>show_sprint</code>", "ok", false],
+    ["srv", "data + <code>ui://</code> page", "ok", "host", "gets both", "", false],
+    ["host", "renders it", "", "view", 'the board<div class="mini"><i></i><i></i><i></i></div>', "", false],
+    ["you", "drags a card", "q", "view", "card moves", "", true],
+    ["view", "calls <code>move_issue</code>", "", "host", "passes it on", "", true],
+    ["host", "adds your token", "", "srv", "checks, saves", "ok", true],
+    ["srv", "new sprint", "ok", "view", "redraws", "", true],
+  ];
+  const xs = [234, 318, 412, 500, 618, 702, 786, 868];
+  const box = (el) => { const a = el.getBoundingClientRect(), f = fig.getBoundingClientRect(); return { t: a.top - f.top, b: a.bottom - f.top }; };
+  steps.forEach(([fa, ft, fc, ta, tt, tc, hot], i) => {
+    const x = xs[i];
+    evs.insertAdjacentHTML("beforeend", `<span class="step num" style="left:${x}px">${i + 1}</span>`);
+    const mk = (lane, html, cls) => { const d = document.createElement("div"); d.className = `ev ${cls}`; d.style.left = `${x}px`; d.style.top = `${L[lane]}px`; d.innerHTML = html; evs.appendChild(d); return d; };
+    const a = box(mk(fa, ft, fc)), b = box(mk(ta, tt, tc));
+    const opt = { size: 7, cls: hot ? "hot" : undefined };
+    if (L[ta] > L[fa]) arrow(s, [[x, a.b + 3], [x, b.t - 4]], opt);
+    else arrow(s, [[x, a.t - 3], [x, b.b + 4]], opt);
+  });
+  window.READY = true;
+</script>

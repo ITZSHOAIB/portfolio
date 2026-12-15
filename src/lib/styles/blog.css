@@ -206,6 +206,16 @@
 }
 .blog-page .prose-post .blog-figure figcaption { padding-right: 2.75rem; }
 .blog-page .prose-post .blog-figure { position: relative; scroll-margin-top: 5rem; }
+/* Drawn illustrations ship a light and a dark file; show the one for the current theme. */
+.themed-media { display: block; }
+.themed-media picture { display: block; }
+.themed-media .themed-dark { display: none; }
+:root[data-theme="dark"] .themed-media .themed-light { display: none; }
+:root[data-theme="dark"] .themed-media .themed-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed-media .themed-light { display: none; }
+  :root:not([data-theme="light"]) .themed-media .themed-dark { display: block; }
+}
 /* Scenes drawn in dark colours stay dark in light mode; diagrams follow the theme. */
 .blog-page .prose-post .blog-figure--dark { color-scheme: dark; }
 /* On phones the figure's own padding would shrink the drawing inside it. */

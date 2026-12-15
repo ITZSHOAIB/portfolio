@@ -71,7 +71,7 @@ export async function renderMarkdown(
     .use(rehypeCallouts)
     .use(rehypeFigures(mode, url))
     .use(rehypePromptBlocks(mode))
-    .use(rehypeMedia)
+    .use(rehypeMedia(mode))
     // The blog page loads the tab script and styles; an inline <script> in {@html} would not run.
     .use(rehypeCodeGroup, { assets: "none" })
     .use(rehypeFeedCodeGroups(mode))

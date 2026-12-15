@@ -1,0 +1,147 @@
+/* The illustration design pattern (content/illustrations/DESIGN.md) as CSS.
+   Every colour is light-dark(), so one page renders both themes: render.mjs sets the colour scheme.
+
+   Two layers:
+   - The drawing (our brand): paper, frame, notes, arrows, eyebrows, blocks for things with no UI.
+     Geist / Geist Mono, mint, small radii.
+   - The UI (what we depict): .ui and everything inside it. Believable products with their own
+     font, colour and components. Our mint never appears inside it. */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=block");
+
+:root {
+  color-scheme: light dark;
+  /* ---- the drawing ---- */
+  --paper: light-dark(#f7f7f6, #0a0b0b);
+  --rule: light-dark(#e3e5e4, #1b201f);
+  --mark: light-dark(#b9bfbd, #3a4341);
+  --surface: light-dark(#ffffff, #101312);
+  --inset: light-dark(#f2f3f2, #0d0f0f);
+  --line: light-dark(#d9dddb, #232928);
+  --strong: light-dark(#0b0d0c, #eef2f0);
+  --body: light-dark(#4a5250, #b7c0bd);
+  --muted: light-dark(#6f7976, #8b9693);
+  --accent: light-dark(#1f7f69, #62bfa8);
+  --accent-fill: light-dark(#e2f2ed, #0f1f1b);
+  --accent-line: light-dark(#9fd3c4, #24493f);
+  --coral: light-dark(#b4371c, #ff8a70);
+  --coral-fill: light-dark(#fbe7e1, #24120e);
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r-sm: 4px;   /* tools, steps, tiles */
+  --r-md: 6px;   /* blocks, boundaries, callouts */
+
+  /* ---- the UI: a generic AI chat host ---- */
+  --ui-font: "Inter", system-ui, sans-serif;
+  --ui-bg: light-dark(#ffffff, #1c1c1e);
+  --ui-panel: light-dark(#f7f7f8, #232325);
+  --ui-bubble: light-dark(#f0f0f2, #2c2c2f);
+  --ui-border: light-dark(#e5e5e8, #343437);
+  --ui-text: light-dark(#18181b, #ececee);
+  --ui-sub: light-dark(#6b6b73, #9a9aa2);
+  --ui-r-win: 10px; --ui-r-card: 8px; --ui-r-ctl: 6px;
+
+  /* ---- the UI: Tasklane, the made-up product. Its own brand: indigo. ---- */
+  --tl: light-dark(#5b5bd6, #8b8cf8);
+  --tl-ink: light-dark(#ffffff, #14142b);
+  --tl-soft: light-dark(#eeeefc, #26264a);
+  --tl-red: light-dark(#c4320a, #ff8f6b);   --tl-red-bg: light-dark(#fdeae4, #3a1d14);
+  --tl-amber: light-dark(#a15c00, #f5b74e); --tl-amber-bg: light-dark(#fdf1d8, #3a2a10);
+  --tl-green: light-dark(#18794e, #4cc38a); --tl-green-bg: light-dark(#e3f5ea, #15301f);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body { font-family: "Geist", system-ui, sans-serif; color: var(--strong); -webkit-font-smoothing: antialiased; font-size: 12.5px; }
+#fig { position: relative; overflow: hidden; background: var(--paper); }
+code, .mono { font-family: var(--mono); font-weight: 500; font-size: .92em; }
+
+/* ============ the drawing ============ */
+.frame-rules { position: absolute; inset: 0; pointer-events: none; }
+.frame-rules line { stroke: var(--rule); stroke-width: 1; }
+.frame-rules .x { stroke: var(--mark); stroke-width: 1; }
+.frame-rules circle { fill: var(--rule); }
+
+.eyebrow { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.eyebrow.quiet { color: var(--muted); }
+.title { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+.muted { color: var(--muted); }
+
+.block { position: absolute; background: var(--surface); border: 1px solid var(--accent-line); border-radius: var(--r-md); padding: 14px 16px; }
+.boundary { border: 1px dashed var(--coral); border-radius: var(--r-md); }
+.tool { font-family: var(--mono); font-size: 11px; font-weight: 500; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 3px 7px; color: var(--body); background: var(--inset); }
+.tool.hot { border-color: var(--accent-line); color: var(--accent); background: var(--accent-fill); }
+.tile { background: var(--inset); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 9px; font-weight: 500; }
+.step { width: 18px; height: 18px; border-radius: var(--r-sm); background: var(--strong); color: var(--paper); font-family: var(--mono); font-size: 10.5px; display: grid; place-items: center; }
+.status { font-family: var(--mono); font-size: 10.5px; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 1.5px; background: currentColor; }
+.status.hot { color: var(--accent); }
+.status.risk { color: var(--coral); }
+/* our layer pointing at the UI layer: an outline around a piece of a depicted product */
+.callout { outline: 1.5px solid var(--accent); outline-offset: 5px; }
+.callout.risk { outline-color: var(--coral); outline-style: dashed; }
+
+.note { position: absolute; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; z-index: 3; }
+.note b { color: var(--accent); font-weight: 500; }
+svg.arrows { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+svg.arrows path { fill: none; stroke: var(--body); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+svg.arrows path.hot { stroke: var(--accent); stroke-width: 1.75; }
+svg.arrows path.lead { stroke: var(--muted); stroke-width: 1; }
+svg.arrows circle.lead { fill: var(--muted); }
+.cursor { position: absolute; width: 18px; height: 24px; z-index: 50; pointer-events: none; transform-origin: 2px 2px; }
+
+/* ============ the UI ============ */
+.ui { font-family: var(--ui-font); color: var(--ui-text); font-size: 12.5px; letter-spacing: -.003em; }
+.ui code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 500; }
+
+/* an app window, as an OS draws it */
+.ui-win { position: absolute; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-win); overflow: hidden; box-shadow: light-dark(0 14px 34px -18px rgb(0 0 0 / .28), 0 14px 34px -18px rgb(0 0 0 / .8)); }
+.ui-bar { height: 30px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); display: flex; align-items: center; gap: 6px; padding: 0 11px; font-size: 11.5px; color: var(--ui-sub); }
+.ui-bar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.ui-bar i:nth-child(1) { background: #ff5f57; } .ui-bar i:nth-child(2) { background: #febc2e; } .ui-bar i:nth-child(3) { background: #28c840; margin-right: 8px; }
+
+/* the generic AI chat host */
+.ui-user { background: var(--ui-bubble); border-radius: 12px; padding: 7px 12px; width: max-content; max-width: 80%; margin-left: auto; }
+.ui-say { color: var(--ui-text); line-height: 1.55; }
+.ui-app { background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-card); overflow: hidden; }
+.ui-apph { display: flex; align-items: center; gap: 7px; padding: 7px 10px; font-size: 11.5px; color: var(--ui-sub); border-bottom: 1px solid var(--ui-border); }
+.ui-apph b { color: var(--ui-text); font-weight: 600; }
+.ui-apph code { font-size: 10.5px; color: var(--ui-sub); }
+.ui-appb { padding: 10px 12px; }
+.ui-composer { border: 1px solid var(--ui-border); border-radius: 12px; padding: 9px 12px; color: var(--ui-sub); display: flex; justify-content: space-between; align-items: center; }
+.ui-send { width: 22px; height: 22px; border-radius: 6px; background: var(--ui-text); color: var(--ui-bg); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+
+/* Tasklane's own components */
+.tl-logo { width: 16px; height: 16px; border-radius: 4px; background: var(--tl); color: var(--tl-ink); font-size: 9.5px; font-weight: 700; display: grid; place-items: center; }
+.tl-btn { display: inline-flex; align-items: center; border-radius: var(--ui-r-ctl); padding: 6px 12px; font-size: 12px; font-weight: 600; background: var(--tl); color: var(--tl-ink); }
+.tl-btn.ghost { background: transparent; color: var(--ui-text); border: 1px solid var(--ui-border); }
+.tl-badge { display: inline-flex; align-items: center; border-radius: 4px; padding: 2px 6px; font-size: 10.5px; font-weight: 600; }
+.tl-badge.red { background: var(--tl-red-bg); color: var(--tl-red); }
+.tl-badge.amber { background: var(--tl-amber-bg); color: var(--tl-amber); }
+.tl-badge.green { background: var(--tl-green-bg); color: var(--tl-green); }
+.tl-badge.indigo { background: var(--tl-soft); color: var(--tl); }
+.tl-card { background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-r-ctl); padding: 7px 9px; font-weight: 500; font-size: 11.5px; box-shadow: 0 1px 0 light-dark(rgb(0 0 0 / .04), rgb(0 0 0 / .3)); }
+.tl-col { background: var(--ui-panel); border-radius: var(--ui-r-card); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.tl-col h6 { font-size: 10px; font-weight: 600; color: var(--ui-sub); letter-spacing: .02em; }
+.tl-av { width: 20px; height: 20px; border-radius: 50%; background: var(--tl-soft); color: var(--tl); font-size: 9.5px; font-weight: 700; display: grid; place-items: center; }
+
+/* Tasklane's full app: sidebar + main */
+.tl-shell { display: flex; height: calc(100% - 30px); }
+.tl-side { width: 104px; flex-shrink: 0; background: var(--ui-panel); border-right: 1px solid var(--ui-border); padding: 10px 8px; font-size: 11.5px; color: var(--ui-sub); display: flex; flex-direction: column; gap: 2px; }
+.tl-side > div { padding: 4px 7px; border-radius: 5px; }
+.tl-side .on { background: var(--tl-soft); color: var(--tl); font-weight: 600; }
+.tl-brand { display: flex; gap: 6px; align-items: center; font-weight: 700; color: var(--ui-text); margin-bottom: 8px; padding: 0 !important; }
+.tl-main { flex: 1; padding: 12px 14px; min-width: 0; }
+.tl-h { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.tl-tabs { display: flex; gap: 14px; font-size: 11.5px; color: var(--ui-sub); margin: 8px 0 10px; border-bottom: 1px solid var(--ui-border); }
+.tl-tabs span { padding-bottom: 6px; }
+.tl-tabs .on { color: var(--ui-text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--tl); }
+.tl-board { display: grid; gap: 8px; }
+.tl-link { color: var(--tl); font-weight: 600; font-size: 11.5px; }
+.tl-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--ui-border); font-weight: 500; }
+.tl-row:first-child { border-top: 0; }
+.tl-field { border: 1px solid var(--ui-border); border-radius: var(--ui-r-ctl); padding: 6px 9px; font-weight: 500; background: var(--ui-bg); }
+
+/* a terminal is dark in both themes, like most terminals */
+.ui-term { background: #121214; color: #e4e4e7; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; line-height: 1.75; padding: 10px 12px; height: calc(100% - 30px); }
+.ui-term .p { color: #8b8b93; } .ui-term .a { color: #f5b74e; } .ui-term .ok { color: #4cc38a; } .ui-term .s { color: #a5b4fc; }
