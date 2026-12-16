@@ -13,13 +13,13 @@
   id="blog"
   class="scroll-mt-24 border-b border-ink-9 py-16 lg:py-18"
 >
-  <div class="grid gap-5 lg:grid-cols-[14rem_1fr]">
-    <div class="flex items-baseline justify-between gap-4 lg:block">
+  <div>
+    <div class="mb-5 flex items-baseline justify-between gap-4">
       <p class="text-sm font-bold uppercase tracking-[0.14em] text-ink-14">
         Blog
       </p>
       <a
-        class="text-sm font-medium text-ink-14 transition hover:text-ink-17 lg:mt-3 lg:inline-block"
+        class="text-sm font-medium text-ink-14 transition hover:text-ink-17"
         href="/blog">All {posts.length} posts →</a
       >
     </div>

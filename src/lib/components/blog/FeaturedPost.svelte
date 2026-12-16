@@ -8,10 +8,10 @@
 </script>
 
 <article
-  class="group relative rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover p-5 sm:p-6 md:grid md:grid-cols-[1.3fr_1fr] md:items-center md:gap-8"
+  class="group relative grid min-w-0 gap-5 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-8"
 >
   {#if post.cover}
-    <picture class="contents">
+    <picture class="block w-full min-w-0 md:col-start-2 md:row-start-1">
       {#if post.coverAnimated}<source media="(prefers-reduced-motion: reduce)" srcset={post.cover} />{/if}
       <img
         class="featured-cover"
@@ -23,7 +23,7 @@
       />
     </picture>
   {/if}
-  <div class="mt-5 md:mt-0">
+  <div class="mt-0 min-w-0 md:col-start-1 md:row-start-1">
     <p class="flex flex-wrap items-center gap-x-2 text-sm text-ink-14">
       <span class="rounded-md bg-accent/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-accent">Latest</span>
       <time datetime={post.published}>{formatDate(post.published)}</time>
