@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=block" />
+<style>
+  /* Option 2 — one guess, one grab. The router is a claw machine: a single coin buys
+     a single pick before anyone knows what the message needs. No second try, no refunds. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; color: #16151a; -webkit-font-smoothing: antialiased; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #ffd84d; }
+  .contour { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .6; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .blob { position: absolute; border-radius: 50%; }
+  .blob.a { left: -190px; top: -230px; width: 520px; height: 520px; background: #7c6cf2; }
+  .blob.b { right: -150px; bottom: -220px; width: 480px; height: 480px; background: #7fe0c4; }
+  .spark { position: absolute; font-size: 54px; font-weight: 800; line-height: 1; }
+  .spark.a { left: 1080px; top: 74px; color: #ff5a36; transform: rotate(14deg); }
+  .spark.b { left: 168px; top: 108px; color: #fff; transform: rotate(-8deg); }
+  .spark.c { left: 978px; top: 556px; color: #7c6cf2; transform: rotate(8deg); font-size: 40px; }
+
+  /* ---- the machine ---- */
+  .machine { position: absolute; left: 300px; top: 20px; width: 624px; height: 590px; transform: rotate(-1.6deg); z-index: 3; }
+  .body { position: absolute; inset: 0; background: #ff5a36; border: 5px solid #16151a; border-radius: 40px; box-shadow: 18px 22px 0 #16151a; }
+  .screw { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #16151a; opacity: .35; }
+
+  .marquee { position: absolute; left: 20px; right: 20px; top: 20px; height: 240px; background: #fffdf7;
+    border: 4px solid #16151a; border-radius: 24px; padding: 16px 24px; z-index: 2; }
+  .marquee .brand { display: flex; align-items: center; gap: 8px; font: 700 11px "JetBrains Mono", monospace;
+    letter-spacing: .16em; text-transform: uppercase; color: #7a7165; }
+  .marquee .brand i { width: 9px; height: 9px; border-radius: 50%; background: #ff5a36; display: block; }
+  h1 { margin-top: 8px; font-size: 56px; line-height: .96; letter-spacing: -.05em; font-weight: 800; }
+  h1 em { font-style: normal; background: #7fe0c4; border-radius: 7px; padding: 0 5px 3px; margin: 0 -2px; }
+
+  .glass { position: absolute; left: 20px; right: 20px; top: 272px; height: 190px; background: #bfe9da;
+    border: 4px solid #16151a; border-radius: 22px; overflow: hidden; }
+  .glass:after { content: ""; position: absolute; left: 46px; top: -80px; width: 130px; height: 360px;
+    background: rgb(255 255 255 / .22); transform: rotate(24deg); }
+  .rail { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: #16151a; }
+  .rail:before, .rail:after { content: ""; position: absolute; top: 3px; width: 9px; height: 8px; border-radius: 2px; background: #bfe9da; }
+  .rail:before { left: 90px; } .rail:after { right: 90px; }
+  .cable { position: absolute; left: 296px; top: 14px; width: 4px; height: 26px; background: #16151a; }
+  .claw { position: absolute; left: 255px; top: 34px; width: 90px; height: 64px; }
+  .prize { position: absolute; width: 150px; height: 70px; border: 4px solid #16151a; border-radius: 15px;
+    box-shadow: 5px 6px 0 #16151a; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; }
+  .prize b { font-size: 21px; font-weight: 800; letter-spacing: -.03em; }
+  .prize span { font: 700 9px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
+  .chosen { position: absolute; left: 212px; top: 68px; width: 156px; height: 76px; background: #fffdf7;
+    border: 4px solid #16151a; border-radius: 16px; box-shadow: 6px 7px 0 #16151a; transform: rotate(-5deg);
+    display: flex; flex-direction: column; justify-content: center; padding: 0 16px; }
+  .chosen b { font-size: 23px; font-weight: 800; letter-spacing: -.03em; }
+  .chosen span { font: 700 9px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #b4371c; margin-bottom: 2px; }
+  .sticker { position: absolute; right: 34px; top: 446px; z-index: 6; background: #ff5a36; color: #fffdf7;
+    border: 3px solid #16151a; border-radius: 999px; padding: 8px 15px; font: 700 11px "JetBrains Mono", monospace;
+    letter-spacing: .1em; transform: rotate(4deg); box-shadow: 4px 5px 0 #16151a; }
+
+  .panel { position: absolute; left: 20px; right: 20px; top: 474px; height: 96px; background: #fff3d9;
+    border: 4px solid #16151a; border-radius: 18px; }
+  .joy { position: absolute; left: 34px; top: 18px; width: 66px; height: 60px; }
+  .joy .base { position: absolute; left: 0; bottom: 0; width: 62px; height: 22px; border-radius: 50%;
+    background: #16151a; opacity: .16; }
+  .joy .stick { position: absolute; left: 30px; bottom: 8px; width: 8px; height: 38px; background: #16151a;
+    border-radius: 4px; transform: rotate(-9deg); transform-origin: bottom; }
+  .joy .ball { position: absolute; left: 21px; top: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: #ff5a36; border: 3px solid #16151a; }
+  .coinplate { position: absolute; left: 218px; top: 20px; width: 150px; height: 56px; background: #ffd84d;
+    border: 3px solid #16151a; border-radius: 10px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 5px; }
+  .coinplate span { font: 700 8.5px "JetBrains Mono", monospace; letter-spacing: .12em; }
+  .coinplate i { width: 74px; height: 9px; background: #16151a; border-radius: 5px; display: block; }
+  .coin { position: absolute; left: 254px; top: 2px; width: 62px; height: 62px; border-radius: 50%; background: #ffd84d;
+    border: 4px solid #16151a; box-shadow: 4px 5px 0 #16151a; transform: rotate(11deg); display: flex;
+    flex-direction: column; align-items: center; justify-content: center; z-index: 5; }
+  .coin b { font-size: 26px; line-height: 1; font-weight: 800; }
+  .coin span { font: 700 8px "JetBrains Mono", monospace; letter-spacing: .08em; }
+  .press { position: absolute; right: 44px; top: 12px; width: 108px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .press .btn { width: 62px; height: 62px; border-radius: 50%; background: #ff5a36; border: 4px solid #16151a;
+    box-shadow: 4px 5px 0 #16151a, inset 0 -7px 0 rgb(0 0 0 / .16); }
+  .press span { font: 700 8.5px "JetBrains Mono", monospace; letter-spacing: .12em; }
+</style>
+<div id="fig">
+  <svg class="contour" viewBox="0 0 1200 630" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="3">
+      <path d="M-40 120C160 40 300 190 470 150s300-150 500-70 230 120 300 80" />
+      <path d="M-40 155C160 75 300 225 470 185s300-150 500-70 230 120 300 80" />
+      <path d="M-40 190C160 110 300 260 470 220s300-150 500-70 230 120 300 80" />
+      <path d="M-40 520C180 440 320 600 500 550s310-140 500-60 200 90 300 60" />
+      <path d="M-40 555C180 475 320 635 500 585s310-140 500-60 200 90 300 60" />
+    </g>
+  </svg>
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <b class="spark a">✳</b><b class="spark b">✳</b><b class="spark c">✳</b>
+
+  <div class="machine">
+    <div class="body"></div>
+    <i class="screw" style="left: 26px; top: 26px"></i>
+    <i class="screw" style="right: 26px; top: 26px"></i>
+
+    <div class="marquee">
+      <div class="brand"><i></i>one coin · one pick</div>
+      <h1>Intent routing<br /><em>isn’t</em> a multi-agent<br />architecture</h1>
+    </div>
+
+    <div class="glass">
+      <div class="rail"></div>
+      <div class="cable"></div>
+      <svg class="claw" viewBox="0 0 90 64" aria-hidden="true">
+        <path d="M45 0v14" stroke="#16151a" stroke-width="5" stroke-linecap="round" />
+        <circle cx="45" cy="21" r="9" fill="#16151a" />
+        <path d="M45 29C38 37 27 38 21 52" fill="none" stroke="#16151a" stroke-width="5" stroke-linecap="round" />
+        <path d="M45 29C52 37 63 38 69 52" fill="none" stroke="#16151a" stroke-width="5" stroke-linecap="round" />
+        <circle cx="21" cy="55" r="4" fill="#16151a" /><circle cx="69" cy="55" r="4" fill="#16151a" />
+      </svg>
+
+      <div class="prize" style="left: 20px; top: 112px; background: #7c6cf2; color: #fff; transform: rotate(-3deg)">
+        <span>intent 01</span><b>billing</b>
+      </div>
+      <div class="prize" style="right: 20px; top: 112px; background: #ff9ec7; transform: rotate(2deg)">
+        <span>intent 03</span><b>onboarding</b>
+      </div>
+      <div class="chosen">
+        <span>picked first</span><b>access</b>
+      </div>
+    </div>
+
+    <div class="sticker mono">no refunds</div>
+
+    <div class="panel">
+      <div class="joy"><div class="base"></div><div class="stick"></div><div class="ball"></div></div>
+      <div class="coinplate"><span>insert one guess</span><i></i></div>
+      <div class="coin"><b>1</b><span>GUESS</span></div>
+      <div class="press"><div class="btn"></div><span>press once</span></div>
+    </div>
+  </div>
+</div>
+<script>window.FIGURE = { width: 1200, height: 630, themes: ["light"] };</script>

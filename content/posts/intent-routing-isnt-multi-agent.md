@@ -5,6 +5,7 @@ published: 2026-11-29
 tags: [ai-agents, multi-agent]
 projects: [Plico]
 cover: /images/blog/intent-routing-isnt-multi-agent.jpg
+coverAnimated: /images/blog/intent-routing-isnt-multi-agent/cover.webp
 ---
 
 In early 2025 I worked on an internal assistant built the way many tutorials showed at the time. A router read each message and decided its intent. A graph sent the message to one specialist agent. The specialist answered, and the router never heard back.

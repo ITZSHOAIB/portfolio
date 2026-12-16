@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=block" />
+<style>
+  /* Cover for "Intent routing isn't a multi-agent architecture" (DESIGN.md, section 9).
+     A one-way sorting machine. A message that asks for two things drops in; the router tears it,
+     sends one half to one bin, and the other half falls on the floor. Nothing comes back. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #16151a; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #f1e4d6; }
+  #contours { position: absolute; inset: 0; }
+
+  .copy { position: absolute; left: 64px; top: 66px; z-index: 6; }
+  h1 { font-size: 74px; line-height: 1.04; letter-spacing: -.045em; font-weight: 800; }
+  h1 em { font-style: normal; display: inline-block; background: #16151a; color: #f1e4d6; padding: 0 16px 6px; border-radius: 10px; transform: rotate(-2deg); margin-top: 8px; }
+
+  /* the machine */
+  .funnel { position: absolute; left: 780px; top: 196px; width: 220px; height: 62px; background: #3c35b5; clip-path: polygon(0 0, 100% 0, 70% 100%, 30% 100%); z-index: 3; }
+  .funnel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #6d66ee; }
+  .machine { position: absolute; left: 650px; top: 256px; width: 480px; height: 170px; background: #4f46e5; border-radius: 22px; z-index: 4; box-shadow: 0 30px 50px -26px rgb(40 20 90 / .55); }
+  .screen { position: absolute; left: 26px; right: 26px; top: 22px; height: 58px; border-radius: 12px; background: #16151a; color: #8af0c4; font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 700; display: flex; align-items: center; padding: 0 18px; gap: 10px; }
+  .screen .lbl { color: #8a84b8; }
+  .lamp { position: absolute; top: 112px; width: 26px; height: 26px; border-radius: 50%; background: #2c2690; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .25); }
+  .chute { position: absolute; top: 426px; width: 78px; height: 70px; z-index: 2; border-radius: 0 0 10px 10px; }
+  .bin { position: absolute; top: 496px; width: 150px; height: 160px; border-radius: 16px 16px 0 0; z-index: 3; display: flex; justify-content: center; padding-top: 18px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; box-shadow: 0 -2px 0 rgb(0 0 0 / .08) inset; }
+
+  .sign { position: absolute; left: 1022px; top: 200px; z-index: 7; background: #16151a; color: #fff; border-radius: 8px; padding: 9px 14px 9px 12px; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: .04em; transform: rotate(8deg); box-shadow: 0 12px 22px -12px rgb(0 0 0 / .6); }
+  .sign svg { display: block; }
+
+  /* the message */
+  .msg { position: absolute; left: 0; top: 0; width: 392px; z-index: 8; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+  .msg > div { background: #fff; padding: 12px 18px; box-shadow: 0 18px 30px -18px rgb(60 30 10 / .55); }
+  .a { border-radius: 18px 18px 0 0; padding-top: 16px !important; }
+  .b { border-radius: 0 0 18px 18px; padding-bottom: 16px !important; }
+  .torn { clip-path: polygon(0 8px, 5% 0, 10% 8px, 15% 0, 20% 8px, 25% 0, 30% 8px, 35% 0, 40% 8px, 45% 0, 50% 8px, 55% 0, 60% 8px, 65% 0, 70% 8px, 75% 0, 80% 8px, 85% 0, 90% 8px, 95% 0, 100% 8px, 100% 100%, 0 100%); padding-top: 20px !important; }
+  .half { position: absolute; left: 0; top: 0; z-index: 8; }
+  .slip { position: absolute; left: 0; top: 0; z-index: 5; width: 96px; height: 60px; border-radius: 10px; background: #fff; box-shadow: 0 10px 18px -10px rgb(60 30 10 / .5); padding: 9px 10px; }
+  .slip i { display: block; height: 7px; border-radius: 4px; background: #e4dcd2; margin-top: 6px; }
+  .tag { position: absolute; left: 0; top: 0; z-index: 9; background: #ff5a36; color: #fff; font-size: 17px; font-weight: 800; border-radius: 999px; padding: 7px 14px; letter-spacing: .02em; transform-origin: 50% 50%; }
+</style>
+<div id="fig">
+  <svg id="contours" width="1200" height="630"></svg>
+
+  <div class="copy"><h1>Intent routing<br /><em>isn't multi-agent</em></h1></div>
+
+  <div class="funnel"></div>
+  <div class="chute" style="left: 691px; background: #e0aa22"></div>
+  <div class="chute" style="left: 857px; background: #2c9a88"></div>
+  <div class="chute" style="left: 1023px; background: #e3739d"></div>
+  <div class="slip" id="slip"><i style="width: 70%"></i><i></i><i style="width: 50%"></i></div>
+  <div class="machine">
+    <div class="screen"><span class="lbl">intent:</span><span id="intent">…</span></div>
+    <div class="lamp" id="l0" style="left: 67px"></div>
+    <div class="lamp" style="left: 233px"></div>
+    <div class="lamp" style="left: 399px"></div>
+  </div>
+  <div class="bin" style="left: 655px; background: #ffc83d">Onboarding</div>
+  <div class="bin" style="left: 821px; background: #39b6a1; color: #fff">Access</div>
+  <div class="bin" style="left: 987px; background: #ff8fb8">IT help</div>
+  <div class="sign"><svg width="34" height="18" viewBox="0 0 34 18"><path d="M2 9h26M20 2l9 7-9 7" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>ONE WAY</div>
+
+  <div class="msg" id="msg">
+    <div class="a" id="ma">I'm moving to payments on Monday. What do I need to do?</div>
+    <div class="b" id="mb">And can you get me into their Jira?</div>
+  </div>
+  <div class="half msg" id="drop" style="width: 392px"><div class="b torn">And can you get me into their Jira?</div></div>
+  <div class="tag" id="tag">dropped</div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const prog = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const back = (v) => { const c = 1.7; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+  const bounce = (v) => { const n = 7.5625, d = 2.75; if (v < 1 / d) return n * v * v; if (v < 2 / d) return n * (v -= 1.5 / d) * v + 0.75; if (v < 2.5 / d) return n * (v -= 2.25 / d) * v + 0.9375; return n * (v -= 2.625 / d) * v + 0.984375; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  // white contour loops, as on the MCP Apps cover
+  const svg = $("contours");
+  let d = "";
+  for (const [cx, cy, n] of [[60, 600, 8], [1170, 30, 7]]) for (let i = 1; i <= n; i++) {
+    const r = i * 72, pts = [];
+    for (let a = 0; a <= 64; a++) { const th = (a / 64) * Math.PI * 2, w = 1 + 0.07 * Math.sin(th * 3 + i) + 0.05 * Math.cos(th * 5 - i * 0.7); pts.push(`${(cx + Math.cos(th) * r * w * 1.25).toFixed(1)},${(cy + Math.sin(th) * r * w).toFixed(1)}`); }
+    d += `M${pts.join("L")}Z`;
+  }
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="rgb(255 255 255 / .55)" stroke-width="3.2" />`;
+
+  const D = 6400;
+  const T = { in: 200, down: 700, tear: 1500, fall: 1650, think: 1900, pick: 2300, slip: 2500, tag: 2750, out: D - 500 };
+  window.FIGURE = { width: 1200, height: 630, duration: D, fps: 20, quality: 80, outWidth: 1200, still: 3300 };
+  await document.fonts.ready;
+  const hb = $("mb").offsetHeight, ha = $("ma").offsetHeight;
+  const X0 = 694, Y0 = 30, FX = 694, FY = 146;
+
+  window.render = (t) => {
+    t = ((t % D) + D) % D;
+    const fade = 1 - prog(t, T.out, 400);
+    // the message arrives over the funnel
+    const kin = ease(prog(t, T.in, 400)), kd = ease(prog(t, T.down, 750));
+    const torn = t >= T.tear;
+    const into = ease(prog(t, T.tear + 120, 450));
+    $("msg").style.opacity = kin * (1 - into);
+    $("msg").style.transform = `translate(${lerp(X0, FX, kd)}px, ${lerp(Y0, FY, kd) + into * 70}px) rotate(${lerp(-3, 0, kd)}deg) scale(${1 - into * 0.6})`;
+    $("mb").style.visibility = torn ? "hidden" : "visible";
+    // the second half tears off and falls on the floor
+    const kf = prog(t, T.fall, 900);
+    const fx = lerp(FX, 200, ease(kf)), fy = lerp(FY + ha, 520, bounce(kf)) - Math.sin(Math.PI * Math.min(kf * 1.6, 1)) * 60;
+    $("drop").style.opacity = torn ? fade : 0;
+    $("drop").style.transform = `translate(${fx}px, ${fy}px) rotate(${lerp(0, -8, ease(kf))}deg)`;
+    // the router makes its one guess
+    $("intent").textContent = t < T.think ? "…" : t < T.pick ? (Math.floor(t / 120) % 2 ? "access?" : "onboarding?") : "onboarding";
+    $("l0").style.background = t >= T.pick ? "#ffc83d" : "#2c2690";
+    $("l0").style.boxShadow = t >= T.pick ? "0 0 0 6px rgb(255 200 61 / .3)" : "";
+    // one slip drops into one bin
+    const ks = prog(t, T.slip, 450);
+    $("slip").style.opacity = t < T.slip ? 0 : fade;
+    $("slip").style.transform = `translate(682px, ${lerp(400, 556, ease(ks))}px)`;
+    // and the half nobody handles is marked
+    const kt = prog(t, T.tag, 380);
+    $("tag").style.opacity = t < T.tag ? 0 : fade;
+    $("tag").style.transform = `translate(214px, 470px) rotate(-7deg) scale(${t < T.tag ? 0 : back(kt)})`;
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
