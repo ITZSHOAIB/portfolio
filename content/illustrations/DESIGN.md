@@ -144,7 +144,7 @@ Example: "Your subagent is a tool call" (`your-subagent-is-a-tool-call/cover.htm
 - Make the 1200x630 JPEG from the still: `ffmpeg -i cover.still.webp -vf scale=1200:630:flags=lanczos -q:v 3 content/public/images/blog/<slug>.jpg`.
 - In frontmatter, `cover:` is the JPEG (link previews, reduced motion, the video's poster) and `coverAnimated:` the WebP or MP4 (the cards play it). A cover may be still only.
 - Render at about 20 fps, quality 80, under 800 KB.
-- **Constant motion goes to MP4.** A rail or a scroll changes most pixels every frame, and WebP pays for each one (the software-factory rail: 1.8 MB at 12 fps as WebP, 377 KB at 24 fps as MP4). Set `video: true` (and optionally `crf`, default 26) in `window.FIGURE` to render `cover.mp4`. Start the loop on the still's state so playback begins without a jump from the poster.
+- **Lots of motion goes to MP4.** When most of the frame moves (every row of a wall, a rail, a scroll), WebP pays for every changed pixel on every frame, and video doesn't (the software-factory cover with all four rows moving: 2.8 MB as WebP, 648 KB as MP4 at 24 fps). Set `video: true` (and optionally `crf`, default 26) in `window.FIGURE` to render `cover.mp4`. Start the loop on the still's state so playback begins without a jump from the poster.
 
 ### Writing on a cover
 

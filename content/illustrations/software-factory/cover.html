@@ -5,7 +5,7 @@
   /* Cover for "My Light Software Factory" (DESIGN.md, section 9).
      A wall of pull requests moving down the line. Agents do most tiles; now and then
      a purple tile stops for my decision, and a dark one waits for me to swipe it to merge.
-     The second row runs at a steady speed like a rail, so it renders to MP4 (video: true). */
+     Every row steps along like a conveyor; that much motion renders to MP4 (video: true). */
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17132b; }
   #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background-color: #e9e2ff;
@@ -60,24 +60,28 @@
 <script type="module">
   const $ = (id) => document.getElementById(id);
 
-  // 9.6 s: two swipe cycles, six blinks, and one pattern width down the rail
-  const D = 9600;
+  // 9.6 s: two swipe cycles, six blinks, and four smooth steps down the line for every row,
+  // each row a beat after the one above and in the opposite direction
+  const D = 9600, STEP = 2400, MOVE = 1100;
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const clamp = (v) => Math.max(0, Math.min(1, v));
   window.FIGURE = { width: 1200, height: 630, duration: D, fps: 24, video: true, crf: 26, outWidth: 1200, still: 0 };
   await document.fonts.ready;
 
-  const rows = [{ el: $('r0'), dir: -1, steps: [0, 0, 0, 0], shift: -392, lag: 0 }, { el: $('r1'), dir: 1, steps: [196, 196, 276, 196], shift: 0, lag: 0 }, { el: $('r2'), dir: -1, steps: [0, 0, 0, 0], shift: -432, lag: 0 }, { el: $('r3'), dir: 1, steps: [0, 0, 0, 0], shift: -432, lag: 0 }];
+  const rows = [{ el: $('r0'), dir: -1, steps: [196, 196, 196, 196], base: -392, lag: 0.00 }, { el: $('r1'), dir: 1, steps: [196, 196, 276, 196], base: -196, lag: 0.18 }, { el: $('r2'), dir: -1, steps: [196, 196, 196, 276], base: -432, lag: 0.36 }, { el: $('r3'), dir: 1, steps: [196, 276, 196, 196], base: -432, lag: 0.54 }];
   for (const r of rows) r.period = r.steps.reduce((a, b) => a + b, 0);
 
-  // The loop starts on the published still (cover JPEG, the video's poster): the moving row
-  // 668 px along, the other animations 6.5 s in. So playback starts without a jump.
-  const T0 = 6500, X0 = 668;
+  // The loop starts on the published still (cover JPEG, the video's poster): rows at rest
+  // where it shows them, the other animations 6.5 s in. So playback starts without a jump.
+  const T0 = 6500;
   window.render = (t) => {
     t = ((t % D) + D) % D;
     const tt = (t + T0) % D;
     for (const r of rows) {
-      // a rail: constant speed, one pattern width per loop, whole pixels so text stays crisp
-      const x = r.period ? Math.round(X0 + (r.period * t) / D) % r.period : 0;
-      const off = r.period ? (r.dir < 0 ? -x : x - r.period) : r.shift;
+      let x = 0;
+      r.steps.forEach((w, k) => { x += w * ease(clamp((t - 300 - r.lag * 1000 - k * STEP) / MOVE)); });
+      // the pattern repeats every period px, so wrapping the offset is invisible
+      const off = ((((r.base + r.dir * x) % r.period) + r.period) % r.period) - r.period;
       r.el.style.transform = `translateX(${off}px)`;
     }
     for (const a of document.getAnimations()) { a.pause(); a.currentTime = tt; }
