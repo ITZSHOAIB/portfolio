@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=block" />
+<style>
+  /* One /ship run, start to finish, in a generic agent terminal. Reconstructed from
+     to-mcp-app issue #11 and PR #28: the claim, decisions, test runs, gate result and
+     review rounds are the real ones; the grill question is reworded from a real decision. */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17132b; }
+  #fig { position: relative; overflow: hidden; background-color: #f6f4ff;
+    background-image: radial-gradient(circle, rgb(23 19 43 / .07) 1px, transparent 1.3px); background-size: 20px 20px; }
+  .win { position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; border-radius: 12px; overflow: hidden; background: #17132b;
+    box-shadow: 0 1px 2px rgb(23 19 43 / .1), 0 18px 38px -18px rgb(23 19 43 / .55); }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .bar i { width: 9px; height: 9px; border-radius: 50%; display: block; background: rgb(255 255 255 / .18); }
+  .bar span { margin-left: 8px; font: 500 11.5px "JetBrains Mono", monospace; color: #a9a3c8; }
+  .body { padding: 16px 20px; font: 400 13.5px/1.7 "JetBrains Mono", ui-monospace, monospace; color: #d9d5ec; }
+  .row { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .dot { display: inline-block; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #8e87b5; transform: translateY(-1px); }
+  .dot.red { background: #ff7a7a; } .dot.green { background: #6fe0be; }
+  .hi { color: #fff; font-weight: 500; } .red { color: #ff9b9b; } .green { color: #6fe0be; }
+  code { font: inherit; color: #fff; background: rgb(255 255 255 / .08); padding: 0 4px; border-radius: 4px; }
+  .prompt { color: #fff; } .prompt .p { color: #8e87b5; margin-right: 10px; }
+  .caret { display: inline-block; width: 8px; height: 16px; background: #c9bfff; vertical-align: -3px; margin-left: 1px; }
+  .ask { margin: 8px 0 4px 17px; padding: 10px 13px; border-radius: 8px; background: rgb(91 75 219 / .22); border: 1px solid rgb(139 125 255 / .5); color: #ece9ff; font-family: "Inter", sans-serif; font-size: 13.5px; line-height: 1.45; }
+  .ask .tag { font: 500 11px "JetBrains Mono", monospace; letter-spacing: .06em; color: #c9bfff; margin-bottom: 3px; }
+  .ask b { color: #fff; font-weight: 600; }
+  .rec { margin-top: 4px; color: #c4bde6; font-size: 12.5px; }
+  .rec code { font-size: 12px; }
+  .ans { margin-left: 17px; color: #fff; } .ans .p { color: #c9bfff; margin-right: 10px; }
+  .sub { margin-left: 34px; color: #a9a3c8; font-size: 12.5px; }
+  .done { margin-top: 10px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 13px; border-radius: 8px; background: #5b4bdb; color: #fff; font: 600 13.5px "Inter", sans-serif; box-shadow: 0 10px 24px -12px rgb(91 75 219 / .8); }
+
+</style>
+<div id="fig" style="width: 880px; height: 560px">
+  <div class="win">
+    <div class="bar"><i></i><i></i><i></i><span>agent · to-mcp-app</span></div>
+    <div class="body">
+      <div class="row prompt" data-t="300" data-type="/ship #11"><span class="p">&gt;</span><span class="txt"></span><span class="caret"></span></div>
+      <div class="row" data-t="1300"><b class="dot"></b><span>Claimed <span class="hi">#11 Read routes end to end</span>, assigned to you</span></div>
+      <div class="row" data-t="2000"><b class="dot"></b><span>Some decisions are open. This is the last time this run asks anything.</span></div>
+      <div class="ask" data-t="2700"><div class="tag">GRILL · ONE QUESTION AT A TIME</div>Forbidden request headers from the component: <b>drop them, or refuse the request?</b><div class="rec">Recommended: drop them. The server drops them again, so a component that sends its own <code>Authorization</code> still works.</div></div>
+      <div class="ans" data-t="4300" data-type="drop them"><span class="p">you&nbsp;&gt;</span><span class="txt"></span><span class="caret"></span></div>
+      <div class="row" data-t="5600"><b class="dot"></b><span>Wrote <span class="hi">## Decisions</span> to #11 · 9 decisions</span></div>
+      <div class="row" data-t="6500"><b class="dot red"></b><span>Tests first: <span class="red">bridge.server.test.ts · 13 failed</span> · Tool orders__fetch not found</span></div>
+      <div class="row" data-t="7500"><b class="dot green"></b><span>Built: <span class="green">unit 123 passed · e2e 14 passed</span> · typecheck, lint clean</span></div>
+      <div class="row" data-t="8400"><b class="dot green"></b><span>limits.mjs: <span class="green">ok</span> · 13 files · 397 lines</span></div>
+      <div class="row" data-t="9200"><b class="dot"></b><span>Draft PR <span class="hi">#28</span> feat(bridge): read routes end to end</span></div>
+      <div class="row" data-t="10100"><b class="dot"></b><span>Review round 1 · claude-sonnet-5-5 · 1 finding</span></div>
+      <div class="sub" data-t="10700">F1 nit routes.server.ts:47 · a bad <code>%zz</code> escape threw instead of route_denied → fixed in 5d8c820</div>
+      <div class="row" data-t="11600"><b class="dot green"></b><span>Review round 2 · <span class="green">clean</span></span></div>
+      <div data-t="12400"><div class="done">✓ PR #28 is ready for review. Merging is yours.</div></div>
+    </div>
+  </div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  const D = 15000, FADE = D - 500, CPS = 18;
+  window.FIGURE = { width: 880, height: 560, duration: D, fps: 10, still: D - 1200 };
+  await document.fonts.ready;
+  const items = [...document.querySelectorAll("[data-t]")].map((el) => ({ el, t0: +el.dataset.t, text: el.dataset.type, txt: el.querySelector(".txt"), caret: el.querySelector(".caret") }));
+  const ease = (v) => 1 - Math.pow(1 - Math.max(0, Math.min(1, v)), 3);
+  window.render = (t) => {
+    t = ((t % D) + D) % D;
+    const out = t >= FADE ? 1 - ease((t - FADE) / 400) : 1;
+    items.forEach((it, i) => {
+      const k = ease((t - it.t0) / 260);
+      it.el.style.opacity = (t < it.t0 ? 0 : k) * out;
+      it.el.style.transform = `translateY(${(1 - k) * 5}px)`;
+      if (it.text !== undefined) {
+        const n = Math.max(0, Math.min(it.text.length, Math.floor(((t - it.t0) / 1000) * CPS)));
+        it.txt.textContent = it.text.slice(0, n);
+        const next = items[i + 1];
+        // the caret stays while this line is the last thing on screen (no blink: it would change every frame)
+        it.caret.style.visibility = !next || t < next.t0 ? "visible" : "hidden";
+      }
+    });
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>

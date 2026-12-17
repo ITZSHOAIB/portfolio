@@ -100,6 +100,8 @@ It sizes the slice to one PR a reviewer can read in about 15 minutes, and splits
 4. **Checks locally**, then runs the **hard-limit gate**.
 5. **Opens a draft PR** with a body written for a one-minute review: a summary, deliberate choices a reviewer would otherwise flag, evidence, and how risky the merge is.
 
+![Animation of one /ship run in an agent terminal. The user types /ship #11. The agent claims issue 11, Read routes end to end, and says some decisions are open and this is the last time the run asks anything. A grill question asks whether forbidden request headers from the component should be dropped or the request refused, recommending drop them, since the server drops them again; the user answers drop them. Then: wrote the Decisions section to issue 11 with 9 decisions; tests first, bridge.server.test.ts, 13 failed, tool orders__fetch not found; built, unit 123 passed and e2e 14 passed, typecheck and lint clean; limits.mjs ok, 13 files, 397 lines; draft PR 28 opened; review round 1 on claude-sonnet-5-5 with one nit, a bad %zz escape threw instead of route_denied, fixed in 5d8c820; review round 2 clean. Finally: PR 28 is ready for review, merging is yours.](/images/blog/software-factory/ship-run.webp "One run, start to finish: the only question comes first, and the run ends at my merge. (Reconstructed from to-mcp-app issue #11 and PR #28: the results are real; the question is reworded from a real decision.)")
+
 The hard-limit gate is the part I'm most opinionated about. A small script ([`limits.mjs`](https://github.com/ITZSHOAIB/dev-skills/blob/main/skills/ship/limits.mjs)) measures the real diff and stops the run if:
 
 - it's over **25 files or 600 lines** of non-test code,
@@ -108,11 +110,10 @@ The hard-limit gate is the part I'm most opinionated about. A small script ([`li
 
 The limits live in the repo's [`AGENTS.md`](https://agents.md) and are read from the **base branch**, so a slice can never raise its own limits. When the gate fails, nothing is pushed. I get the reasons and a proposed split instead.
 
-![A terminal for to-mcp-app PR #31 runs node limits.mjs check --base 967947c and prints ok true, files 7, lines 238, reasons empty, then pass, draft PR pushed. Next to it, a checklist with four ticks: 7 of 25 files, 238 of 600 lines of non-test code, no protected paths (migrations, auth, permissions, payments, secrets, CI, infra), and no new dependencies beyond what was agreed in the grill.](/images/blog/software-factory/hard-limit-gate.webp "A real run of the gate on to-mcp-app PR #31. The limits come from the base branch, so a slice can't raise its own.")
 
 ### The tasting: an AI code review loop
 
-Once the draft PR's checks are green, `ship` hands it to [`guided-review`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/guided-review) in headless mode, on **a different model** and in a fresh context. Whatever model or agent builds the change, a different one reviews it. On to-mcp-app, Sonnet implemented and Opus reviewed. A model reviewing its own work in the same context tends to agree with itself.
+Once the draft PR's checks are green, `ship` hands it to [`guided-review`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/guided-review) in headless mode, on **a different model** and in a fresh context. Whatever model or agent builds the change, a different one reviews it. On to-mcp-app you'll see both: Opus reviewing Sonnet's code, and Sonnet reviewing Opus's. A model reviewing its own work in the same context tends to agree with itself.
 
 The reviewer is strict about what counts:
 
