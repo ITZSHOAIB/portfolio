@@ -107,7 +107,7 @@ The limits live in the repo's [`AGENTS.md`](https://agents.md) and are read from
 
 ### The tasting: an AI code review loop
 
-Once the draft PR's checks are green, `ship` hands it to [`guided-review`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/guided-review) in headless mode, on **a different model** and in a fresh context. If Sonnet implements, Opus reviews it, and the other way round. A model reviewing its own work in the same context tends to agree with itself.
+Once the draft PR's checks are green, `ship` hands it to [`guided-review`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/guided-review) in headless mode, on **a different model** and in a fresh context. Whatever model or agent builds the change, a different one reviews it. On to-mcp-app, Sonnet implemented and Opus reviewed. A model reviewing its own work in the same context tends to agree with itself.
 
 The reviewer is strict about what counts:
 
