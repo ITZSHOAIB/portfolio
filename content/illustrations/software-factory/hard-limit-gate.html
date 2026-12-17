@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=block" />
+<style>
+  /* The hard-limit gate: a real limits.mjs run on to-mcp-app PR #31, passing every check. */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17132b; }
+  #fig { position: relative; overflow: hidden; background-color: #f6f4ff;
+    background-image: radial-gradient(circle, rgb(23 19 43 / .07) 1px, transparent 1.3px); background-size: 20px 20px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .panel { position: absolute; border-radius: 14px; background: #fff; border: 1px solid rgb(23 19 43 / .08);
+    box-shadow: 0 1px 2px rgb(23 19 43 / .05), 0 14px 32px -18px rgb(40 20 90 / .3); }
+  .lbl { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #5a5670; }
+  .key { display: flex; gap: 16px; font-size: 13px; font-weight: 500; color: #5a5670; align-items: center; }
+  .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  @keyframes in { 0% { opacity: 0; transform: translateY(6px); } 7%, 93% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes growx { 0% { transform: scaleX(0); } 9%, 93% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  .in { animation: in 10s cubic-bezier(.2,.7,.2,1) infinite both; }
+  .growx { transform-origin: left; animation: growx 10s cubic-bezier(.2,.7,.2,1) infinite both; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+
+  .win { position: absolute; border-radius: 12px; overflow: hidden; background: #17132b; box-shadow: 0 1px 2px rgb(23 19 43 / .1), 0 18px 38px -18px rgb(23 19 43 / .55); }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .bar i { width: 9px; height: 9px; border-radius: 50%; display: block; background: rgb(255 255 255 / .18); }
+  .ln { font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.75; white-space: pre; color: #e9e6f7; }
+  .chk { display: flex; gap: 12px; padding: 13px 0; border-top: 1px solid #efedf6; }
+  .chk:first-child { border-top: 0; }
+  .ok { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: #ddf3ec; color: #1f9e7a; display: flex; align-items: center; justify-content: center; }
+  .chk .t { font-size: 15px; font-weight: 600; }
+  .chk .s { font-size: 13px; color: #5a5670; margin-top: 3px; }
+  .meter { height: 6px; border-radius: 999px; background: #efedf6; overflow: hidden; margin-top: 8px; width: 250px; }
+  .meter i { display: block; height: 100%; border-radius: 999px; background: #1f9e7a; }
+
+</style>
+<div id="fig" style="width: 880px; height: 370px">
+
+<div class="win" style="left: 22px; top: 22px; width: 390px; height: 300px">
+<div class="bar"><i></i><i></i><i></i><span class="mono" style="margin-left: 8px; font-size: 11.5px; color: #a9a3c8">to-mcp-app · PR #31 · credentials</span></div>
+<div style="padding: 16px 18px">
+<div class="ln"><span style="color: #8e87b5">$</span> node limits.mjs check --base 967947c</div>
+<div class="ln in" style="animation-delay: .3s">{
+  "ok": <span style="color: #6fe0be">true</span>,
+  "files": 7,
+  "lines": 238,
+  "reasons": []
+}</div>
+<div class="mono in" style="animation-delay: 1.6s; margin-top: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgb(111 224 190 / .14); color: #6fe0be; font-size: 12.5px">✓ pass · draft PR pushed</div>
+</div>
+</div>
+<div class="panel" style="left: 432px; top: 22px; width: 426px; padding: 4px 22px">
+<div class="chk in" style="animation-delay: .6s"><span class="ok"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span><div><div class="t">7 of 25 files</div><div class="meter"><i class="growx" style="width: 28%; animation-delay: .7s"></i></div></div></div>
+<div class="chk in" style="animation-delay: .8s"><span class="ok"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span><div><div class="t">238 of 600 lines of non-test code</div><div class="meter"><i class="growx" style="width: 40%; animation-delay: .9s"></i></div></div></div>
+<div class="chk in" style="animation-delay: 1s"><span class="ok"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span><div><div class="t">No protected paths</div><div class="s">migrations, auth, permissions, payments, secrets, CI, infra</div></div></div>
+<div class="chk in" style="animation-delay: 1.2s"><span class="ok"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span><div><div class="t">No new dependencies</div><div class="s">beyond what was agreed in the grill</div></div></div>
+</div>
+<div class="lbl" style="position: absolute; left: 22px; top: 340px">limits come from the base branch's AGENTS.md · a slice can't raise its own</div>
+
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  window.FIGURE = { width: 880, height: 370, duration: 10000, fps: 15, still: 5000 };
+  await document.fonts.ready;
+  window.render = (t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t; } };
+  window.READY = true;
+</script>

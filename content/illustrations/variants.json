@@ -8,6 +8,24 @@
   "/images/blog/mcp-apps/hero.webp": {
     "still": "/images/blog/mcp-apps/hero.still.webp"
   },
+  "/images/blog/software-factory/cover.webp": {
+    "still": "/images/blog/software-factory/cover.still.webp"
+  },
+  "/images/blog/software-factory/grill-decisions.webp": {
+    "still": "/images/blog/software-factory/grill-decisions.still.webp"
+  },
+  "/images/blog/software-factory/hard-limit-gate.webp": {
+    "still": "/images/blog/software-factory/hard-limit-gate.still.webp"
+  },
+  "/images/blog/software-factory/review-rounds.webp": {
+    "still": "/images/blog/software-factory/review-rounds.still.webp"
+  },
+  "/images/blog/software-factory/two-gates.webp": {
+    "still": "/images/blog/software-factory/two-gates.still.webp"
+  },
+  "/images/blog/software-factory/who-does-the-work.webp": {
+    "still": "/images/blog/software-factory/who-does-the-work.still.webp"
+  },
   "/images/blog/your-subagent-is-a-tool-call/cover.webp": {
     "still": "/images/blog/your-subagent-is-a-tool-call/cover.still.webp"
   }

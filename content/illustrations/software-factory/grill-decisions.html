@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=block" />
+<style>
+  /* The grill's output: issue #11's Decisions, written back to the ticket by /ship. */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17132b; }
+  #fig { position: relative; overflow: hidden; background-color: #f6f4ff;
+    background-image: radial-gradient(circle, rgb(23 19 43 / .07) 1px, transparent 1.3px); background-size: 20px 20px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .panel { position: absolute; border-radius: 14px; background: #fff; border: 1px solid rgb(23 19 43 / .08);
+    box-shadow: 0 1px 2px rgb(23 19 43 / .05), 0 14px 32px -18px rgb(40 20 90 / .3); }
+  .lbl { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #5a5670; }
+  .key { display: flex; gap: 16px; font-size: 13px; font-weight: 500; color: #5a5670; align-items: center; }
+  .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  @keyframes in { 0% { opacity: 0; transform: translateY(6px); } 7%, 93% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes growx { 0% { transform: scaleX(0); } 9%, 93% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  .in { animation: in 10s cubic-bezier(.2,.7,.2,1) infinite both; }
+  .growx { transform-origin: left; animation: growx 10s cubic-bezier(.2,.7,.2,1) infinite both; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+
+  .bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid #efedf6; }
+  .bar i { width: 9px; height: 9px; border-radius: 50%; background: #e4e1ef; display: block; }
+  .co { position: absolute; left: 604px; width: 254px; padding: 14px 16px; }
+  .co .t { font-size: 15.5px; font-weight: 700; margin-top: 4px; line-height: 1.35; }
+  .co .s { font-size: 13px; color: #5a5670; margin-top: 5px; line-height: 1.4; }
+
+</style>
+<div id="fig" style="width: 880px; height: 566px">
+<div class="panel" style="left: 20px; top: 20px; width: 548px; height: 501px; overflow: hidden"><div class="bar"><i></i><i></i><i></i><span class="mono" style="margin-left: 8px; font-size: 11.5px; color: #5a5670">github.com/ITZSHOAIB/to-mcp-app/issues/11</span></div></div>
+<img src="shots/issue11-decisions.png" alt="" style="position: absolute; left: 34px; top: 68px; width: 520px; height: 431px">
+<svg aria-hidden="true" width="880" height="566" viewBox="0 0 880 566" style="position: absolute; left: 0; top: 0" fill="none" stroke-width="1.5" stroke-linecap="round">
+<g class="in" style="animation-delay: 0.7s"><path d="M138 126 C 188 126, 560 126, 604 126" stroke="#5b4bdb"/><circle cx="138" cy="126" r="3.2" fill="#5b4bdb" stroke="none"/></g>
+<g class="in" style="animation-delay: 1.7s"><path d="M535 469 C 585 469, 560 464, 604 464" stroke="#1f9e7a"/><circle cx="535" cy="469" r="3.2" fill="#1f9e7a" stroke="none"/></g>
+</svg>
+<div class="in" style="animation-delay: 0.4s; position: absolute; left: 39px; top: 114px; width: 99px; height: 23px; border: 2px solid #5b4bdb; border-radius: 8px; background: #5b4bdb0f"></div>
+<div class="in" style="animation-delay: 1.4s; position: absolute; left: 60px; top: 441px; width: 474px; height: 55px; border: 2px solid #1f9e7a; border-radius: 8px; background: #1f9e7a0f"></div>
+<div class="panel co in" style="animation-delay: 0.7s; top: 102px"><div class="lbl" style="color: #5b4bdb">gate 1 · the grill</div><div class="t">My answers, written back onto the ticket</div><div class="s">Every later agent reads them from here.</div></div>
+<div class="panel co in" style="animation-delay: 1.7s; top: 440px"><div class="lbl" style="color: #1f9e7a">agreed here</div><div class="t">The only new dependencies the gate will let through</div></div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  window.FIGURE = { width: 880, height: 566, duration: 10000, fps: 15, still: 5000 };
+  await document.fonts.ready;
+  window.render = (t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t; } };
+  window.READY = true;
+</script>

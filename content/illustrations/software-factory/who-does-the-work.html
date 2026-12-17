@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=block" />
+<style>
+  /* How I got here: the share of a ticket the AI carries, era by era. Values are illustrative. */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17132b; }
+  #fig { position: relative; overflow: hidden; background-color: #f6f4ff;
+    background-image: radial-gradient(circle, rgb(23 19 43 / .07) 1px, transparent 1.3px); background-size: 20px 20px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .panel { position: absolute; border-radius: 14px; background: #fff; border: 1px solid rgb(23 19 43 / .08);
+    box-shadow: 0 1px 2px rgb(23 19 43 / .05), 0 14px 32px -18px rgb(40 20 90 / .3); }
+  .lbl { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #5a5670; }
+  .key { display: flex; gap: 16px; font-size: 13px; font-weight: 500; color: #5a5670; align-items: center; }
+  .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  @keyframes in { 0% { opacity: 0; transform: translateY(6px); } 7%, 93% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes growx { 0% { transform: scaleX(0); } 9%, 93% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  .in { animation: in 10s cubic-bezier(.2,.7,.2,1) infinite both; }
+  .growx { transform-origin: left; animation: growx 10s cubic-bezier(.2,.7,.2,1) infinite both; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+
+  .row { position: absolute; left: 16px; right: 16px; height: 66px; border-radius: 12px; }
+  .row.final { background: #fff; border: 1px solid rgb(23 19 43 / .08); box-shadow: 0 14px 30px -20px rgb(40 20 90 / .35); }
+  .era { position: absolute; left: 16px; top: 13px; }
+  .era .t { font-size: 16px; font-weight: 700; letter-spacing: -.01em; margin-top: 2px; }
+  .bar { position: absolute; left: 198px; top: 15px; width: 636px; height: 36px; display: flex; gap: 4px; }
+  .sg { height: 100%; border-radius: 7px; display: flex; align-items: center; padding: 0 11px; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .sg b { font-weight: 700; margin-right: 7px; }
+  .ag { background: #e7e4f3; color: #17132b; }
+  .lp { background: #ddf3ec; color: #1f9e7a; border: 1px solid rgb(31 158 122 / .35); }
+  .me { background: #5b4bdb; color: #fff; justify-content: center; box-shadow: 0 6px 14px -8px rgb(91 75 219 / .6); }
+  .tick { position: absolute; top: 50px; width: 50px; margin-left: -25px; text-align: center; }
+  .grid { position: absolute; top: 70px; height: 316px; border-left: 1px dashed rgb(23 19 43 / .1); }
+
+</style>
+<div id="fig" style="width: 880px; height: 424px">
+<div class="lbl" style="position: absolute; left: 32px; top: 22px">share of a ticket, AI vs me · illustrative</div>
+<div class="grid" style="left: 214px"></div><div class="lbl tick" style="left: 214px">0%</div>
+<div class="grid" style="left: 373px"></div><div class="lbl tick" style="left: 373px">25%</div>
+<div class="grid" style="left: 532px"></div><div class="lbl tick" style="left: 532px">50%</div>
+<div class="grid" style="left: 691px"></div><div class="lbl tick" style="left: 691px">75%</div>
+<div class="grid" style="left: 850px"></div><div class="lbl tick" style="left: 850px">100%</div>
+<div class="row" style="top: 78px"><div class="era"><div class="lbl">2023–24</div><div class="t">Prompting</div></div><div class="bar"><div class="sg ag growx" style="width: 126px; animation-delay: 0.00s"><b>20%</b>AI writes</div><div class="sg me in" style="flex: 1; animation-delay: 0.50s">constant rework and manual fixes</div></div></div>
+<div class="row" style="top: 154px"><div class="era"><div class="lbl">2024–25</div><div class="t">Markdown plans</div></div><div class="bar"><div class="sg ag growx" style="width: 284px; animation-delay: 0.35s"><b>45%</b>AI plans and builds</div><div class="sg me in" style="flex: 1; animation-delay: 0.85s">plan loop + manual PR review</div></div></div>
+<div class="row" style="top: 230px"><div class="era"><div class="lbl">2025–26</div><div class="t">Early skills</div></div><div class="bar"><div class="sg ag growx" style="width: 411px; animation-delay: 0.70s"><b>65%</b>AI tests and implements</div><div class="sg me in" style="flex: 1; animation-delay: 1.20s">many gates</div></div></div>
+<div class="row final" style="top: 306px"><div class="era"><div class="lbl">2026</div><div class="t">Software factory</div></div><div class="bar"><div class="sg lp growx" style="width: 537px; animation-delay: 1.05s"><b>85%</b>autonomous loop: refine → build → gate → review</div><div class="sg me in" style="flex: 1; animation-delay: 1.55s">2 gates</div></div></div>
+<div class="key" style="position: absolute; left: 214px; top: 392px"><span><i style="background: #e7e4f3"></i>AI, waiting on me</span><span><i style="background: #ddf3ec; border: 1px solid #1f9e7a"></i>AI, on its own</span><span><i style="background: #5b4bdb"></i>me</span></div>
+</div>
+<script>window.READY = false;</script>
+<script type="module">
+  window.FIGURE = { width: 880, height: 424, duration: 10000, fps: 15, still: 5000 };
+  await document.fonts.ready;
+  window.render = (t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t; } };
+  window.READY = true;
+</script>
