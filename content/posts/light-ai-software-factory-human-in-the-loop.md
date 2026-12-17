@@ -17,6 +17,11 @@ I call this a **light software factory**: an AI software factory with a human in
 
 This post is about how I built it, how it works, and why I deliberately kept the lights on.
 
+> [!TLDR]
+> - A light software factory automates everything between two human gates: the grill, where I decide, and the pass, where I merge.
+> - In between, agents refine the ticket, build it test-first, run a hard-limit gate and review it for up to three rounds.
+> - It's open source as dev-skills, and it works with any agent that supports Agent Skills.
+
 ## What an AI software factory actually is
 
 An **AI software factory** is the system around your coding agents (the work queue, the isolated workspaces, the automated checks and the gates) that turns tickets into shipped code.
