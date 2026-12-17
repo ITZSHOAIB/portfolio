@@ -28,6 +28,8 @@ An **AI software factory** is the system around your coding agents (the work que
 
 The phrase itself isn't new. Bob Bemer used it back in 1968 for the idea of making software production standardised and repeatable. What's new is who works in the factory.
 
+![A black-and-white photo of Ford's assembly line in 1913. Workers in caps and aprons stand shoulder to shoulder along a long moving line, each fitting parts to flywheel assemblies as they pass, with bins of bolts and washers below the line.](/images/blog/software-factory/ford-assembly-line-1913.webp "1913: a person at every station. The line in this post keeps agents at the stations and people at the gates. Photo: Ford's Highland Park assembly line, 1913. Public domain, via Wikimedia Commons.")
+
 Companies like [Uber](https://www.uber.com/blog/efficient-software-factory/) and [Stripe](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) now describe their agent setups this way, with agents involved in a large share of their pull requests.
 
 The interesting question is the gate at the end: who decides whether the code ships? Addy Osmani [splits factories into two kinds](https://addyosmani.com/blog/software-factories/). **Light factories** keep humans at the review gate. **Dark factories**, named after lights-out manufacturing, take them out completely, so code ships that no human has read.
