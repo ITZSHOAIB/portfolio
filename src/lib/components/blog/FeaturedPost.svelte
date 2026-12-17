@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowUpRight } from "@lucide/svelte";
+  import CoverMedia from "$lib/components/blog/CoverMedia.svelte";
   import { tagSlug } from "$lib/content/tag-slug";
   import type { BlogPost } from "$lib/types/portfolio";
   import { formatDate } from "$lib/utils/date";
@@ -11,17 +12,9 @@
   class="group relative grid min-w-0 gap-5 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-8"
 >
   {#if post.cover}
-    <picture class="block w-full min-w-0 md:col-start-2 md:row-start-1">
-      {#if post.coverAnimated}<source media="(prefers-reduced-motion: reduce)" srcset={post.cover} />{/if}
-      <img
-        class="featured-cover"
-        src={post.coverAnimated ?? post.cover}
-        alt=""
-        width="1200"
-        height="630"
-        fetchpriority="high"
-      />
-    </picture>
+    <div class="block w-full min-w-0 md:col-start-2 md:row-start-1">
+      <CoverMedia {post} class="featured-cover" eager />
+    </div>
   {/if}
   <div class="mt-0 min-w-0 md:col-start-1 md:row-start-1">
     <p class="flex flex-wrap items-center gap-x-2 text-sm text-ink-14">

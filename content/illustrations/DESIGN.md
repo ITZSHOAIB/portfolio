@@ -142,10 +142,11 @@ Example: "Your subagent is a tool call" (`your-subagent-is-a-tool-call/cover.htm
 
 - `<post>/cover.html` renders with `kit/render.mjs` to `images/blog/<post>/cover.webp` (animated) and `cover.still.webp`. Set `still` in `window.FIGURE`.
 - Make the 1200x630 JPEG from the still: `ffmpeg -i cover.still.webp -vf scale=1200:630:flags=lanczos -q:v 3 content/public/images/blog/<slug>.jpg`.
-- In frontmatter, `cover:` is the JPEG (link previews, reduced motion) and `coverAnimated:` the WebP (the cards play it). A cover may be still only.
+- In frontmatter, `cover:` is the JPEG (link previews, reduced motion, the video's poster) and `coverAnimated:` the WebP or MP4 (the cards play it). A cover may be still only.
 - Render at about 20 fps, quality 80, under 800 KB.
+- **Lots of motion goes to MP4.** When most of the frame moves (every row of a wall, a rail, a scroll), WebP pays for every changed pixel on every frame, and video doesn't (the software-factory cover with all four rows moving: 2.8 MB as WebP, 648 KB as MP4 at 24 fps). Set `video: true` (and optionally `crf`, default 26) in `window.FIGURE` to render `cover.mp4`. Start the loop on the still's state so playback begins without a jump from the poster.
 
 ### Writing on a cover
 
 - The title is the post's title, or its claim in under 40 characters. It is the only sentence on the cover; any other words belong to the scene (a tool name, a ticket, a button).
-- Hold frames still between moves: constant drifting or bobbing bloats the file (3 MB versus 600 KB).
+- Hold frames still between moves: constant drifting or bobbing bloats a WebP (3 MB versus 600 KB). If the idea needs constant motion, render MP4 instead (see Files).
