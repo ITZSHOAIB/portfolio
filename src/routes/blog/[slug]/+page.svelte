@@ -12,6 +12,7 @@
   import ReadingProgress from "$lib/components/blog/ReadingProgress.svelte";
   import Seo from "$lib/components/blog/Seo.svelte";
   import TableOfContents from "$lib/components/blog/TableOfContents.svelte";
+  import { socialImagePath } from "$lib/content/social-image";
   import { tagSlug } from "$lib/content/tag-slug";
   import { copyText } from "$lib/utils/clipboard";
   import { formatDate } from "$lib/utils/date";
@@ -45,7 +46,7 @@
   }
 
   const path = $derived(`/blog/${data.post.slug}`);
-  const image = $derived(`${data.site.url}${path}/og.png`);
+  const image = $derived(`${data.site.url}${socialImagePath(data.post)}`);
   const pageUrl = $derived(`${data.site.url}${path}`);
   const jsonLd = $derived([
     {

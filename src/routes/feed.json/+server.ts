@@ -1,5 +1,6 @@
 import { site } from "$content/site";
 import { feedPosts } from "$lib/content/feed";
+import { socialImagePath } from "$lib/content/social-image";
 
 export const prerender = true;
 
@@ -23,7 +24,7 @@ export const GET = async () => {
       date_published: new Date(post.published).toISOString(),
       ...(post.updated && { date_modified: new Date(post.updated).toISOString() }),
       tags: post.tags,
-      image: `${post.url}/og.png`,
+      image: `${site.url}${socialImagePath(post)}`,
     })),
   };
 
