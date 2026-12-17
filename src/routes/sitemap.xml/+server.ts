@@ -1,5 +1,6 @@
 import { site } from "$content/site";
 import { blogPosts } from "$lib/content/blog";
+import { socialImagePath } from "$lib/content/social-image";
 import { projectPages } from "$lib/content/projects";
 import { allTags, postsWithTag } from "$lib/content/blog-queries";
 import { githubProjects } from "$content/github-projects";
@@ -55,7 +56,7 @@ const routes = [
           priority: "0.7",
           images: [
             {
-              path: `/blog/${post.slug}/og.png`,
+              path: socialImagePath(post),
               alt: post.title,
             },
           ],
