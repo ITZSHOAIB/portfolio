@@ -11,7 +11,7 @@ import { parseFrontmatter, parseTags } from "$lib/content/frontmatter";
 //   tags: [langgraph, agents]
 //   projects: [Plico]        (optional, names from githubProjects shown as cards)
 //   cover: /images/blog/x.svg (optional, thumbnail under content/public/ for the blog list card)
-//   coverAnimated: /images/blog/x.webp (optional, an animated cover the cards play; `cover` stays the
+//   coverAnimated: /images/blog/x.webp or .mp4 (optional, an animated cover the cards play; `cover` stays the
 //                  still, for link previews and readers who prefer reduced motion)
 //   aliases: [old-slug]      (optional, former slugs; they redirect to this post)
 //   draft: true              (optional, hides the post everywhere)

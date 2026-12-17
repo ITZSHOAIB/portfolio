@@ -1,7 +1,9 @@
 // Usage: node content/illustrations/kit/render.mjs content/illustrations/<post> [figure ...]
 // Renders each <figure>.html in the folder to content/public/images/blog/<post>/<figure>.webp.
 //
-// A page sets window.FIGURE = { width, height, scale?, duration?, fps?, quality?, outWidth?, still? }
+// A page sets window.FIGURE = { width, height, scale?, duration?, fps?, quality?, outWidth?, still?, video? }
+// video: true writes an H.264 <name>.mp4 instead of an animated WebP. Use it for constant motion
+// (a rail, a scroll): WebP re-encodes every changed pixel each frame, video moves them.
 // in CSS pixels, and is drawn light: the blog shows one set of assets in every theme.
 // With a duration it is animated: render.mjs calls window.render(t) for every frame and encodes
 // an animated WebP; `still` (ms) is the frame saved as <figure>.still.webp for reduced motion.
@@ -67,7 +69,7 @@ for (const name of pages) {
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => window.READY !== false);
-  const out = join(outDir, `${name}.webp`);
+  const out = join(outDir, `${name}.${fig.video && fig.duration ? "mp4" : "webp"}`);
   const work = join(tmpdir(), `ill-${post}-${name}`);
   rmSync(work, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
@@ -84,9 +86,12 @@ for (const name of pages) {
       await page.locator("#fig").screenshot({ path: join(work, `f${String(i).padStart(4, "0")}.png`) });
     }
     const w = fig.outWidth ?? fig.width * scale;
-    execFileSync("ffmpeg", [
-      "-loglevel", "error", "-y", "-framerate", String(fps), "-i", join(work, "f%04d.png"),
-      "-vf", `scale=${w}:-1:flags=lanczos`,
+    const input = ["-loglevel", "error", "-y", "-framerate", String(fps), "-i", join(work, "f%04d.png")];
+    execFileSync("ffmpeg", fig.video ? [
+      ...input, "-vf", `scale=${w}:-2:flags=lanczos,format=yuv420p`,
+      "-c:v", "libx264", "-crf", String(fig.crf ?? 26), "-preset", "slow", "-movflags", "+faststart", "-an", out,
+    ] : [
+      ...input, "-vf", `scale=${w}:-1:flags=lanczos`,
       "-c:v", "libwebp_anim", "-quality", String(fig.quality ?? 85), "-compression_level", "6", "-preset", "drawing", "-loop", "0", out,
     ]);
     if (fig.still !== undefined) {
@@ -105,7 +110,8 @@ for (const name of pages) {
   else rmSync(work, { recursive: true, force: true });
   await page.close();
 
-  const key = `/images/blog/${post}/${name}.webp`;
+  const key = `/images/blog/${post}/${out.split(/[\\/]/).pop()}`;
+  if (key.endsWith(".mp4")) delete variants[`/images/blog/${post}/${name}.webp`];
   if (Object.keys(made).length) variants[key] = made;
   else delete variants[key];
 }
