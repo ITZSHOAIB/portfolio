@@ -66,9 +66,8 @@ export const githubProjects: GithubProject[] = [
   {
     name: "Dev Skills",
     description:
-      "Five agent skills for shipping code you can trust: cold reviews of code, docs and whole products, guided PR reviews, and PR bodies. A fresh agent does the legwork; you make the calls.",
+      "Agent skills that run your dev work like a kitchen line: refine a ticket, ship it test-first through a hard-limit gate and an AI review loop, and stop for you only to decide and to merge.",
     href: "https://github.com/ITZSHOAIB/dev-skills",
-    page: "dev-skills",
     language: "Agent skills",
     updated: "Open source",
     stars: "-",

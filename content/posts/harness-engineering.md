@@ -41,7 +41,7 @@ Osmani's rule of thumb follows from it: every line in a good `AGENTS.md` should 
 
 [Plico](https://plico.sohab.dev), the agent app kit I'm building, has an `AGENTS.md` that tells the agent to build before typechecking, because the packages resolve each other through `dist`. That's the guide. `pnpm check` runs lint, build, typecheck and tests, so the agent finds out it was wrong before I read the diff. That's the sensor.
 
-My `pr` skill in [dev-skills](/projects/dev-skills) grew the same way. Real pull requests showed gaps, so it gained a `Closes #<issue>` line and a fallback for changes with nothing to demo. Small and boring, which is the point: a harness is mostly small files that exist because something once went wrong.
+My `pr` skill in [dev-skills](https://github.com/ITZSHOAIB/dev-skills) grew the same way. Real pull requests showed gaps, so it gained a `Closes #<issue>` line and a fallback for changes with nothing to demo. Small and boring, which is the point: a harness is mostly small files that exist because something once went wrong.
 
 ## Try it tomorrow
 
