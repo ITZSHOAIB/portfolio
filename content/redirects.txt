@@ -1,0 +1,2 @@
+# Retired pages, one "<from> <to> <status>" per line. Cloudflare Pages reads them via /_redirects.
+/projects/dev-skills https://github.com/ITZSHOAIB/dev-skills 301
