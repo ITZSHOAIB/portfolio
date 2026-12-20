@@ -16,6 +16,7 @@
   import { tagSlug } from "$lib/content/tag-slug";
   import { copyText } from "$lib/utils/clipboard";
   import { formatDate } from "$lib/utils/date";
+  import { profile } from "$content/profile";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -48,6 +49,14 @@
   const path = $derived(`/blog/${data.post.slug}`);
   const image = $derived(`${data.site.url}${socialImagePath(data.post)}`);
   const pageUrl = $derived(`${data.site.url}${path}`);
+  // Same @id as the Person on the home page, so search engines tie the post to it.
+  const author = $derived({
+    "@type": "Person",
+    "@id": `${data.site.url}/#person`,
+    name: data.site.name,
+    url: data.site.url,
+    sameAs: profile.links.filter((link) => link.href.startsWith("http")).map((link) => link.href),
+  });
   const jsonLd = $derived([
     {
       "@context": "https://schema.org",
@@ -64,8 +73,8 @@
       inLanguage: data.site.language,
       timeRequired: `PT${data.post.readingMinutes}M`,
       isPartOf: { "@type": "Blog", "@id": `${data.site.url}/blog`, name: `${data.site.name}: blog` },
-      author: { "@type": "Person", name: data.site.name, url: data.site.url },
-      publisher: { "@type": "Person", name: data.site.name, url: data.site.url },
+      author,
+      publisher: author,
     },
     {
       "@context": "https://schema.org",
