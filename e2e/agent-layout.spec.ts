@@ -56,6 +56,13 @@ async function problems(page: Page): Promise<string[]> {
   });
 }
 
+// Narrow screens show the sticky header, and the agent's dock lives in it.
+const inHeader = (page: Page) =>
+  page.evaluate(() => {
+    const header = document.querySelector("header.sticky");
+    return !!header && getComputedStyle(header).display !== "none";
+  });
+
 for (const screen of screens) {
   test.describe(`agent on ${screen.name} (${screen.width}×${screen.height})`, () => {
     test.use({
@@ -67,12 +74,25 @@ for (const screen of screens) {
     test.beforeEach(async ({ page }) => {
       await page.goto("/");
       test.skip((await page.locator(".agent-launch").count()) === 0, "the agent is turned off");
-      // It flies in and greets from the dock.
-      await expect(page.locator(".agent-card")).toBeVisible();
+      // It flies in to the dock: on wide screens it greets from there; on narrow ones the
+      // dock is in the header and it lands without a word.
+      if (await inHeader(page)) await expect(page.locator(".agent.docked")).toBeAttached();
+      else await expect(page.locator(".agent-card")).toBeVisible();
       await page.waitForTimeout(400);
     });
 
     test("greeting and menu stay whole", async ({ page }) => {
+      if (await inHeader(page)) {
+        // Nothing pops up over the page, and the dock sits inside the header.
+        await page.waitForTimeout(1_500);
+        await expect(page.locator(".agent-card")).toHaveCount(0);
+        const [dock, header] = await Promise.all([
+          page.locator(".agent-launch").boundingBox(),
+          page.locator("header.sticky").boundingBox(),
+        ]);
+        expect(dock!.y).toBeGreaterThanOrEqual(header!.y);
+        expect(dock!.y + dock!.height).toBeLessThanOrEqual(header!.y + header!.height);
+      }
       expect(await problems(page), "greeting").toEqual([]);
       await page.keyboard.press("Escape");
       await page.locator(".agent-launch").click();

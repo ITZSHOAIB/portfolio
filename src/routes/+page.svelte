@@ -278,6 +278,14 @@
             >
             <div class="flex items-center gap-3">
                 <ThemeMenu />
+                {#if data.site.features.agent}
+                    <!-- Room for the agent's dock, which sits here on narrow screens: an
+                         invisible copy of it, so the space always matches. -->
+                    <span
+                        class="invisible inline-flex h-9 items-center gap-[0.45rem] rounded-full border px-[0.8rem] text-sm font-[650]"
+                        aria-hidden="true"><span class="w-3"></span>Ask the agent</span
+                    >
+                {/if}
                 {#if headerAskAi}
                     <button
                         type="button"

@@ -159,6 +159,9 @@
         tick().then(fit);
     });
     let reduced = false;
+    // Below `lg` the dock sits in the sticky header (CSS), and the agent speaks only when
+    // asked: no greeting and no section notes over what is being read.
+    let inHeader = false;
     let run = 0;
     let anim = 0;
     let moving = false;
@@ -275,12 +278,13 @@
     }
 
     // What covers the top and bottom of the screen: the sticky header on phones, and the
-    // floating dock. The selection label sits ~28px above its box, so that needs room too.
+    // floating dock on wide screens (on phones it is in the header). The selection label sits ~28px above its box, so that needs room too.
     function insets() {
         const header = document.querySelector("header.sticky");
         const top = header && getComputedStyle(header).display !== "none" ? header.getBoundingClientRect().bottom : 0;
         const dock = document.querySelector(".agent-launch")?.getBoundingClientRect();
-        return { top: top + 32, bottom: dock?.width ? dock.top - 8 : innerHeight - 8 };
+        const atBottom = !!dock?.width && dock.top > innerHeight / 2;
+        return { top: top + 32, bottom: atBottom ? dock.top - 8 : innerHeight - 8 };
     }
 
     // The caption hangs off the bottom edge, so tall elements scroll until that edge shows.
@@ -490,7 +494,8 @@
     }
 
     // Fly in from the right and land on the dock, then greet from there: the greeting is a
-    // bubble over the dock, not a card over the content.
+    // bubble over the dock, not a card over the content. In the header (phones) it lands
+    // without a word.
     async function enter() {
         const t = ++run;
         const h = homePoint();
@@ -504,6 +509,7 @@
         await glide(h.x + scrollX, h.y + scrollY, { ms: 1000 });
         if (t !== run) return;
         dock();
+        if (inHeader) return;
         say(fill(content.greeting));
         chips = true;
         busyUntil = Date.now() + 10000;
@@ -518,6 +524,13 @@
     onMount(() => {
         reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         off = localStorage.getItem("agent-guide") === "off";
+        const narrow = matchMedia("(max-width: 63.99rem)");
+        inHeader = narrow.matches;
+        const onNarrow = () => {
+            inHeader = narrow.matches;
+            if (docked) home = homePoint();
+        };
+        narrow.addEventListener("change", onNarrow);
         let entryTimer: ReturnType<typeof setTimeout> | undefined;
         if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
 
@@ -537,7 +550,7 @@
             (entries) => {
                 for (const entry of entries) {
                     const id = entry.target.id;
-                    if (!entry.isIntersecting || noted.has(id) || off || !docked) continue;
+                    if (!entry.isIntersecting || noted.has(id) || off || !docked || inHeader) continue;
                     if (chips || caption || menuOpen || Date.now() < busyUntil) continue;
                     noted.add(id);
                     const t = run;
@@ -561,7 +574,13 @@
             else menuOpen = false;
         };
 
+        // A tap anywhere outside the dock closes its menu, like any dropdown.
+        const onDown = (e: PointerEvent) => {
+            if (menuOpen && !(e.target as Element | null)?.closest(".agent-dock")) menuOpen = false;
+        };
+
         addEventListener("keydown", onKey);
+        addEventListener("pointerdown", onDown);
         addEventListener("scroll", onScroll, { passive: true });
         addEventListener("resize", onScroll, { passive: true });
         const measureHeader = () => {
@@ -581,7 +600,9 @@
             cancelAnimationFrame(frame);
             anim++;
             io.disconnect();
+            narrow.removeEventListener("change", onNarrow);
             removeEventListener("keydown", onKey);
+            removeEventListener("pointerdown", onDown);
             removeEventListener("scroll", onScroll);
             removeEventListener("resize", onScroll);
             removeEventListener("resize", onResize);
@@ -1213,6 +1234,51 @@
         .sel-label,
         .agent-click {
             animation: none;
+        }
+    }
+    /* Below lg the dock lives in the sticky header's right end (the header keeps a slot
+       free for it), and its menu drops down under the header instead of rising. */
+    @media (max-width: 63.99rem) {
+        .agent-dock {
+            top: 0.875rem;
+            right: 1rem;
+            bottom: auto;
+            z-index: 45;
+            flex-direction: column-reverse;
+        }
+        /* One solid dropdown panel, not a column of floating pills over the page. */
+        .agent-dock .agent-menu {
+            margin-top: 0.75rem;
+            align-items: stretch;
+            gap: 0.125rem;
+            width: min(18rem, calc(100vw - 2rem));
+            padding: 0.375rem;
+            border: 1px solid var(--color-ink-9);
+            border-radius: 0.75rem;
+            background: var(--color-ink-2);
+            box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.75);
+        }
+        .agent-dock .agent-menu button {
+            border: 0;
+            border-radius: 0.5rem;
+            background: transparent;
+            padding: 0.6rem 0.7rem;
+            text-align: left;
+        }
+        .agent-dock .agent-menu button:hover {
+            background: var(--color-control-hover);
+        }
+        .agent-dock .agent-menu .quiet {
+            margin-top: 0.25rem;
+            border-top: 1px solid var(--color-ink-9);
+            border-radius: 0 0 0.5rem 0.5rem;
+        }
+        .agent-launch {
+            height: 2.25rem;
+            padding: 0 0.8rem;
+            box-shadow: none;
+            backdrop-filter: none;
+            background: var(--color-control);
         }
     }
 </style>
