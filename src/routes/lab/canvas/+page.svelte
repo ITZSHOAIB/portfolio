@@ -26,21 +26,17 @@
 if(!/[?&]intro=1/.test(location.search)&&(sessionStorage.getItem("agent-intro")||location.hash||document.visibilityState==="hidden"||/bot|crawl|spider|slurp|lighthouse|pagespeed|inspectiontool|headless/i.test(navigator.userAgent)||matchMedia("(prefers-reduced-motion: reduce)").matches))return;
 d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("agent-streaming")},5000)}catch(e){}})()</` + "script>";
 
-    // The first screen is generated in front of the reader: the profile, then the work.
-    // Sections after the work stay invisible until it is done, so nothing below slides up
-    // into the space that is still being written.
+    // The screen is generated in front of the reader: the profile, then the column.
     onMount(() => {
         if (!document.documentElement.classList.contains("agent-streaming")) return;
         sessionStorage.setItem("agent-intro", "seen");
         const panel = document.querySelector(".panel section");
-        const work = document.querySelector("#work");
-        if (!panel || !work) return document.documentElement.classList.remove("agent-streaming");
-        // Side by side: write the panel, then the work. Stacked (phones), the column sits
-        // under the panel and would slide as it grows, so the whole column waits instead.
-        const stacked = work.getBoundingClientRect().top >= panel.getBoundingClientRect().bottom - 1;
-        const roots = stacked ? [panel] : [panel, work];
-        const tail = stacked ? [document.querySelector("main > section.min-w-0")!] : [...document.querySelectorAll("#work ~ *")];
-        generateIntro(roots, tail, () =>
+        const column = document.querySelector("main > section.min-w-0");
+        if (!panel || !column) return document.documentElement.classList.remove("agent-streaming");
+        // Side by side, the column's canvas stays up while the panel is written. Stacked
+        // (phones), it sits under the panel and would slide as it grows, so it waits.
+        const stacked = column.getBoundingClientRect().top >= panel.getBoundingClientRect().bottom - 1;
+        generateIntro([{ el: panel, hold: true }, { el: column, hold: stacked }], () =>
             dispatchEvent(new CustomEvent("agent-intro", { detail: { type: "done" } })),
         );
     });
@@ -225,17 +221,13 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
         font-size: 0.6875rem;
     }
 
-    /* The generated first screen. Until the script has planned it, the generated parts are
-       invisible; after that, elements not yet generated are out of the layout, and the
-       sections after the work wait unseen. */
-    :global(html.agent-streaming) .canvas :global(:is(.panel section, #work, #work ~ *)) {
+    /* The generated screen. Until the script has planned it, the content is invisible;
+       after that, elements not yet generated are out of the layout. */
+    :global(html.agent-streaming) .canvas :global(:is(.panel section, main > section.min-w-0 > div)) {
         visibility: hidden;
     }
     .canvas :global([data-gen]) {
         display: none !important;
-    }
-    .canvas :global([data-gen-tail]) {
-        visibility: hidden;
     }
     .canvas :global(img.gen-fade) {
         animation: gen-fade 280ms ease-out;

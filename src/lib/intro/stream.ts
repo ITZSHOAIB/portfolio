@@ -30,11 +30,21 @@ function frameWeight(el: Element) {
     return r.width * r.height > 40000 ? 2 : 1; // a card, or a small control like a tag
 }
 
-export function generateIntro(roots: Element[], tail: Element[], onDone: () => void) {
+export type Root = {
+    el: Element;
+    /** Out of the layout until its turn, so its own frame doesn't sit empty or slide. */
+    hold: boolean;
+};
+
+// Generates what is on screen, wherever the page is scrolled to (a reload restores the
+// scroll position before this runs). Above the screen nothing changes; things cut by
+// the top edge keep their place and generate inside; below the screen waits, whole.
+export function generateIntro(roots: Root[], onDone: () => void) {
     const ops: Op[] = [];
     const hidden: Element[] = [];
     const later: Element[] = []; // below the fold: held back, then shown whole at the end
     const texts: { node: Text; full: string }[] = [];
+    const busy: Element[] = [];
 
     // Plan first, measuring the finished layout; nothing changes until the plan is done.
     const plan = (el: Element) => {
@@ -42,6 +52,10 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
             if (child.nodeType === Node.TEXT_NODE) {
                 const node = child as Text;
                 if (!node.data.trim()) continue;
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const r = range.getBoundingClientRect();
+                if (r.top < 0 || r.top >= innerHeight) continue; // off screen or cut: as is
                 texts.push({ node, full: node.data });
                 ops.push({ kind: "text", node, full: node.data, tokens: tokenize(node.data) });
                 continue;
@@ -49,39 +63,54 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
             if (!(child instanceof Element)) continue;
             const r = child.getBoundingClientRect();
             if (r.width === 0 && r.height === 0) continue; // not shown at this width
+            if (r.bottom <= 0) continue; // above the screen
             if (r.top >= innerHeight) {
                 later.push(child);
                 continue;
             }
-            hidden.push(child);
             const atomic = ATOMIC.has(child.tagName);
+            if (r.top < 0) {
+                // Cut by the top edge: keep the frame where it is, generate what is inside.
+                if (!atomic) plan(child);
+                continue;
+            }
+            hidden.push(child);
             ops.push({ kind: "open", el: child, weight: frameWeight(child), atomic });
             if (!atomic) plan(child);
         }
     };
-    // A root that starts below the fold (the work column on phones) waits whole, so its
-    // empty frame never slides down while the screen above is written.
-    roots = roots.filter((root) => {
-        if (root.getBoundingClientRect().top < innerHeight) return true;
-        later.push(root);
-        return false;
-    });
-    // Each root enters the layout at its turn too, so the work column stays empty (not a
-    // stray border) while the profile is written.
-    roots.forEach((root, i) => {
-        if (i > 0) ops.push({ kind: "pause", ms: 320 });
-        hidden.push(root);
-        ops.push({ kind: "open", el: root, weight: 0, atomic: false });
-        plan(root);
-    });
+    let planned = 0;
+    for (const { el, hold } of roots) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= 0) continue;
+        if (r.top >= innerHeight) {
+            later.push(el);
+            continue;
+        }
+        if (planned++ > 0) ops.push({ kind: "pause", ms: 320 });
+        busy.push(el);
+        if (hold && r.top >= 0) {
+            hidden.push(el);
+            ops.push({ kind: "open", el, weight: 0, atomic: false });
+        }
+        plan(el);
+    }
 
-    // Apply: everything planned leaves the layout, every text starts empty.
+    // Apply: everything planned leaves the layout, every text starts empty. Regions that
+    // stay in the layout keep their height meanwhile, and so does the page, so nothing
+    // below or around them moves (a sticky panel stays put, a page scrolled near the
+    // bottom can't get shorter). Scroll anchoring is off, so the browser doesn't nudge
+    // the scroll position when visible elements leave the layout.
+    const html = document.documentElement;
+    const locked = [html, ...busy.filter((el) => !hidden.includes(el))] as HTMLElement[];
+    const heights = locked.map((el) => (el === html ? el.scrollHeight : el.offsetHeight));
+    locked.forEach((el, i) => (el.style.minHeight = `${heights[i]}px`));
+    html.style.overflowAnchor = "none";
     hidden.forEach((el) => el.setAttribute("data-gen", ""));
     later.forEach((el) => el.setAttribute("data-gen", ""));
     texts.forEach(({ node }) => (node.data = ""));
-    tail.forEach((el) => el.setAttribute("data-gen-tail", ""));
-    roots.forEach((el) => el.setAttribute("aria-busy", "true"));
-    document.documentElement.classList.remove("agent-streaming");
+    busy.forEach((el) => el.setAttribute("aria-busy", "true"));
+    html.classList.remove("agent-streaming");
 
     // The writing dot, in page coordinates, on top of the content.
     const host = document.querySelector(".canvas") ?? document.body;
@@ -111,8 +140,9 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
         finished = true;
         texts.forEach(({ node, full }) => (node.data = full));
         [...hidden, ...later].forEach((el) => el.removeAttribute("data-gen"));
-        tail.forEach((el) => el.removeAttribute("data-gen-tail"));
-        roots.forEach((el) => el.removeAttribute("aria-busy"));
+        busy.forEach((el) => el.removeAttribute("aria-busy"));
+        locked.forEach((el) => el.style.removeProperty("min-height"));
+        html.style.removeProperty("overflow-anchor");
         hidden.forEach((el) => el.classList.remove("gen-fade"));
         caret.classList.add("gone");
         setTimeout(() => caret.remove(), 220);
@@ -129,6 +159,16 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
     document.addEventListener("visibilitychange", onHide);
     const failsafe = setTimeout(finish, 15000);
 
+    // However much is on screen, the run stays near the same length: estimate it, then
+    // speed every wait up by the same factor if it would run long.
+    const estimate = ops.reduce((ms, op) => {
+        if (op.kind === "pause") return ms + op.ms;
+        if (op.kind === "open") return ms + (op.weight === 2 ? 120 : op.weight === 1 ? 20 : 0);
+        return ms + (op.tokens.length / 3) * 24 + (op.full.match(/[.!?:](\s|$)/g)?.length ?? 0) * 50;
+    }, 0);
+    const pace = Math.min(1, 4200 / Math.max(estimate, 1));
+    const wait = (ms: number) => sleep(ms * pace);
+
     (async () => {
         const first = ops.find((op) => op.kind === "open") as Extract<Op, { kind: "open" }> | undefined;
         if (first) {
@@ -141,7 +181,7 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
         for (const op of ops) {
             if (finished) return;
             if (op.kind === "pause") {
-                await sleep(op.ms);
+                await wait(op.ms);
                 continue;
             }
             if (op.kind === "open") {
@@ -149,8 +189,8 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
                 if (op.el.tagName === "IMG") op.el.classList.add("gen-fade");
                 placeInside(op.el);
                 // A new component costs the model a moment; plain wrappers barely any.
-                if (op.weight === 2) await sleep(rand(90, 150));
-                else if (op.weight === 1) await sleep(rand(12, 28));
+                if (op.weight === 2) await wait(rand(90, 150));
+                else if (op.weight === 1) await wait(rand(12, 28));
                 continue;
             }
             // Text grows at its end in bursts of 1–3 tokens, at an uneven rate.
@@ -164,7 +204,7 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
                 let ms = rand(16, 32);
                 if (/[.!?:]\s*$/.test(written)) ms += rand(30, 70);
                 if (Math.random() < 0.03) ms += rand(120, 260); // network hiccup
-                await sleep(ms);
+                await wait(ms);
             }
             op.node.data = op.full; // exact original, whitespace included
         }
