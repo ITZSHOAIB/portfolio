@@ -11,8 +11,8 @@ export const copy = {
       "The agentic systems behind my day job: what they do and the scale they run at.",
   },
   experience: {
-    title: "Shipping software since 2020, AI agents in production since 2024.",
-    mark: "AI agents in production",
+    title: "Shipping software since 2020.",
+    mark: "since 2020.",
     description: "What shipped in each role, with the scale it reached.",
     note: "newest first",
   },
