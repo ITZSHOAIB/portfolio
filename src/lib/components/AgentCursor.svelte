@@ -115,17 +115,6 @@
     let parentLabel = $state("");
     let caption = $state<{ text: string; footer: string; collapsed: boolean } | null>(null);
     let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
-    // The answer starts under the selection's left edge, kept inside the screen.
-    // With two selections it goes under the outer one, so it never covers what was selected.
-    let captionAt = $derived.by(() => {
-        if (!sel) return { x: 0, y: 0, w: 288 };
-        const below = parentSel ?? sel;
-        const w = Math.min(288, innerWidthNow() - 24);
-        const min = scrollXNow() + 12;
-        const max = scrollXNow() + innerWidthNow() - 12 - w;
-        return { x: Math.max(min, Math.min(sel.x, max)), y: below.y + below.h + 12, w };
-    });
-
     let reduced = false;
     let run = 0;
     let anim = 0;
@@ -337,8 +326,8 @@
             caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s`, collapsed: false };
             say(text);
             busyUntil = Date.now() + 7000;
-            // Under a tall card the answer can start below the screen; bring it up.
-            const overflow = captionAt.y + 130 - (scrollY + innerHeight);
+            // The answer hangs below the cursor; if that runs off the screen, bring it up.
+            const overflow = y + 190 - (scrollY + innerHeight);
             if (overflow > 0) window.scrollBy({ top: overflow, behavior: reduced ? "instant" : "smooth" });
         } catch (e) {
             if (e !== cancelled) throw e;
@@ -536,45 +525,6 @@
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
         </div>
-        {#if caption && !off && caption.collapsed}
-            <button
-                type="button"
-                class="agent-pill"
-                style:transform={`translate(${captionAt.x}px, ${captionAt.y}px)`}
-                aria-expanded="false"
-                onclick={() => collapse(false)}
-            >
-                <svg viewBox="0 0 20 24" width="9" height="11" aria-hidden="true">
-                    <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
-                </svg>
-                Show answer
-            </button>
-        {:else if caption && !off}
-            <div
-                class="agent-caption"
-                role="group"
-                aria-label="The agent's answer"
-                style:transform={`translate(${captionAt.x}px, ${captionAt.y}px)`}
-                style:max-width={`${captionAt.w}px`}
-            >
-                <p aria-hidden="true">{typed}</p>
-                <div class="agent-caption-foot">
-                    <span class="agent-ran" aria-hidden="true">{caption.footer}</span>
-                    <button
-                        type="button"
-                        class="agent-icon"
-                        aria-label="Collapse the answer"
-                        aria-expanded="true"
-                        onclick={() => collapse(true)}
-                    >
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" /></svg>
-                    </button>
-                    <button type="button" class="agent-icon" aria-label="Close the answer" onclick={close}>
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
-                    </button>
-                </div>
-            </div>
-        {/if}
     {/if}
 
     <div class="agent" class:shown class:flip style:transform={`translate(${x}px, ${y}px)`}>
@@ -583,44 +533,79 @@
             <svg class="agent-arrow" aria-hidden="true" viewBox="0 0 20 24" width="20" height="24">
                 <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
             </svg>
-            {#if !caption}
-                <div class="agent-tag">
-                    <span class="agent-name" aria-hidden="true">Sohab's agent</span>
-                    {#if steps.length && !off}
-                        <ol class="agent-steps" aria-hidden="true">
-                            {#each steps.slice(-3) as s, i (s)}
-                                <li class:current={i === Math.min(steps.length, 3) - 1}>
-                                    <span class="verb">{s.verb}</span>
-                                    {s.text}
-                                </li>
-                            {/each}
-                        </ol>
-                    {:else if (typed || chips) && !off}
-                        <div class="agent-card" class:closable={chips}>
-                            {#if chips}
+            <div class="agent-tag">
+                <span class="agent-name" aria-hidden="true">Sohab's agent</span>
+                {#if caption && !off}
+                    {#if caption.collapsed}
+                        <button
+                            type="button"
+                            class="agent-pill"
+                            aria-expanded="false"
+                            onclick={() => collapse(false)}
+                        >
+                            <svg viewBox="0 0 20 24" width="9" height="11" aria-hidden="true">
+                                <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
+                            </svg>
+                            Show answer
+                        </button>
+                    {:else}
+                        <div
+                            class="agent-caption"
+                            role="group"
+                            aria-label="The agent's answer"
+                        >
+                            <p aria-hidden="true">{typed}</p>
+                            <div class="agent-caption-foot">
+                                <span class="agent-ran" aria-hidden="true">{caption.footer}</span>
                                 <button
                                     type="button"
-                                    class="agent-icon agent-card-close"
-                                    aria-label="Close the greeting"
-                                    onclick={close}
+                                    class="agent-icon"
+                                    aria-label="Collapse the answer"
+                                    aria-expanded="true"
+                                    onclick={() => collapse(true)}
                                 >
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" /></svg>
+                                </button>
+                                <button type="button" class="agent-icon" aria-label="Close the answer" onclick={close}>
                                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
                                 </button>
-                            {/if}
-                            {#if typed}
-                                <p class="agent-say" aria-hidden="true">{typed}</p>
-                            {/if}
-                            {#if chips}
-                                <div class="agent-chips" role="group" aria-label="Ask the site's agent">
-                                    {#each questions as q}
-                                        <button type="button" onclick={() => answer(q)}>{q.ask}</button>
-                                    {/each}
-                                </div>
-                            {/if}
+                            </div>
                         </div>
                     {/if}
-                </div>
-            {/if}
+                {:else if steps.length && !off}
+                    <ol class="agent-steps" aria-hidden="true">
+                        {#each steps.slice(-3) as s, i (s)}
+                            <li class:current={i === Math.min(steps.length, 3) - 1}>
+                                <span class="verb">{s.verb}</span>
+                                {s.text}
+                            </li>
+                        {/each}
+                    </ol>
+                {:else if (typed || chips) && !off}
+                    <div class="agent-card" class:closable={chips}>
+                        {#if chips}
+                            <button
+                                type="button"
+                                class="agent-icon agent-card-close"
+                                aria-label="Close the greeting"
+                                onclick={close}
+                            >
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                            </button>
+                        {/if}
+                        {#if typed}
+                            <p class="agent-say" aria-hidden="true">{typed}</p>
+                        {/if}
+                        {#if chips}
+                            <div class="agent-chips" role="group" aria-label="Ask the site's agent">
+                                {#each questions as q}
+                                    <button type="button" onclick={() => answer(q)}>{q.ask}</button>
+                                {/each}
+                            </div>
+                        {/if}
+                    </div>
+                {/if}
+            </div>
         </div>
     </div>
 </div>
@@ -715,7 +700,7 @@
         top: 20px;
         left: 14px;
         width: max-content;
-        max-width: 17rem;
+        max-width: 18rem;
     }
     .flip .agent-tag {
         left: auto;
@@ -753,6 +738,10 @@
         margin-top: 0.35rem;
         pointer-events: auto;
         border-radius: 0.15rem 0.6rem 0.6rem 0.6rem;
+    }
+    .flip .agent-caption,
+    .flip .agent-pill {
+        margin-left: auto;
     }
     .flip .agent-card {
         margin-left: auto;
@@ -797,11 +786,10 @@
         color: var(--color-ink-12);
     }
 
-    /* The answer hangs under the selection it is about. */
+    /* The answer hangs under the cursor's name, like the greeting. */
     .agent-caption {
-        position: absolute;
-        top: 0;
-        left: 0;
+        margin-top: 0.35rem;
+        max-width: min(18rem, calc(100vw - 3rem));
         border-left: 2px solid var(--accent);
         border-radius: 0.2rem 0.6rem 0.6rem 0.6rem;
         background: var(--color-ink-3);
@@ -860,10 +848,9 @@
     }
     /* A collapsed answer: one quiet pill under a faded selection. */
     .agent-pill {
-        position: absolute;
-        top: 0;
-        left: 0;
-        display: inline-flex;
+        display: flex;
+        width: max-content;
+        margin-top: 0.35rem;
         align-items: center;
         gap: 0.35rem;
         cursor: pointer;
