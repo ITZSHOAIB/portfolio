@@ -1,97 +1,110 @@
 <script lang="ts">
-  import { ArrowUpRight, ChevronDown } from "@lucide/svelte";
+  import { ArrowUpRight } from "@lucide/svelte";
   import { copy } from "$content/copy";
-  import IconMark from "$lib/components/IconMark.svelte";
   import SectionHeading from "$lib/components/SectionHeading.svelte";
-  import { skillIcons } from "$lib/icons/portfolioIcons";
   import type { ExperienceItem } from "$lib/types/portfolio";
 
+  // A compact timeline: one line per role (when, where, what in a sentence), with what
+  // shipped one tap away. Lighter than the cards above it on purpose, so the page changes
+  // pace here. The newest role starts open.
   let { experience }: { experience: ExperienceItem[] } = $props();
 </script>
 
-<section
-  id="experience"
-  class="scroll-mt-24 border-b border-ink-9 py-16 lg:py-18"
->
-  <SectionHeading
-    eyebrow="Experience"
-    title={copy.experience.title}
-    description={copy.experience.description}
-  />
+<section id="experience" class="scroll-mt-24 border-b border-ink-9 py-16 lg:py-18">
+  <SectionHeading eyebrow="Experience" title={copy.experience.title} description={copy.experience.description} />
 
-  <div class="divide-y divide-ink-9 overflow-hidden rounded-lg border border-ink-9 bg-surface">
+  <ol class="timeline">
     {#each experience as item, index}
-      <details class="group" open={index === 0}>
-        <summary
-          class="grid cursor-pointer list-none gap-5 p-5 outline-none transition hover:bg-surface-hover focus-visible:bg-surface-hover sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
-        >
-          <div class="min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-14">
-              {item.role}
-            </p>
-            <h3 class="mt-2 text-xl font-semibold tracking-tight text-ink-17">
-              {item.company}
-            </h3>
-            <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <li class="role" class:now={index === 0}>
+        <span class="dot" aria-hidden="true"></span>
+        <p class="font-mono text-xs text-ink-13">{item.period}</p>
+        <h3 class="mt-1 text-lg font-semibold tracking-tight text-ink-17 sm:text-xl">
+          {item.company}
+          <span class="font-normal text-ink-14">· {item.role}</span>
+        </h3>
+        <p class="mt-1.5 max-w-3xl text-sm leading-6 text-ink-15">{item.summary}</p>
+
+        <details class="shipped mt-2" open={index === 0}>
+          <summary class="cursor-pointer text-sm text-ink-13 hover:text-ink-16">
+            What shipped <span class="font-mono text-xs">({item.highlights.length})</span>
+          </summary>
+          <ul class="mt-3 max-w-3xl space-y-2.5">
+            {#each item.highlights as highlight}
+              <li class="flex gap-3 text-sm leading-7 text-ink-14">
+                <span class="mt-3 size-1 shrink-0 rounded-full bg-ink-12" aria-hidden="true"></span>
+                <span>{highlight}</span>
+              </li>
+            {/each}
+          </ul>
+          {#if item.links.length}
+            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
               {#each item.links as link}
                 <a
-                  class="inline-flex items-center gap-0.5 text-[0.68rem] font-medium text-ink-14 underline decoration-ink-10 decoration-1 underline-offset-3 transition hover:text-ink-17 hover:decoration-ink-12"
+                  class="inline-flex items-center gap-0.5 text-sm text-ink-14 underline decoration-ink-10 underline-offset-3 transition hover:text-ink-17 hover:decoration-ink-12"
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   {link.label}
-                  <ArrowUpRight class="size-2.5 text-ink-12" />
+                  <ArrowUpRight class="size-3 text-ink-12" />
                 </a>
               {/each}
             </div>
-          </div>
-          <div class="flex items-center justify-between gap-4 md:justify-end md:text-right">
-            <p class="text-sm font-medium whitespace-nowrap text-ink-14">
-              {item.period}
-            </p>
-            <span
-              class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-ink-10 text-ink-14 transition group-hover:border-ink-11 group-hover:text-ink-17 group-open:rotate-180 group-open:border-ink-12"
-            >
-              <ChevronDown class="size-4" />
-            </span>
-          </div>
-        </summary>
-
-        <div class="border-t border-ink-9 px-5 pb-6 pt-5 sm:px-6">
-          <p class="max-w-3xl text-sm leading-7 text-ink-15">
-            {item.summary}
-          </p>
-
-          <ul class="mt-4 max-w-3xl space-y-3">
-            {#each item.highlights as highlight}
-              <li class="flex gap-3 text-sm leading-7 text-ink-14">
-                <span
-                  class="mt-3 size-1 shrink-0 rounded-full bg-ink-12"
-                  aria-hidden="true"
-                ></span>
-                <span>{highlight}</span>
-              </li>
-            {/each}
-          </ul>
-
-          <div class="mt-5 flex flex-wrap gap-2 border-t border-ink-9 pt-5">
-            {#each item.stack as tag}
-              <span
-                class="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-ink-9 bg-control px-2.5 text-xs font-medium text-ink-15"
-              >
-                <IconMark
-                  icon={skillIcons[tag]}
-                  label={tag}
-                  brandColor
-                  class="size-3.5"
-                />
-                {tag}
-              </span>
-            {/each}
-          </div>
-        </div>
-      </details>
+          {/if}
+          <p class="mt-3 font-mono text-xs leading-6 text-ink-12">{item.stack.join(" · ")}</p>
+        </details>
+      </li>
     {/each}
-  </div>
+  </ol>
 </section>
+
+<style>
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--color-ink-9);
+    margin-left: 0.3rem;
+  }
+  .role {
+    position: relative;
+  }
+  .dot {
+    position: absolute;
+    left: calc(-1.5rem - 4.5px);
+    top: 0.3rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-ink-0);
+    border: 1.5px solid var(--color-ink-12);
+  }
+  .now .dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  .shipped summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 24px;
+  }
+  .shipped summary::-webkit-details-marker {
+    display: none;
+  }
+  .shipped summary::after {
+    content: "↓";
+    transition: rotate 160ms;
+  }
+  .shipped[open] summary::after {
+    rotate: 180deg;
+  }
+  .shipped summary:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+</style>

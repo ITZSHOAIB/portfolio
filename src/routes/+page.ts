@@ -32,6 +32,7 @@ export const load: PageLoad = () => {
     selectedWork,
     experience,
     skillSummary: {
+      groups: skillGroups,
       primary: primarySkillNames,
       secondary: secondarySkillNames,
       total: allSkillNames.length,

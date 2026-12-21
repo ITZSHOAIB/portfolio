@@ -11,15 +11,7 @@
 </script>
 
 {#snippet tags(stack: string[])}
-  <div class="flex flex-wrap gap-2">
-    {#each stack as tag}
-      <span
-        class="inline-flex min-h-7 items-center rounded-md border border-ink-9 bg-control px-2.5 text-xs font-medium text-ink-15"
-      >
-        {tag}
-      </span>
-    {/each}
-  </div>
+  <p class="font-mono text-xs leading-5 text-ink-12">{stack.join(" · ")}</p>
 {/snippet}
 
 {#snippet link(item: SelectedWork)}

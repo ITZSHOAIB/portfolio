@@ -96,6 +96,7 @@ export type BlogPost = {
 };
 
 export type SkillSummary = {
+  groups: SkillGroup[];
   primary: string[];
   secondary: string[];
   total: number;

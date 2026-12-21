@@ -13,11 +13,15 @@
     import BlogSection from "$lib/components/BlogSection.svelte";
     import Landing from "$lib/doodles/Landing.svelte";
     import MarginNote from "$lib/doodles/MarginNote.svelte";
-    import Underline from "$lib/doodles/Underline.svelte";
+    import Highlight from "$lib/doodles/Highlight.svelte";
     import type { PageData } from "./$types";
 
     let { data }: { data: PageData } = $props();
     let askAi = $state<AskAiDialog>();
+    // With the agent on, it is the page's one way in to AI (its menu opens the dialog), so
+    // the header buttons step aside.
+    const openAskAi = $derived(data.site.features.askAi ? () => askAi?.open() : undefined);
+    const headerAskAi = $derived(data.site.features.agent ? undefined : openAskAi);
     const openToWorkText = $derived(data.site.features.openToWork ? data.site.openToWorkText : undefined);
 
     // The hand-drawn extras in content/copy.ts are optional, so read them loosely.
@@ -25,7 +29,11 @@
         const value = (section as Record<string, unknown>)[key];
         return typeof value === "string" && value ? value : undefined;
     };
-    const mark = extra(copy.selectedWork, "mark");
+    // Each heading's claim, highlighted.
+    const marks = (["work", "experience", "projects", "skills"] as const).flatMap((id) => {
+        const phrase = extra(copy[id === "work" ? "selectedWork" : id], "mark");
+        return phrase ? [{ id, phrase }] : [];
+    });
     const notes = (["experience", "projects", "skills"] as const).flatMap((id) => {
         const text = extra(copy[id], "note");
         return text ? [{ id, text }] : [];
@@ -270,7 +278,7 @@
             >
             <div class="flex items-center gap-3">
                 <ThemeMenu />
-                {#if data.site.features.askAi}
+                {#if headerAskAi}
                     <button
                         type="button"
                         class="ask-ai inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-sm! font-bold text-ink-17"
@@ -292,7 +300,7 @@
         <PropertiesPanel
             profile={data.profile}
             experienceText={data.experienceText}
-            onAskAi={data.site.features.askAi ? () => askAi?.open() : undefined}
+            onAskAi={headerAskAi}
             hasBlog={data.blog.enabled}
             {openToWorkText}
         />
@@ -324,14 +332,14 @@
         />
     {/if}
 
-    {#if mark}
-        <Underline target="#work h2" word={mark} />
-    {/if}
+    {#each marks as m (m.id)}
+        <Highlight target={`#${m.id} h2`} phrase={m.phrase} />
+    {/each}
     {#each notes as note (note.id)}
         <MarginNote section={note.id} text={note.text} arrow={note.id === "experience"} />
     {/each}
     {#if data.site.features.agent}
-        <AgentCursor content={agent} name={data.profile.givenName} {openToWorkText} />
+        <AgentCursor content={agent} name={data.profile.givenName} {openToWorkText} onAskAi={openAskAi} />
     {/if}
 </div>
 

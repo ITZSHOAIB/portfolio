@@ -5,18 +5,19 @@ import { getStroke } from "perfect-freehand";
 import { hand } from "./hand";
 
 export type Pt = [number, number];
-export type Stroke = { points: Pt[]; size?: number; accent?: boolean; group?: string };
+/** `flat`: square-ended, like a highlighter, instead of tapering to a point like a pen. */
+export type Stroke = { points: Pt[]; size?: number; accent?: boolean; group?: string; flat?: boolean };
 
 // perfect-freehand's outline → an SVG path (quadratic curves through the midpoints).
-export function inkPath(points: Pt[], size = 2.2, done = true) {
+export function inkPath(points: Pt[], size = 2.2, done = true, flat = false) {
     // Taper the ends, and smooth the line, but never so much that a short mark (a t's bar,
     // the dot of an "!") thins away to nothing.
     let length = 0;
     for (let i = 1; i < points.length; i++) length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-    const taper = Math.min(size * 4, length * 0.3);
+    const taper = flat ? 0 : Math.min(size * 4, length * 0.3);
     const outline = getStroke(points, {
         size,
-        thinning: 0.55,
+        thinning: flat ? 0 : 0.55,
         smoothing: 0.6,
         streamline: length < 16 ? 0 : 0.35,
         simulatePressure: false,

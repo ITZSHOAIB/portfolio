@@ -73,13 +73,13 @@
                                 </h3>
                                 {#if featuredProject.language}
                                 <span
-                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                    class="font-mono text-xs text-ink-13"
                                 >
                                     {featuredProject.language}
                                 </span>
                                 {/if}
                                 <span
-                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-[light-dark(#166534,#22c55e)]"
+                                    class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-13 before:size-1.5 before:rounded-full before:bg-[light-dark(#166534,#22c55e)] before:content-['']"
                                 >
                                     Active
                                 </span>
@@ -101,15 +101,7 @@
                     <div
                         class="mt-auto flex flex-wrap items-end justify-between gap-4 pt-4"
                     >
-                        <div class="flex flex-wrap gap-2">
-                            {#each featuredProject.topics as topic}
-                                <span
-                                    class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
-                                >
-                                    {topic}
-                                </span>
-                            {/each}
-                        </div>
+                        <p class="font-mono text-xs leading-5 text-ink-12">{featuredProject.topics.join(" · ")}</p>
 
                         {#if featuredProject.metrics}
                             <div
@@ -173,14 +165,14 @@
                                     </h3>
                                     {#if project.language}
                                     <span
-                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                        class="font-mono text-xs text-ink-13"
                                     >
                                         {project.language}
                                     </span>
                                     {/if}
                                     {#if project.updated}
                                     <span
-                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                        class="font-mono text-xs text-ink-13"
                                     >
                                         {project.updated}
                                     </span>
@@ -203,15 +195,7 @@
                         <div
                             class="mt-auto flex flex-wrap items-end justify-between gap-4 pt-4"
                         >
-                            <div class="flex flex-wrap gap-2">
-                                {#each project.topics as topic}
-                                    <span
-                                        class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
-                                    >
-                                        {topic}
-                                    </span>
-                                {/each}
-                            </div>
+                            <p class="font-mono text-xs leading-5 text-ink-12">{project.topics.join(" · ")}</p>
 
                             {#if project.metrics}
                                 <div
@@ -253,7 +237,7 @@
                             </h3>
                             {#if project.language}
                             <span
-                                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                class="font-mono text-xs text-ink-13"
                             >
                                 {project.language}
                             </span>
@@ -264,15 +248,7 @@
                         >
                             {project.description}
                         </p>
-                        <div class="mt-4 flex flex-wrap gap-2">
-                            {#each project.topics as topic}
-                                <span
-                                    class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
-                                >
-                                    {topic}
-                                </span>
-                            {/each}
-                        </div>
+                        <p class="mt-4 font-mono text-xs leading-5 text-ink-12">{project.topics.join(" · ")}</p>
                     </div>
                     <div
                         class="flex items-start justify-between gap-4 lg:block lg:text-right"
@@ -343,7 +319,7 @@
                     >
                         {#if project.language}
                         <span
-                            class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                            class="font-mono text-xs text-ink-13"
                         >
                             {project.language}
                         </span>

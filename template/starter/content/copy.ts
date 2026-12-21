@@ -1,7 +1,8 @@
 // Headlines and short descriptions that frame each section. They say what your
-// work is about, so write them in your own voice. `mark` is a word of the title that gets
-// a hand-drawn squiggle; `note` is a short handwritten note beside the section label on
-// wide screens (lowercase reads best). Delete either to leave it out.
+// work is about, so write them in your own voice. `mark` is the part of the title that
+// carries its claim (a word or a short phrase, exactly as written in the title); it gets a
+// highlighter swipe. `note` is a short handwritten note beside the section label that
+// backs the claim up (lowercase reads best). Delete either to leave it out.
 export const copy = {
   selectedWork: {
     title: "Work I'm proud of.",
@@ -11,16 +12,19 @@ export const copy = {
   },
   experience: {
     title: "Where I've worked.",
+    mark: "worked",
     description: "What shipped in each role, with the scale it reached.",
     note: "newest first",
   },
   projects: {
     title: "Selected public projects.",
+    mark: "public",
     description: "Tools, libraries, and apps I have built in the open.",
     note: "built in the open",
   },
   skills: {
     title: "Focused stack, compact toolbox.",
+    mark: "Focused",
     description: "The languages, platforms, and tools I use most, in one view.",
     note: "the daily toolbox",
   },

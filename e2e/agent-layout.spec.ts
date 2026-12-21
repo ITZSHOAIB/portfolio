@@ -86,7 +86,7 @@ for (const screen of screens) {
       test.setTimeout(120_000); // each answer plays out its steps in real time
       await page.keyboard.press("Escape");
       await page.locator(".agent-launch").click();
-      const questions = page.locator(".agent-menu button:not(.quiet)");
+      const questions = page.locator(".agent-menu button:not(.quiet, .handoff)");
       const count = await questions.count();
       expect(count).toBeGreaterThan(0);
       await page.keyboard.press("Escape");

@@ -39,7 +39,7 @@
             const take = Math.min(pts.length, Math.max(0, Math.floor(left)));
             left -= s.points.length;
             if (take < 2) return "";
-            return inkPath(take === pts.length ? pts : pts.slice(0, take), s.size, take === pts.length);
+            return inkPath(take === pts.length ? pts : pts.slice(0, take), s.size, take === pts.length, s.flat);
         });
     });
 

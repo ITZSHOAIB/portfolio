@@ -11,7 +11,15 @@
         content,
         name,
         openToWorkText,
-    }: { content: AgentContent; name: string; openToWorkText?: string } = $props();
+        onAskAi,
+    }: {
+        content: AgentContent;
+        name: string;
+        openToWorkText?: string;
+        /** Opens the "ask an AI assistant" dialog: offered in the dock's menu, so the agent
+         * is the page's one way in to AI. */
+        onAskAi?: () => void;
+    } = $props();
 
     type Box = { x: number; y: number; w: number; h: number };
     type Question = { id: string; ask: string; run: (t: number) => Promise<string> };
@@ -444,6 +452,13 @@
         caption = { ...caption, collapsed };
         moveFocus(collapsed ? ".agent-pill" : ".agent-caption .agent-icon");
     }
+    // Open the outside-assistant dialog. Focus moves to the dock button first: the item that
+    // was pressed disappears, and the dialog hands focus back to whatever had it.
+    function handOff() {
+        menuOpen = false;
+        document.querySelector<HTMLElement>(".agent-launch")?.focus();
+        onAskAi?.();
+    }
     function close() {
         const hadFocus = document.activeElement?.closest(".agent-caption, .agent-pill, .agent-card");
         if (caption) dismiss();
@@ -713,6 +728,11 @@
                     >{q.ask}</button
                 >
             {/each}
+            {#if onAskAi}
+                <button type="button" class="handoff" aria-haspopup="dialog" onclick={handOff}
+                    >Ask Claude or ChatGPT about {name}</button
+                >
+            {/if}
             {#if !off}
                 <button type="button" class="quiet" onclick={hide}>Hide the agent</button>
             {/if}
@@ -1131,6 +1151,10 @@
         align-items: flex-end;
         gap: 0.375rem;
         animation: chips-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    /* The hand-off to an outside assistant: a different kind of answer, so it reads apart. */
+    .agent-menu .handoff {
+        color: var(--accent-ink);
     }
     .agent-menu .quiet {
         background: transparent;
