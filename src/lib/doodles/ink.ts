@@ -2,21 +2,26 @@
 // shapes the doodles are made of. Coordinates are in each doodle's own viewBox units.
 
 import { getStroke } from "perfect-freehand";
-import { felix } from "./felix";
+import { hand } from "./hand";
 
 export type Pt = [number, number];
 export type Stroke = { points: Pt[]; size?: number; accent?: boolean; group?: string };
 
 // perfect-freehand's outline → an SVG path (quadratic curves through the midpoints).
 export function inkPath(points: Pt[], size = 2.2, done = true) {
+    // Taper the ends, and smooth the line, but never so much that a short mark (a t's bar,
+    // the dot of an "!") thins away to nothing.
+    let length = 0;
+    for (let i = 1; i < points.length; i++) length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    const taper = Math.min(size * 4, length * 0.3);
     const outline = getStroke(points, {
         size,
         thinning: 0.55,
         smoothing: 0.6,
-        streamline: 0.35,
+        streamline: length < 16 ? 0 : 0.35,
         simulatePressure: false,
-        start: { taper: size * 4 },
-        end: { taper: size * 4 },
+        start: { taper },
+        end: { taper },
         last: done,
     });
     if (outline.length < 4) return "";
@@ -123,7 +128,7 @@ export function densify(points: Pt[], step = 2.5): Pt[] {
     return out;
 }
 
-// Handwriting in EMS Felix, a single-line script: each pen stroke of each letter comes
+// Handwriting in EMS Allure, a single-line script: each pen stroke of each letter comes
 // back as its own point path, in writing order, ready to ink and draw in.
 export function write(text: string, at: { x: number; y: number; size: number; angle?: number; tracking?: number }): Pt[][] {
     const s = at.size / 1000;
@@ -132,7 +137,7 @@ export function write(text: string, at: { x: number; y: number; size: number; an
     const strokes: Pt[][] = [];
     let pen = 0;
     for (const ch of text) {
-        const glyph = felix[ch];
+        const glyph = hand[ch];
         if (!glyph) {
             pen += 330;
             continue;
@@ -140,7 +145,15 @@ export function write(text: string, at: { x: number; y: number; size: number; an
         for (const flat of glyph[1]) {
             const pts: Pt[] = [];
             for (let i = 0; i + 1 < flat.length; i += 2) pts.push(turn([(pen + flat[i]) * s, -flat[i + 1] * s]));
-            if (pts.length > 1) strokes.push(densify(pts));
+            if (pts.length < 2) continue;
+            // A dot (an "i" or "!") is a pen stroke of a pixel or so; give it a little roll so
+            // the ink comes out round instead of vanishing.
+            const r = at.size * 0.035;
+            let len = 0;
+            for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+            const [a] = pts;
+            if (len < r * 2) strokes.push(curve((t) => [a[0] + r * Math.cos(t * 7), a[1] + r * Math.sin(t * 7)], 8));
+            else strokes.push(densify(pts));
         }
         pen += glyph[0] + (at.tracking ?? 0);
     }

@@ -9,26 +9,26 @@
     // screens); on narrow ones the label sits above the heading and there is no margin.
     let { section, text, arrow = false }: { section: string; text: string; arrow?: boolean } = $props();
 
-    const W = 210;
-    const H = 74;
+    const SIZE = 30;
     let box = $state<{ x: number; y: number } | null>(null);
     let start = $state(false);
     let hover = $state(false);
     let host = $state<HTMLDivElement>();
 
+    const letters = $derived(write(text, { x: 4, y: 30, size: SIZE, angle: -2 }));
+    const W = $derived(Math.ceil(Math.max(...letters.flat().map(([x]) => x))) + 8);
+    const H = $derived(arrow ? 96 : 48);
     const strokes = $derived.by((): Stroke[] => {
-        const letters = write(text, { x: 4, y: 22, size: 19, angle: -3, tracking: 20 });
-        const out: Stroke[] = letters.map((points) => ({ points, size: 1.7 }));
+        const out: Stroke[] = letters.map((points) => ({ points, size: 2.3 }));
         if (arrow) {
             // A little curl from under the words down toward what the note is about.
-            const xs = letters.flat().map(([x]) => x);
-            const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-            const tail: Pt[] = curve((t) => [mid - 10 + t * 46 + Math.sin(t * Math.PI) * -14, 34 + t * 30 - Math.sin(t * Math.PI) * 4], 30);
+            const mid = W / 2;
+            const tail: Pt[] = curve((t) => [mid - 14 + t * 54 + Math.sin(t * Math.PI) * -16, 48 + t * 36 - Math.sin(t * Math.PI) * 4], 32);
             const [tx, ty] = tail[tail.length - 1];
             out.push(
-                { points: tail, size: 1.9, accent: true },
-                { points: line([tx - 10, ty - 7], [tx, ty], 0.5, 8), size: 1.9, accent: true },
-                { points: line([tx - 12, ty + 3], [tx, ty], -0.5, 8), size: 1.9, accent: true },
+                { points: tail, size: 2.3, accent: true },
+                { points: line([tx - 11, ty - 8], [tx, ty], 0.5, 8), size: 2.3, accent: true },
+                { points: line([tx - 13, ty + 3], [tx, ty], -0.5, 8), size: 2.3, accent: true },
             );
         }
         return out;
@@ -41,7 +41,7 @@
         const a = label.getBoundingClientRect();
         // Only when the heading sits beside the label, leaving the margin empty below it.
         if (beside.getBoundingClientRect().left < a.right) return void (box = null);
-        box = { x: a.left + scrollX - 2, y: a.bottom + scrollY + 12 };
+        box = { x: a.left + scrollX - 4, y: a.bottom + scrollY + 20 };
     }
 
     onMount(() => {
@@ -66,7 +66,11 @@
         if (document.documentElement.classList.contains("agent-streaming")) addEventListener("agent-intro", onIntro);
         else document.fonts.ready.then(ready);
         addEventListener("resize", onResize);
+        // Images and fonts above can still move the section after the first measure.
+        const grown = new ResizeObserver(() => box && measure());
+        grown.observe(document.body);
         return () => {
+            grown.disconnect();
             stopReady?.();
             el?.removeEventListener("pointerenter", enter);
             el?.removeEventListener("pointerleave", leave);
@@ -77,8 +81,8 @@
 </script>
 
 {#if box}
-    <div class="margin-note" bind:this={host} style:translate={`${box.x}px ${box.y}px`} aria-hidden="true">
-        <Doodle {strokes} width={W} height={H} {start} boil={hover} pace={260} class="block h-full w-full" />
+    <div class="margin-note" bind:this={host} style:translate={`${box.x}px ${box.y}px`} style:width={`${W}px`} style:height={`${H}px`} aria-hidden="true">
+        <Doodle {strokes} width={W} height={H} {start} boil={hover} pace={700} class="block h-full w-full" />
     </div>
 {/if}
 
@@ -88,9 +92,7 @@
         top: 0;
         left: 0;
         z-index: 5;
-        width: 210px;
-        height: 74px;
         pointer-events: none;
-        --doodle-ink: var(--color-ink-12);
+        --doodle-ink: var(--color-ink-14);
     }
 </style>
