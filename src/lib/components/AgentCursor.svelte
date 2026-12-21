@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
+    import { canvas } from "$lib/canvas/state.svelte";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
     // reader and answers a few fixed questions by doing the work in front of them: it
@@ -276,6 +277,7 @@
     function clearSelection() {
         sel = parentSel = null;
         selEl = parentEl = null;
+        if (canvas.by === "agent") canvas.selected = null;
     }
 
     // Fly to the top-left corner, then drag the selection out to the bottom-right one.
@@ -306,6 +308,9 @@
         });
         check(t);
         selEl = el;
+        // Pages with a properties panel show what the agent just selected.
+        canvas.selected = el;
+        canvas.by = "agent";
         resync();
         await wait(250);
     }

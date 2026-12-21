@@ -1,23 +1,86 @@
 <script lang="ts">
+    import { Sparkles } from "@lucide/svelte";
     import AgentCursor from "$lib/components/AgentCursor.svelte";
-    import Home from "../../+page.svelte";
+    import AskAiDialog from "$lib/components/AskAiDialog.svelte";
+    import BlogSection from "$lib/components/BlogSection.svelte";
+    import CanvasLayer from "$lib/components/CanvasLayer.svelte";
+    import ExperienceSection from "$lib/components/ExperienceSection.svelte";
+    import ProjectsSection from "$lib/components/ProjectsSection.svelte";
+    import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
+    import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
+    import SkillsSection from "$lib/components/SkillsSection.svelte";
+    import ThemeMenu from "$lib/components/ThemeMenu.svelte";
+    import { canvas } from "$lib/canvas/state.svelte";
     import type { PageData } from "../../$types";
 
     let { data }: { data: PageData } = $props();
+    let askAi = $state<AskAiDialog>();
+    const openToWorkText = $derived(data.site.features.openToWork ? data.site.openToWorkText : undefined);
 </script>
 
 <svelte:head>
+    <title>Canvas (prototype) · {data.site.name}</title>
     <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<!-- The agent's vocabulary used across the page: the sidebar is a panel, the content
-     column is a canvas, sections are named frames, and hovering anything draws the same
-     outline the agent uses to select. -->
-<div class="canvas">
-    <Home {data} />
-    <AgentCursor
-        openToWorkText={data.site.features.openToWork ? data.site.openToWorkText : undefined}
-    />
+<!-- The agent's vocabulary used across the page: the sidebar is a properties panel, the
+     content column is a canvas, sections are named frames, hovering a card draws its
+     connections, and Inspect shows where anything comes from. -->
+<div class="canvas min-h-screen bg-page text-ink-17" class:inspecting={canvas.inspect}>
+    <header class="sticky top-0 z-40 border-b border-ink-9 bg-page/88 backdrop-blur-xl lg:hidden">
+        <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4">
+            <a class="font-semibold tracking-tight" href="#top">{data.profile.name}</a>
+            <div class="flex items-center gap-3">
+                <ThemeMenu />
+                {#if data.site.features.askAi}
+                    <button
+                        type="button"
+                        class="ask-ai inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-sm! font-bold text-ink-17"
+                        onclick={() => askAi?.open()}
+                        aria-haspopup="dialog"
+                    >
+                        <Sparkles class="size-3.5" />
+                        Ask AI
+                    </button>
+                {/if}
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="grid min-h-screen lg:grid-cols-[minmax(22rem,30vw)_minmax(0,1fr)]">
+        <PropertiesPanel
+            profile={data.profile}
+            experienceText={data.experienceText}
+            onAskAi={data.site.features.askAi ? () => askAi?.open() : undefined}
+            hasBlog={data.blog.enabled}
+            {openToWorkText}
+        />
+
+        <section class="min-w-0">
+            <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10 xl:px-14">
+                <SelectedWorkSection work={data.selectedWork} />
+                <ExperienceSection experience={data.experience} />
+                <ProjectsSection projects={data.projects} />
+                <SkillsSection skills={data.skillSummary} />
+                {#if data.blog.enabled}
+                    <BlogSection posts={data.blog.posts} />
+                {/if}
+            </div>
+        </section>
+    </main>
+
+    {#if data.site.features.askAi}
+        <AskAiDialog
+            bind:this={askAi}
+            siteUrl={data.site.url}
+            name={data.profile.name}
+            handle={data.site.handle}
+            mcp={data.site.features.mcp}
+        />
+    {/if}
+
+    <CanvasLayer />
+    <AgentCursor {openToWorkText} />
 </div>
 
 <style>
@@ -67,7 +130,7 @@
 
     /* Sections are named frames: the small all-caps eyebrow becomes a frame label. */
     .canvas :global(section[id] > div:first-child > p:first-child),
-    .canvas :global(aside p.text-xs.uppercase) {
+    .canvas :global(#blog > div > div:first-child > p:first-child) {
         display: flex;
         align-items: center;
         gap: 0.4rem;
@@ -80,7 +143,7 @@
         color: var(--color-ink-13);
     }
     .canvas :global(section[id] > div:first-child > p:first-child::before),
-    .canvas :global(aside p.text-xs.uppercase::before) {
+    .canvas :global(#blog > div > div:first-child > p:first-child::before) {
         content: "#";
         color: var(--color-ink-11);
     }
@@ -106,6 +169,15 @@
     .canvas :global(#work .divide-y > article) {
         outline-offset: -4px;
         border-radius: 0.6rem;
+    }
+    /* Inspect draws its own outline, so the hover one steps aside while it is on. */
+    .canvas.inspecting :global(main > section :is(a, article).rounded-lg:hover:not(:focus-visible)),
+    .canvas.inspecting :global(#work article:hover),
+    .canvas.inspecting :global(#experience summary:hover:not(:focus-visible)) {
+        outline-color: transparent;
+    }
+    .canvas.inspecting {
+        cursor: crosshair;
     }
     .canvas :global(main > section :is(a, article).rounded-lg:hover),
     .canvas :global(#work article:hover),
