@@ -9,7 +9,7 @@
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
-    import { streamIntro } from "$lib/intro/stream";
+    import { generateIntro } from "$lib/intro/stream";
     import { onMount } from "svelte";
     import type { PageData } from "../../$types";
 
@@ -24,26 +24,23 @@
 if(!/[?&]intro=1/.test(location.search)&&(sessionStorage.getItem("agent-intro")||location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches))return;
 d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("agent-streaming")},5000)}catch(e){}})()</` + "script>";
 
-    // The first screen in the order an agent would write it: the profile, then the work.
+    // The first screen is generated in front of the reader: the profile, then the work.
+    // Sections after the work stay invisible until it is done, so nothing below slides up
+    // into the space that is still being written.
     onMount(() => {
         if (!document.documentElement.classList.contains("agent-streaming")) return;
         sessionStorage.setItem("agent-intro", "seen");
-        const all = (selector: string) => [...document.querySelectorAll(selector)];
-        // Prose streams word by word (gap = ms per word); structured parts render whole
-        // (gap = ms before the next part starts).
-        const text = (el: Element, gap: number, step?: [string, string]) => ({ kind: "text" as const, el, gap, step });
-        const block = (el: Element, gap: number, step?: [string, string]) => ({ kind: "block" as const, el, gap, step });
-        const [eyebrow, ...workProse] = all("#work > div:first-child :is(p, h2)");
-        streamIntro([
-            ...all(".panel section > div:first-child img").map((el) => block(el, 160, ["write", "profile"])),
-            ...all("#intro-title").map((el) => text(el, 120)),
-            ...all(".panel section > p").map((el) => text(el, 60)),
-            ...all(".panel .group-label, .panel dl.rows > div").map((el) => block(el, 80)),
-            ...all(".panel section > div:not(:first-child)").map((el) => block(el, 110)),
-            ...(eyebrow ? [block(eyebrow, 140, ["write", "selected work"])] : []),
-            ...workProse.map((el, i) => text(el, i === 0 ? 75 : 38)),
-            ...all("#work > div:last-child > *").map((el, i) => block(el, 220, i === 0 ? ["render", "cards"] : undefined)),
-        ]);
+        const panel = document.querySelector(".panel section");
+        const work = document.querySelector("#work");
+        if (!panel || !work) return document.documentElement.classList.remove("agent-streaming");
+        // Side by side: write the panel, then the work. Stacked (phones), the column sits
+        // under the panel and would slide as it grows, so the whole column waits instead.
+        const stacked = work.getBoundingClientRect().top >= panel.getBoundingClientRect().bottom - 1;
+        const roots = stacked ? [panel] : [panel, work];
+        const tail = stacked ? [document.querySelector("main > section.min-w-0")!] : [...document.querySelectorAll("#work ~ *")];
+        generateIntro(roots, tail, () =>
+            dispatchEvent(new CustomEvent("agent-intro", { detail: { type: "done" } })),
+        );
     });
 </script>
 
@@ -226,28 +223,48 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
         font-size: 0.6875rem;
     }
 
-    /* The streamed first screen. Before the script splits the text, the parts it will
-       stream are hidden; after that only the tokens not yet streamed are. */
-    :global(html.agent-streaming) .canvas :global(:is(.panel section img, #intro-title, .panel section > :not(:first-child), #work > div:first-child, #work > div:last-child > *)) {
-        opacity: 0;
+    /* The generated first screen. Until the script has planned it, the generated parts are
+       invisible; after that, elements not yet generated are out of the layout, and the
+       sections after the work wait unseen. */
+    :global(html.agent-streaming) .canvas :global(:is(.panel section, #work, #work ~ *)) {
+        visibility: hidden;
     }
-    /* Each word and part waits for its own delay (--d), then eases in. Only opacity and
-       translate move, which the compositor handles; a blur here stalled frames for 200ms. */
-    .canvas :global(.tok) {
-        animation: word-in 520ms cubic-bezier(0.25, 0.8, 0.3, 1) var(--d, 0ms) both;
+    .canvas :global([data-gen]) {
+        display: none !important;
     }
-    .canvas :global([data-render]) {
-        animation: render-in 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+    .canvas :global([data-gen-tail]) {
+        visibility: hidden;
     }
-    @keyframes word-in {
+    .canvas :global(img.gen-fade) {
+        animation: gen-fade 280ms ease-out;
+    }
+    @keyframes gen-fade {
         from {
             opacity: 0;
         }
     }
-    @keyframes render-in {
-        from {
-            opacity: 0;
-            translate: 0 10px;
+    /* Where the agent is writing: one dot at the end of the newest text. */
+    .canvas :global(.gen-caret) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        width: 0.5625rem;
+        height: 0.5625rem;
+        margin: -0.28rem 0 0 -0.28rem;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 0.2rem color-mix(in oklab, var(--accent) 22%, transparent);
+        pointer-events: none;
+        animation: caret-breathe 1s ease-in-out infinite;
+        transition: opacity 200ms;
+    }
+    .canvas :global(.gen-caret.gone) {
+        opacity: 0;
+    }
+    @keyframes caret-breathe {
+        50% {
+            scale: 0.72;
         }
     }
 

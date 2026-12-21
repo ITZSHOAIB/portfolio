@@ -1,131 +1,170 @@
-// Plays the first screen in as if an agent were writing it. The page is already fully
-// rendered; this only reveals it. Prose streams word by word; structured parts (photo,
-// labels, rows, buttons, cards) render in whole, the way UI arrives from a model. Every
-// reveal is a CSS animation with a precomputed delay, so the browser keeps it smooth, and
-// every change to the DOM is undone at the end.
+// Generates the first screen in front of the reader, the way agent-built UI streams:
+// the model emits a structure, and the client renders whatever has arrived. So each
+// element enters the layout empty (a frame first), its text grows at the end in uneven
+// token bursts, containers lengthen as content lands, and a dot marks where it is
+// writing. The page is already rendered; this hides it and plays it back in document
+// order, then leaves the DOM exactly as it was.
 
-export type IntroStep =
-    | { type: "step"; verb: string; text: string }
-    | { type: "at"; x: number; y: number }
-    | { type: "done" };
+export type IntroStep = { type: "done" };
 
-export type Item = {
-    kind: "text" | "block";
-    el: Element;
-    step?: [string, string];
-    /** ms between words (text) or after the block starts (block). */
-    gap?: number;
-};
+type Op =
+    | { kind: "open"; el: Element; weight: number; atomic: boolean }
+    | { kind: "text"; node: Text; full: string; tokens: string[] }
+    | { kind: "pause"; ms: number };
 
-type Beat = { at: number; el: Element; kind: "word" | "block" };
+const ATOMIC = new Set(["IMG", "SVG", "svg", "PICTURE", "VIDEO", "CANVAS", "IFRAME"]);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-const emit = (detail: IntroStep) => dispatchEvent(new CustomEvent<IntroStep>("agent-intro", { detail }));
+// Model-sized tokens: a word with its trailing space, long words cut into pieces.
+const tokenize = (text: string) => text.match(/[^\s]{1,6}\s*|\s+/g) ?? [text];
 
-const WORD_MS = 560;
-const BLOCK_MS = 640;
-
-function splitWords(el: Element) {
-    const restore: (() => void)[] = [];
-    const words: HTMLSpanElement[] = [];
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const nodes: Text[] = [];
-    while (walker.nextNode()) {
-        const node = walker.currentNode as Text;
-        if (node.data.trim()) nodes.push(node);
-    }
-    for (const node of nodes) {
-        const text = node.data;
-        // One wrapper per text node, so flex parents still see a single item.
-        const run = document.createElement("span");
-        for (const word of text.match(/\s*\S+|\s+$/g) ?? [text]) {
-            const span = document.createElement("span");
-            span.className = "tok";
-            span.textContent = word;
-            words.push(run.appendChild(span));
-        }
-        node.parentNode!.insertBefore(run, node);
-        // Keep the original text node, so the framework's reference to it stays valid.
-        node.data = "";
-        restore.push(() => {
-            run.remove();
-            node.data = text;
-        });
-    }
-    return { words, restore: () => restore.forEach((r) => r()) };
+// Elements that draw a box of their own (border, fill, image) render as a visible frame,
+// which reads as a component arriving; plain wrappers cost nothing.
+function frameWeight(el: Element) {
+    if (ATOMIC.has(el.tagName)) return 1;
+    const s = getComputedStyle(el);
+    const boxed = parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== "rgba(0, 0, 0, 0)";
+    if (!boxed) return 0;
+    const r = el.getBoundingClientRect();
+    return r.width * r.height > 40000 ? 2 : 1; // a card, or a small control like a tag
 }
 
-export function streamIntro(items: Item[]) {
-    const visible = items.filter((item) => item.el.getBoundingClientRect().top < innerHeight);
-    const beats: Beat[] = [];
-    const steps: { at: number; step: [string, string] }[] = [];
-    const restores: (() => void)[] = [];
-    let t = 0;
+export function generateIntro(roots: Element[], tail: Element[], onDone: () => void) {
+    const ops: Op[] = [];
+    const hidden: Element[] = [];
+    const later: Element[] = []; // below the fold: held back, then shown whole at the end
+    const texts: { node: Text; full: string }[] = [];
 
-    for (const item of visible) {
-        if (item.step) steps.push({ at: t, step: item.step });
-        if (item.kind === "block") {
-            const el = item.el as HTMLElement;
-            el.dataset.render = "";
-            el.style.setProperty("--d", `${t}ms`);
-            restores.push(() => {
-                delete el.dataset.render;
-                el.style.removeProperty("--d");
-            });
-            beats.push({ at: t, el, kind: "block" });
-            t += item.gap ?? 90;
-            continue;
+    // Plan first, measuring the finished layout; nothing changes until the plan is done.
+    const plan = (el: Element) => {
+        for (const child of [...el.childNodes]) {
+            if (child.nodeType === Node.TEXT_NODE) {
+                const node = child as Text;
+                if (!node.data.trim()) continue;
+                texts.push({ node, full: node.data });
+                ops.push({ kind: "text", node, full: node.data, tokens: tokenize(node.data) });
+                continue;
+            }
+            if (!(child instanceof Element)) continue;
+            const r = child.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) continue; // not shown at this width
+            if (r.top >= innerHeight) {
+                later.push(child);
+                continue;
+            }
+            hidden.push(child);
+            const atomic = ATOMIC.has(child.tagName);
+            ops.push({ kind: "open", el: child, weight: frameWeight(child), atomic });
+            if (!atomic) plan(child);
         }
-        const { words, restore } = splitWords(item.el);
-        restores.push(restore);
-        for (const word of words) {
-            word.style.setProperty("--d", `${t}ms`);
-            beats.push({ at: t, el: word, kind: "word" });
-            t += item.gap ?? 45;
-        }
-        t += 80; // a breath between paragraphs
-    }
-    const end = (beats.at(-1)?.at ?? 0) + Math.max(WORD_MS, BLOCK_MS);
+    };
+    // A root that starts below the fold (the work column on phones) waits whole, so its
+    // empty frame never slides down while the screen above is written.
+    roots = roots.filter((root) => {
+        if (root.getBoundingClientRect().top < innerHeight) return true;
+        later.push(root);
+        return false;
+    });
+    // Each root enters the layout at its turn too, so the work column stays empty (not a
+    // stray border) while the profile is written.
+    roots.forEach((root, i) => {
+        if (i > 0) ops.push({ kind: "pause", ms: 320 });
+        hidden.push(root);
+        ops.push({ kind: "open", el: root, weight: 0, atomic: false });
+        plan(root);
+    });
 
-    // Everything is prepared, so the containers can show; the animations take it from here.
+    // Apply: everything planned leaves the layout, every text starts empty.
+    hidden.forEach((el) => el.setAttribute("data-gen", ""));
+    later.forEach((el) => el.setAttribute("data-gen", ""));
+    texts.forEach(({ node }) => (node.data = ""));
+    tail.forEach((el) => el.setAttribute("data-gen-tail", ""));
+    roots.forEach((el) => el.setAttribute("aria-busy", "true"));
     document.documentElement.classList.remove("agent-streaming");
 
-    let finished = false;
-    let raf = 0;
-    let beat = -1;
-    let stepIndex = -1;
-    const t0 = performance.now();
+    // The writing dot, in page coordinates, on top of the content.
+    const host = document.querySelector(".canvas") ?? document.body;
+    const caret = host.appendChild(document.createElement("div"));
+    caret.className = "gen-caret";
+    caret.setAttribute("aria-hidden", "true");
+    const place = (x: number, y: number) => {
+        caret.style.translate = `${Math.round(x + scrollX)}px ${Math.round(y + scrollY)}px`;
+    };
+    const placeAfterText = (node: Text) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rects = range.getClientRects();
+        const last = rects[rects.length - 1];
+        if (last) place(last.right + 7, last.top + last.height / 2);
+    };
+    const placeInside = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        if (ATOMIC.has(el.tagName)) return place(r.right + 9, r.top + r.height / 2);
+        const s = getComputedStyle(el);
+        place(r.left + parseFloat(s.paddingLeft) + 5, r.top + parseFloat(s.paddingTop) + Math.min(r.height, 22) / 2 + 2);
+    };
 
+    let finished = false;
     const finish = () => {
         if (finished) return;
         finished = true;
-        cancelAnimationFrame(raf);
-        restores.forEach((r) => r());
+        texts.forEach(({ node, full }) => (node.data = full));
+        [...hidden, ...later].forEach((el) => el.removeAttribute("data-gen"));
+        tail.forEach((el) => el.removeAttribute("data-gen-tail"));
+        roots.forEach((el) => el.removeAttribute("aria-busy"));
+        hidden.forEach((el) => el.classList.remove("gen-fade"));
+        caret.classList.add("gone");
+        setTimeout(() => caret.remove(), 220);
         events.forEach((e) => removeEventListener(e, finish));
-        emit({ type: "done" });
+        clearTimeout(failsafe);
+        onDone();
     };
-
-    // The cursor follows the newest word or block as it appears.
-    const frame = (now: number) => {
-        const elapsed = now - t0;
-        while (stepIndex + 1 < steps.length && steps[stepIndex + 1].at <= elapsed) {
-            const [verb, text] = steps[++stepIndex].step;
-            emit({ type: "step", verb, text });
-        }
-        let next = beat;
-        while (next + 1 < beats.length && beats[next + 1].at <= elapsed) next++;
-        if (next !== beat && next >= 0) {
-            beat = next;
-            const { el, kind } = beats[beat];
-            const r = el.getBoundingClientRect();
-            if (kind === "word") emit({ type: "at", x: r.right + scrollX + 3, y: r.bottom + scrollY - r.height * 0.25 });
-            else emit({ type: "at", x: r.right + scrollX - 10, y: r.top + scrollY + Math.min(r.height * 0.5, 36) });
-        }
-        if (elapsed >= end) finish();
-        else raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-
-    // Any input shows everything at once.
+    // Any input shows everything at once; so does a stuck run.
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     events.forEach((e) => addEventListener(e, finish, { once: true, passive: true }));
+    const failsafe = setTimeout(finish, 15000);
+
+    (async () => {
+        const first = ops.find((op) => op.kind === "open") as Extract<Op, { kind: "open" }> | undefined;
+        if (first) {
+            first.el.removeAttribute("data-gen");
+            placeInside(first.el);
+            first.el.setAttribute("data-gen", "");
+        }
+        await sleep(600); // time to first token: the dot waits where the answer will start
+
+        for (const op of ops) {
+            if (finished) return;
+            if (op.kind === "pause") {
+                await sleep(op.ms);
+                continue;
+            }
+            if (op.kind === "open") {
+                op.el.removeAttribute("data-gen");
+                if (op.el.tagName === "IMG") op.el.classList.add("gen-fade");
+                placeInside(op.el);
+                // A new component costs the model a moment; plain wrappers barely any.
+                if (op.weight === 2) await sleep(rand(90, 150));
+                else if (op.weight === 1) await sleep(rand(12, 28));
+                continue;
+            }
+            // Text grows at its end in bursts of 1–3 tokens, at an uneven rate.
+            let written = "";
+            for (let i = 0; i < op.tokens.length && !finished; ) {
+                const n = 2 + Math.floor(Math.random() * 3);
+                written += op.tokens.slice(i, i + n).join("");
+                i += n;
+                op.node.data = written;
+                placeAfterText(op.node);
+                let ms = rand(16, 32);
+                if (/[.!?:]\s*$/.test(written)) ms += rand(30, 70);
+                if (Math.random() < 0.03) ms += rand(120, 260); // network hiccup
+                await sleep(ms);
+            }
+            op.node.data = op.full; // exact original, whitespace included
+        }
+        await sleep(200);
+        finish();
+    })();
 }

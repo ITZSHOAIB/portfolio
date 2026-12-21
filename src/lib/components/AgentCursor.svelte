@@ -420,54 +420,10 @@
         reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         off = localStorage.getItem("agent-guide") === "off";
         let entryTimer: ReturnType<typeof setTimeout> | undefined;
-        // On a page that streams its first screen in, the agent writes along: it follows the
-        // text as it appears, shows its steps, and greets once the stream is done.
-        // A critically damped spring towards the newest word: it trails the text a little
-        // and never overshoots, so a burst of targets reads as one smooth stroke.
-        let tx = 0;
-        let ty = 0;
-        let vx = 0;
-        let vy = 0;
-        let followRaf = 0;
-        let last = 0;
-        const follow = (now: number) => {
-            const dt = Math.min(0.032, (now - last) / 1000);
-            last = now;
-            const k = 260;
-            const c = 2 * Math.sqrt(k);
-            vx += (k * (tx - x) - c * vx) * dt;
-            vy += (k * (ty - y) - c * vy) * dt;
-            // Long hops (panel to work column) glide instead of zipping.
-            const speed = Math.hypot(vx, vy);
-            if (speed > 1500) {
-                vx *= 1500 / speed;
-                vy *= 1500 / speed;
-            }
-            x += vx * dt;
-            y += vy * dt;
-            tilt = Math.max(-5, Math.min(5, vx * 0.004));
-            followRaf = requestAnimationFrame(follow);
-        };
+        // On a page that generates its first screen, the agent stays out of the way while
+        // it is written and arrives once it is done.
         const onIntro = (e: Event) => {
-            const d = (e as CustomEvent<IntroStep>).detail;
-            if (off) return;
-            if (d.type === "step") steps = [{ verb: d.verb, text: d.text }];
-            else if (d.type === "at") {
-                tx = d.x;
-                ty = d.y;
-                if (!shown) {
-                    x = tx;
-                    y = ty;
-                    shown = true;
-                    last = performance.now();
-                    followRaf = requestAnimationFrame(follow);
-                }
-            } else {
-                cancelAnimationFrame(followRaf);
-                tilt = 0;
-                steps = [];
-                enter();
-            }
+            if (!off && (e as CustomEvent<IntroStep>).detail.type === "done") enter();
         };
         if (document.documentElement.classList.contains("agent-streaming")) addEventListener("agent-intro", onIntro);
         else if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
@@ -542,7 +498,6 @@
         return () => {
             clearTimeout(entryTimer);
             removeEventListener("agent-intro", onIntro);
-            cancelAnimationFrame(followRaf);
             clearInterval(typer);
             cancelAnimationFrame(frame);
             anim++;
