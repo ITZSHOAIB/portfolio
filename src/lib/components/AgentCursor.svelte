@@ -122,7 +122,30 @@
             top: tall ? r.bottom + scrollY - innerHeight * 0.62 : r.top + scrollY - innerHeight * 0.28,
             behavior: reduced ? "instant" : "smooth",
         });
-        await wait(550);
+        await scrollSettled();
+    }
+
+    // Long smooth scrolls outlast any fixed delay, and a mid-scroll measurement lands the
+    // selection on the wrong card, so wait until the scroll position stops changing.
+    function scrollSettled() {
+        return new Promise<void>((resolve) => {
+            let last = -1;
+            let still = 0;
+            const started = performance.now();
+            const check = () => {
+                still = scrollY === last ? still + 1 : 0;
+                last = scrollY;
+                if (still >= 3 || performance.now() - started > 2000) resolve();
+                else requestAnimationFrame(check);
+            };
+            requestAnimationFrame(check);
+        });
+    }
+
+    // Page coordinates of an element, measured now.
+    function pageBox(el: Element) {
+        const r = el.getBoundingClientRect();
+        return { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY };
     }
 
     async function answer(q: Question) {
@@ -136,15 +159,19 @@
         shown = true;
         await bringIntoView(el);
         if (token !== run) return;
-        const r = el.getBoundingClientRect();
         const pad = 8;
-        await glide(r.right + scrollX + pad - 3, r.bottom + scrollY + pad - 3);
+        let b = pageBox(el);
+        await glide(b.right + pad - 3, b.bottom + pad - 3);
         if (token !== run) return;
+        // Measure again on arrival, in case anything moved while the cursor travelled.
+        b = pageBox(el);
+        x = b.right + pad - 3;
+        y = b.bottom + pad - 3;
         marquee = {
-            x: r.left + scrollX - pad,
-            y: r.top + scrollY - pad,
-            w: r.width + pad * 2,
-            h: r.height + pad * 2,
+            x: b.left - pad,
+            y: b.top - pad,
+            w: b.right - b.left + pad * 2,
+            h: b.bottom - b.top + pad * 2,
         };
         say(q.say);
         await wait(4200);
