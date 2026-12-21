@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
     // reader and answers a few fixed questions by doing the work in front of them: it
@@ -127,7 +127,7 @@
     let steps = $state<{ verb: string; text: string }[]>([]);
     let sel = $state<Box | null>(null);
     let parentSel = $state<Box | null>(null);
-    let caption = $state<{ text: string; footer: string } | null>(null);
+    let caption = $state<{ text: string; footer: string; collapsed: boolean } | null>(null);
     let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
     // The answer starts under the selection's left edge, kept inside the screen.
     let captionAt = $derived.by(() => {
@@ -327,6 +327,7 @@
         const started = performance.now();
         menuOpen = false;
         chips = false;
+        clearTimeout(dismissTimer);
         caption = null;
         message = typed = "";
         steps = [];
@@ -340,17 +341,49 @@
             const n = steps.length;
             const secs = ((performance.now() - started) / 1000).toFixed(1);
             steps = [];
-            caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s` };
+            caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s`, collapsed: false };
             say(text);
             busyUntil = Date.now() + 7000;
-            await wait(Math.max(5000, text.length * 55));
-            check(t);
-            caption = null;
-            message = typed = "";
-            clearSelection();
+            laterDismiss(Math.max(6000, text.length * 60));
         } catch (e) {
             if (e !== cancelled) throw e;
         }
+    }
+
+    // Answers close by themselves, but not while the reader is pointing at one, and never
+    // once collapsed: a collapsed answer waits as a small pill until it is reopened or closed.
+    let dismissTimer: ReturnType<typeof setTimeout> | undefined;
+    function laterDismiss(ms: number) {
+        clearTimeout(dismissTimer);
+        dismissTimer = setTimeout(dismiss, ms);
+    }
+    function dismiss() {
+        clearTimeout(dismissTimer);
+        caption = null;
+        message = typed = "";
+        clearSelection();
+    }
+    // The button that was pressed disappears, so focus moves to its counterpart (or the
+    // dock) instead of falling back to the top of the page.
+    async function moveFocus(selector: string) {
+        await tick();
+        document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+    }
+    function collapse(collapsed: boolean) {
+        if (!caption) return;
+        clearTimeout(dismissTimer);
+        caption = { ...caption, collapsed };
+        moveFocus(collapsed ? ".agent-pill" : ".agent-caption .agent-icon");
+    }
+    function close() {
+        const hadFocus = document.activeElement?.closest(".agent-caption, .agent-pill, .agent-card");
+        if (caption) dismiss();
+        else closeGreeting();
+        if (hadFocus) moveFocus(".agent-launch");
+    }
+    function closeGreeting() {
+        chips = false;
+        message = typed = "";
     }
 
     function hide() {
@@ -450,7 +483,11 @@
                     chips = false;
                     busyUntil = Date.now() + 3500;
                     glide(r.left + scrollX + Math.min(r.width, 260), r.bottom + scrollY + 8, { ms: 800 }).then(() => {
-                        if (t === run) say(sectionNotes[id]);
+                        if (t !== run) return;
+                        say(sectionNotes[id]);
+                        setTimeout(() => {
+                            if (t === run && !caption) message = typed = "";
+                        }, 4500);
                     });
                 }
             },
@@ -461,6 +498,13 @@
             if (el) io.observe(el);
         }
 
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            if (caption || chips || typed) close();
+            else menuOpen = false;
+        };
+
+        addEventListener("keydown", onKey);
         addEventListener("pointermove", onPointer, { passive: true });
         addEventListener("scroll", onScroll, { passive: true });
         addEventListener("resize", onScroll, { passive: true });
@@ -470,6 +514,8 @@
             cancelAnimationFrame(frame);
             anim++;
             io.disconnect();
+            clearTimeout(dismissTimer);
+            removeEventListener("keydown", onKey);
             removeEventListener("pointermove", onPointer);
             removeEventListener("scroll", onScroll);
             removeEventListener("resize", onScroll);
@@ -478,7 +524,8 @@
 </script>
 
 <!-- The arrow, steps and captions are decoration (words are announced from the live region
-     below); only the question chips are interactive. -->
+     below); only the question chips and the answer controls are interactive. -->
+<aside aria-label="Sohab's agent">
 <div class="agent-layer">
     {#if parentSel}
         <div
@@ -491,6 +538,7 @@
     {#if sel}
         <div
             class="agent-marquee"
+            class:quiet={caption?.collapsed}
             style:transform={`translate(${sel.x}px, ${sel.y}px)`}
             style:width={`${sel.w}px`}
             style:height={`${sel.h}px`}
@@ -498,15 +546,45 @@
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
         </div>
-        {#if caption && !off}
+        {#if caption && !off && caption.collapsed}
+            <button
+                type="button"
+                class="agent-pill"
+                style:transform={`translate(${captionAt.x}px, ${captionAt.y}px)`}
+                aria-expanded="false"
+                onclick={() => collapse(false)}
+            >
+                <svg viewBox="0 0 20 24" width="9" height="11" aria-hidden="true">
+                    <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
+                </svg>
+                Show answer
+            </button>
+        {:else if caption && !off}
             <div
                 class="agent-caption"
+                role="group"
+                aria-label="The agent's answer"
                 style:transform={`translate(${captionAt.x}px, ${captionAt.y}px)`}
                 style:max-width={`${captionAt.w}px`}
-                aria-hidden="true"
+                onpointerenter={() => clearTimeout(dismissTimer)}
+                onpointerleave={() => laterDismiss(3500)}
             >
-                <p>{typed}</p>
-                <span class="agent-ran">{caption.footer}</span>
+                <p aria-hidden="true">{typed}</p>
+                <div class="agent-caption-foot">
+                    <span class="agent-ran" aria-hidden="true">{caption.footer}</span>
+                    <button
+                        type="button"
+                        class="agent-icon"
+                        aria-label="Collapse the answer"
+                        aria-expanded="true"
+                        onclick={() => collapse(true)}
+                    >
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" /></svg>
+                    </button>
+                    <button type="button" class="agent-icon" aria-label="Close the answer" onclick={close}>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                    </button>
+                </div>
             </div>
         {/if}
     {/if}
@@ -530,7 +608,17 @@
                             {/each}
                         </ol>
                     {:else if (typed || chips) && !off}
-                        <div class="agent-card">
+                        <div class="agent-card" class:closable={chips}>
+                            {#if chips}
+                                <button
+                                    type="button"
+                                    class="agent-icon agent-card-close"
+                                    aria-label="Close the greeting"
+                                    onclick={close}
+                                >
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                                </button>
+                            {/if}
                             {#if typed}
                                 <p class="agent-say" aria-hidden="true">{typed}</p>
                             {/if}
@@ -577,6 +665,7 @@
         Ask the agent
     </button>
 </div>
+</aside>
 
 <style>
     /* A page-sized layer in page coordinates that clips the cursor when it waits off the
@@ -732,6 +821,88 @@
     .agent-caption > * {
         animation: chips-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    .agent-caption,
+    .agent-pill {
+        pointer-events: auto;
+    }
+    .agent-caption-foot {
+        display: flex;
+        align-items: center;
+        gap: 0.1rem;
+        margin: 0.3rem -0.4rem -0.35rem 0;
+    }
+    .agent-caption-foot .agent-ran {
+        margin: 0 auto 0 0;
+    }
+    /* Small square icon buttons: collapse and close. */
+    .agent-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 1.6rem;
+        height: 1.6rem;
+        cursor: pointer;
+        border: 0;
+        border-radius: 0.35rem;
+        background: transparent;
+        color: var(--color-ink-13);
+        transition:
+            background-color 150ms,
+            color 150ms;
+    }
+    .agent-icon:hover {
+        background: var(--color-control-hover);
+        color: var(--color-ink-17);
+    }
+    .agent-icon svg {
+        width: 0.9rem;
+        height: 0.9rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+    }
+    .agent-card.closable {
+        position: relative;
+        padding-right: 2rem;
+    }
+    .agent-card-close {
+        position: absolute;
+        top: 0.3rem;
+        right: 0.3rem;
+    }
+    /* A collapsed answer: one quiet pill under a faded selection. */
+    .agent-pill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+        padding: 0.2rem 0.6rem;
+        border: 1px solid var(--color-ink-9);
+        border-radius: 999px;
+        background: var(--color-ink-3);
+        color: var(--color-ink-15);
+        font-size: 0.75rem;
+        font-weight: 600;
+        animation: chips-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .agent-pill:hover {
+        border-color: var(--accent-ink);
+        color: var(--color-ink-17);
+    }
+    .agent-pill svg {
+        fill: var(--accent);
+    }
+    .agent-marquee.quiet {
+        border-style: dashed;
+        border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+        background: transparent;
+    }
+    .agent-marquee.quiet .corner {
+        display: none;
+    }
     .agent-caption p {
         margin: 0;
     }
@@ -783,6 +954,8 @@
         border-color: var(--accent-ink);
         background: var(--color-control-hover);
     }
+    .agent-icon:focus-visible,
+    .agent-pill:focus-visible,
     .agent-chips button:focus-visible,
     .agent-menu button:focus-visible,
     .agent-launch:focus-visible {
@@ -885,6 +1058,7 @@
         .agent-menu,
         .agent-steps li,
         .agent-caption > *,
+        .agent-pill,
         .agent-click {
             animation: none;
         }
