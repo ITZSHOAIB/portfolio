@@ -126,6 +126,7 @@ pnpm preview
 | `pnpm build` | Create a production build. |
 | `pnpm preview` | Preview the production build locally. |
 | `pnpm verify` | Run checks and build together. |
+| `pnpm e2e` | Build, serve and run the browser tests in `e2e/` (Playwright; run `pnpm exec playwright install chromium` once). They check the agent's bubbles stay on screen from a 320px phone to desktop. |
 
 ## Customizing Content
 
@@ -230,6 +231,7 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full deployment checklist, includin
 
 - Type checking with `svelte-check`.
 - Production build validation through `pnpm verify`.
+- Browser tests (`pnpm e2e`) on phone, tablet and desktop sizes after the build.
 - GitHub Actions workflow on `main`, pull requests, and manual dispatch.
 - Cloudflare Pages build also runs `pnpm verify` so invalid builds are not published.
 

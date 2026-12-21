@@ -33,11 +33,14 @@
     "new:project": "node scripts/new-project.ts",
     "make-template": "node scripts/make-template.ts",
     "test": "node --no-warnings --test \"scripts/test/*.test.ts\"",
+    "e2e": "playwright test",
     "verify": "pnpm check && pnpm test && pnpm check-content --ignore-starter && pnpm build"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@fontsource/inter": "^5.3.0",
     "@lucide/svelte": "^1.23.0",
+    "@playwright/test": "^1.66.1",
     "@sveltejs/adapter-cloudflare": "^7.2.9",
     "@sveltejs/kit": "^2.69.0",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",

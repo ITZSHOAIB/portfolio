@@ -66,7 +66,8 @@ export function balloon(cx: number, cy: number, s = 1, group = "balloon"): Strok
 export function loopAround(w: number, h: number, pad: number): Pt[] {
     const cx = pad + w / 2;
     const cy = pad + h / 2;
-    const rx = w / 2 + Math.min(14, pad - 4);
+    // The pen drifts out by 7% as it closes; keep even that inside the padding.
+    const rx = Math.min(w / 2 + Math.min(14, pad - 4), (w / 2 + pad - 2) / 1.07);
     const ry = h / 2 + Math.min(11, pad - 6);
     const tilt = -0.035;
     return curve((t) => {

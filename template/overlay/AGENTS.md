@@ -66,6 +66,7 @@ pnpm new:post "Title" --description "..." --tags a,b --publish
 pnpm new:project "Name" --repo <url> --description "..."
 pnpm dev                       # preview at http://localhost:5173
 pnpm verify                    # type checks, tests, content check, production build
+pnpm e2e                       # browser tests on phone to desktop sizes (once: pnpm exec playwright install chromium)
 ```
 
 Loop: edit, run `pnpm check-content`, read each problem (it names the file and the field), fix, repeat. Then run `pnpm verify`.

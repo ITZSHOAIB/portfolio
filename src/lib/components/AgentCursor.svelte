@@ -118,9 +118,45 @@
     // Once it answers, the agent circles what it found with a quick marker loop, in the
     // same hand as the page's doodles, in place of the neat selection box.
     let marked = $state(false);
-    const MARK_PAD = 20;
+    // Room around the selection for the loop: 20px, less when the target is near the
+    // screen's side edge so the loop doesn't run off it.
+    const markPad = $derived(
+        sel && typeof document !== "undefined"
+            ? Math.max(6, Math.min(20, sel.x - 2, document.documentElement.clientWidth - sel.x - sel.w - 2))
+            : 20,
+    );
     let home = $state({ x: 0, y: 0, reach: 0, lift: 0 });
-    let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
+    // Bubbles open to the right of the cursor, or to its left near the right edge (on a
+    // phone, past the middle). Then `nudge` slides them sideways so they never leave the
+    // screen, however narrow it is.
+    let flip = $derived(
+        typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - Math.min(320, innerWidthNow() / 2),
+    );
+    let nudge = $state(0);
+    // A selection's label sits just above its box; where the phone's sticky header would
+    // cover it, it tucks inside the box's corner instead.
+    let headerBottom = $state(0);
+    let sy = $state(0);
+    const tucked = (box: Box | null) => !!box && box.y - sy - 28 < headerBottom;
+    let tagEl = $state<HTMLElement>();
+    const EDGE = 8;
+    function fit() {
+        if (!tagEl) return;
+        const r = tagEl.getBoundingClientRect();
+        if (!r.width) return;
+        const left = r.left - nudge;
+        const right = r.right - nudge;
+        const vw = document.documentElement.clientWidth;
+        let n = 0;
+        if (right > vw - EDGE) n = vw - EDGE - right;
+        if (left + n < EDGE) n = EDGE - left;
+        if (Math.abs(n - nudge) > 0.5) nudge = n;
+    }
+    $effect(() => {
+        // Everything that moves or resizes the bubble.
+        void [x, y, docked, flip, caption, typed, chips, steps.length, sel];
+        tick().then(fit);
+    });
     let reduced = false;
     let run = 0;
     let anim = 0;
@@ -237,18 +273,30 @@
         });
     }
 
+    // What covers the top and bottom of the screen: the sticky header on phones, and the
+    // floating dock. The selection label sits ~28px above its box, so that needs room too.
+    function insets() {
+        const header = document.querySelector("header.sticky");
+        const top = header && getComputedStyle(header).display !== "none" ? header.getBoundingClientRect().bottom : 0;
+        const dock = document.querySelector(".agent-launch")?.getBoundingClientRect();
+        return { top: top + 32, bottom: dock?.width ? dock.top - 8 : innerHeight - 8 };
+    }
+
     // The caption hangs off the bottom edge, so tall elements scroll until that edge shows.
     async function bringIntoView(t: number, el: Element) {
         const r = el.getBoundingClientRect();
+        const { top } = insets();
         const tall = r.height > innerHeight * 0.5;
         const fits = tall
             ? r.bottom > innerHeight * 0.35 && r.bottom < innerHeight * 0.62
-            : r.top > 72 && r.bottom < innerHeight * 0.62;
+            : r.top > Math.max(72, top) && r.bottom < innerHeight * 0.62;
         if (fits) return;
         const section = el.closest("section[id]")?.id;
         step("scroll", section ? `#${section}` : "down");
         window.scrollTo({
-            top: tall ? r.bottom + scrollY - innerHeight * 0.55 : r.top + scrollY - innerHeight * 0.25,
+            top: tall
+                ? r.bottom + scrollY - innerHeight * 0.55
+                : r.top + scrollY - Math.max(innerHeight * 0.25, top),
             behavior: reduced ? "instant" : "smooth",
         });
         await scrollSettled();
@@ -278,6 +326,7 @@
         selEl = null;
         selLabel = "";
         await bringIntoView(t, el);
+        sy = scrollY;
         const pad = nested ? 5 : 8;
         let b = padded(el, pad);
         await glide(b.x, b.y);
@@ -364,12 +413,23 @@
             marked = !!selEl;
             say(text);
             busyUntil = Date.now() + 7000;
-            // The answer hangs below the cursor; if that runs off the screen, bring it up.
-            const overflow = y + 190 - (scrollY + innerHeight);
-            if (overflow > 0) window.scrollBy({ top: overflow, behavior: reduced ? "instant" : "smooth" });
+            void keepAnswerInView(t);
         } catch (e) {
             if (e !== cancelled) throw e;
         }
+    }
+
+    // The answer hangs below the cursor. Once it has finished typing (its full height),
+    // scroll just enough that it clears the dock, without pushing the label under the header.
+    async function keepAnswerInView(t: number) {
+        const until = Date.now() + 6000;
+        while (typed !== message && Date.now() < until) await wait(120);
+        await tick();
+        if (t !== run || !tagEl) return;
+        const box = tagEl.getBoundingClientRect();
+        const { bottom } = insets();
+        const overflow = box.bottom - bottom;
+        if (overflow > 0) window.scrollBy({ top: overflow, behavior: reduced ? "instant" : "smooth" });
     }
 
     // An answer stays until the reader closes it, collapses it, presses Esc or asks again,
@@ -457,6 +517,7 @@
 
         let frame = 0;
         const onScroll = () => {
+            if (sel || parentSel) sy = scrollY;
             if (frame || !selEl) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
@@ -497,7 +558,16 @@
         addEventListener("keydown", onKey);
         addEventListener("scroll", onScroll, { passive: true });
         addEventListener("resize", onScroll, { passive: true });
-        const onResize = () => docked && (home = homePoint());
+        const measureHeader = () => {
+            const header = document.querySelector("header.sticky");
+            headerBottom = header && getComputedStyle(header).display !== "none" ? header.getBoundingClientRect().bottom : 0;
+        };
+        measureHeader();
+        const onResize = () => {
+            if (docked) home = homePoint();
+            measureHeader();
+            fit();
+        };
         addEventListener("resize", onResize, { passive: true });
         return () => {
             clearTimeout(entryTimer);
@@ -524,7 +594,7 @@
             style:width={`${parentSel.w}px`}
             style:height={`${parentSel.h}px`}
         >
-            {#if parentLabel}<span class="sel-label">{parentLabel}</span>{/if}
+            {#if parentLabel}<span class="sel-label" class:tucked={tucked(parentSel)}>{parentLabel}</span>{/if}
         </div>
     {/if}
     {#if sel}
@@ -536,7 +606,7 @@
             style:width={`${sel.w}px`}
             style:height={`${sel.h}px`}
         >
-            {#if selLabel}<span class="sel-label">{selLabel}</span>{/if}
+            {#if selLabel}<span class="sel-label" class:tucked={tucked(sel)}>{selLabel}</span>{/if}
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
         </div>
@@ -545,14 +615,14 @@
         <div
             class="agent-mark"
             class:quiet={caption?.collapsed}
-            style:transform={`translate(${sel.x - MARK_PAD}px, ${sel.y - MARK_PAD}px)`}
-            style:width={`${sel.w + MARK_PAD * 2}px`}
-            style:height={`${sel.h + MARK_PAD * 2}px`}
+            style:transform={`translate(${sel.x - markPad}px, ${sel.y - markPad}px)`}
+            style:width={`${sel.w + markPad * 2}px`}
+            style:height={`${sel.h + markPad * 2}px`}
         >
             <Doodle
-                strokes={[{ points: loopAround(sel.w, sel.h, MARK_PAD), size: 2.6, accent: true }]}
-                width={sel.w + MARK_PAD * 2}
-                height={sel.h + MARK_PAD * 2}
+                strokes={[{ points: loopAround(sel.w, sel.h, markPad), size: 2.6, accent: true }]}
+                width={sel.w + markPad * 2}
+                height={sel.h + markPad * 2}
                 pace={340}
                 class="block h-full w-full"
             />
@@ -573,7 +643,7 @@
             <svg class="agent-arrow" aria-hidden="true" viewBox="0 0 20 24" width="20" height="24">
                 <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
             </svg>
-            <div class="agent-tag">
+            <div class="agent-tag" bind:this={tagEl} style:translate={nudge ? `${nudge}px 0` : undefined}>
                 <span class="agent-name" aria-hidden="true">{name}'s agent</span>
                 {#if caption && !off}
                     {#if caption.collapsed}
@@ -1045,6 +1115,11 @@
         white-space: nowrap;
         text-overflow: ellipsis;
         animation: chips-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .sel-label.tucked {
+        bottom: auto;
+        top: 6px;
+        left: 6px;
     }
     .agent-marquee.parent .sel-label {
         background: var(--color-ink-3);

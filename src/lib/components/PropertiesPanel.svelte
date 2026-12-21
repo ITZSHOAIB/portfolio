@@ -59,14 +59,16 @@
                 alt={`Portrait of ${profile.name}`}
             />
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="relative" onpointerenter={() => (nameHover = true)} onpointerleave={() => (nameHover = false)}>
+            <!-- The sparkles sit in the wrapper's own right padding, so a long name (or a
+                 narrow phone) wraps the name instead of pushing them off the screen. -->
+            <div class="relative min-w-0 pr-9" onpointerenter={() => (nameHover = true)} onpointerleave={() => (nameHover = false)}>
                 <h1
                     id="intro-title"
-                    class="text-5xl font-semibold leading-[0.92] tracking-tight xl:text-6xl short:text-5xl"
+                    class="text-[2.5rem] font-semibold leading-[0.92] tracking-tight min-[360px]:text-5xl xl:text-6xl short:text-5xl"
                 >
                     {profile.name}
                 </h1>
-                <SparkleDoodle hover={nameHover} class="absolute -top-5 left-full ml-1 size-11" />
+                <SparkleDoodle hover={nameHover} class="absolute -top-5 right-0 size-11" />
             </div>
         </div>
         <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
