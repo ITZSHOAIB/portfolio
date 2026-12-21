@@ -9,6 +9,7 @@
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
+    import Underline from "$lib/doodles/Underline.svelte";
     import { generateIntro } from "$lib/intro/stream";
     import { onMount } from "svelte";
     import type { PageData } from "../../$types";
@@ -104,6 +105,7 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
         />
     {/if}
 
+    <Underline target="#work h2" word="production." />
     <AgentCursor {openToWorkText} />
 </div>
 

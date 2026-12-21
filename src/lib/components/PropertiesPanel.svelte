@@ -1,6 +1,8 @@
 <script lang="ts">
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
+    import PaperPlane from "$lib/doodles/PaperPlane.svelte";
+    import SparkleDoodle from "$lib/doodles/Sparkles.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
     import type { Profile } from "$lib/types/portfolio";
@@ -22,10 +24,12 @@
         openToWorkText?: string;
         hasBlog?: boolean;
     } = $props();
+
+    let nameHover = $state(false);
 </script>
 
 <aside
-    class="panel border-b border-ink-9 bg-page lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r"
+    class="panel border-b border-ink-9 bg-page lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r"
 >
     <div
         class="hidden min-h-16 items-center justify-between gap-2 border-b border-ink-9 px-6 lg:flex xl:px-8 short:min-h-12"
@@ -54,12 +58,16 @@
                 src={site.profileImage.path}
                 alt={`Portrait of ${profile.name}`}
             />
-            <h1
-                id="intro-title"
-                class="text-5xl font-semibold leading-[0.92] tracking-tight xl:text-6xl short:text-5xl"
-            >
-                {profile.name}
-            </h1>
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div class="relative" onpointerenter={() => (nameHover = true)} onpointerleave={() => (nameHover = false)}>
+                <h1
+                    id="intro-title"
+                    class="text-5xl font-semibold leading-[0.92] tracking-tight xl:text-6xl short:text-5xl"
+                >
+                    {profile.name}
+                </h1>
+                <SparkleDoodle hover={nameHover} class="absolute -top-5 left-full ml-1 size-11" />
+            </div>
         </div>
         <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
 
@@ -136,6 +144,12 @@
         </div>
 
     </section>
+
+    <!-- The empty foot of the panel on wide screens. Collapses to nothing when the panel
+         is too short to have spare room. -->
+    <div class="plane-zone hidden min-h-0 flex-1 items-end px-6 pt-4 pb-7 lg:flex xl:px-8">
+        <PaperPlane />
+    </div>
 </aside>
 
 <style>
@@ -180,6 +194,12 @@
     .rows dd {
         margin: 0;
         color: var(--color-ink-16);
+    }
+    /* While the panel is being generated its foot grows and shrinks; keep it unseen until
+       the plane can draw in. */
+    :global(html.agent-streaming) .plane-zone,
+    :global(.panel:has(> section[aria-busy])) .plane-zone {
+        visibility: hidden;
     }
     .dot {
         display: inline-block;
