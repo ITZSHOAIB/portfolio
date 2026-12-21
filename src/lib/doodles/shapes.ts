@@ -1,4 +1,4 @@
-// Drawn things that more than one doodle uses: the balloon, clouds, birds, a marker loop.
+// Drawn things that more than one doodle uses: the balloon, clouds, birds.
 
 import { curve, line, type Pt, type Stroke } from "./ink";
 
@@ -61,20 +61,3 @@ export function balloon(cx: number, cy: number, s = 1, group = "balloon"): Strok
     ];
 }
 
-// A quick marker loop around a w×h box (in a canvas `pad` larger on every side): one
-// stroke that goes round once and overshoots where the pen comes back, slightly tilted.
-export function loopAround(w: number, h: number, pad: number): Pt[] {
-    const cx = pad + w / 2;
-    const cy = pad + h / 2;
-    // The pen drifts out by 7% as it closes; keep even that inside the padding.
-    const rx = Math.min(w / 2 + Math.min(14, pad - 4), (w / 2 + pad - 2) / 1.07);
-    const ry = h / 2 + Math.min(11, pad - 6);
-    const tilt = -0.035;
-    return curve((t) => {
-        const a = -2.5 + t * (Math.PI * 2 + 0.55);
-        const grow = 1 + 0.07 * t; // the pen drifts outward as it closes the loop
-        const x = rx * grow * Math.cos(a);
-        const y = ry * grow * Math.sin(a) * (1 + 0.04 * Math.sin(3 * a));
-        return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)];
-    }, 90);
-}

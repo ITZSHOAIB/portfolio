@@ -1,7 +1,5 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
-    import Doodle from "$lib/doodles/Doodle.svelte";
-    import { loopAround } from "$lib/doodles/shapes";
     import type { AgentContent, AgentQuestion } from "$lib/types/portfolio";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
@@ -115,16 +113,6 @@
     // At rest the agent sits on the dock's arrow icon (viewport coordinates, fixed), and
     // only goes out into the page when asked something.
     let docked = $state(false);
-    // Once it answers, the agent circles what it found with a quick marker loop, in the
-    // same hand as the page's doodles, in place of the neat selection box.
-    let marked = $state(false);
-    // Room around the selection for the loop: 20px, less when the target is near the
-    // screen's side edge so the loop doesn't run off it.
-    const markPad = $derived(
-        sel && typeof document !== "undefined"
-            ? Math.max(6, Math.min(20, sel.x - 2, document.documentElement.clientWidth - sel.x - sel.w - 2))
-            : 20,
-    );
     let home = $state({ x: 0, y: 0, reach: 0, lift: 0 });
     // Bubbles open to the right of the cursor, or to its left near the right edge (on a
     // phone, past the middle). Then `nudge` slides them sideways so they never leave the
@@ -138,6 +126,11 @@
     let headerBottom = $state(0);
     let sy = $state(0);
     const tucked = (box: Box | null) => !!box && box.y - sy - 28 < headerBottom;
+    // A tucked label stays just below the header while its box scrolls under it, like a
+    // sticky heading, and hides once the box has gone behind the header.
+    const LABEL_H = 26;
+    const tuckTop = (box: Box | null) => (box ? Math.max(6, headerBottom + 6 - (box.y - sy)) : 6);
+    const tuckGone = (box: Box | null) => !!box && tuckTop(box) > box.h - LABEL_H - 6;
     let tagEl = $state<HTMLElement>();
     const EDGE = 8;
     function fit() {
@@ -304,7 +297,6 @@
     }
 
     function clearSelection() {
-        marked = false;
         sel = parentSel = null;
         selEl = parentEl = null;
         selLabel = parentLabel = "";
@@ -410,7 +402,6 @@
             const secs = ((performance.now() - started) / 1000).toFixed(1);
             steps = [];
             caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s`, collapsed: false };
-            marked = !!selEl;
             say(text);
             busyUntil = Date.now() + 7000;
             void keepAnswerInView(t);
@@ -594,38 +585,30 @@
             style:width={`${parentSel.w}px`}
             style:height={`${parentSel.h}px`}
         >
-            {#if parentLabel}<span class="sel-label" class:tucked={tucked(parentSel)}>{parentLabel}</span>{/if}
+            {#if parentLabel}<span
+                    class="sel-label"
+                    class:tucked={tucked(parentSel)}
+                    class:gone={tucked(parentSel) && tuckGone(parentSel)}
+                    style:top={tucked(parentSel) ? `${tuckTop(parentSel)}px` : undefined}>{parentLabel}</span
+                >{/if}
         </div>
     {/if}
     {#if sel}
         <div
             class="agent-marquee"
-            class:marked
             class:quiet={caption?.collapsed}
             style:transform={`translate(${sel.x}px, ${sel.y}px)`}
             style:width={`${sel.w}px`}
             style:height={`${sel.h}px`}
         >
-            {#if selLabel}<span class="sel-label" class:tucked={tucked(sel)}>{selLabel}</span>{/if}
+            {#if selLabel}<span
+                    class="sel-label"
+                    class:tucked={tucked(sel)}
+                    class:gone={tucked(sel) && tuckGone(sel)}
+                    style:top={tucked(sel) ? `${tuckTop(sel)}px` : undefined}>{selLabel}</span
+                >{/if}
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
-        </div>
-    {/if}
-    {#if marked && sel}
-        <div
-            class="agent-mark"
-            class:quiet={caption?.collapsed}
-            style:transform={`translate(${sel.x - markPad}px, ${sel.y - markPad}px)`}
-            style:width={`${sel.w + markPad * 2}px`}
-            style:height={`${sel.h + markPad * 2}px`}
-        >
-            <Doodle
-                strokes={[{ points: loopAround(sel.w, sel.h, markPad), size: 2.6, accent: true }]}
-                width={sel.w + markPad * 2}
-                height={sel.h + markPad * 2}
-                pace={340}
-                class="block h-full w-full"
-            />
         </div>
     {/if}
 
@@ -1005,23 +988,6 @@
     .agent-pill svg {
         fill: var(--accent);
     }
-    /* The answer's marker loop takes over from the selection box. */
-    .agent-marquee {
-        transition: opacity 280ms;
-    }
-    .agent-marquee.marked {
-        opacity: 0;
-    }
-    .agent-mark {
-        position: absolute;
-        top: 0;
-        left: 0;
-        pointer-events: none;
-        transition: opacity 200ms;
-    }
-    .agent-mark.quiet {
-        opacity: 0.45;
-    }
     .agent-marquee.quiet {
         border-style: dashed;
         border-color: color-mix(in oklab, var(--accent) 45%, transparent);
@@ -1120,6 +1086,9 @@
         bottom: auto;
         top: 6px;
         left: 6px;
+    }
+    .sel-label.gone {
+        visibility: hidden;
     }
     .agent-marquee.parent .sel-label {
         background: var(--color-ink-3);

@@ -28,8 +28,7 @@ async function problems(page: Page): Promise<string[]> {
     const name = (el: Element) => el.className.toString().split(" ")[0];
     const showing = (el: Element) =>
       el.getBoundingClientRect().width > 0 &&
-      el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-      !el.closest(".marked"); // the selection box fades out once the marker loop is drawn
+      el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const overlaps = (a: DOMRect, b: DOMRect | null | undefined) =>
       !!b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
