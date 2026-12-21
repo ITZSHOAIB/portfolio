@@ -1,14 +1,15 @@
 <script lang="ts">
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
-    import Balloon from "$lib/doodles/Balloon.svelte";
+    import Layers from "$lib/components/Layers.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
     import type { Profile } from "$lib/types/portfolio";
     import { site } from "$content/site";
 
     // The sidebar as a design tool's properties panel: the person's properties as labelled
-    // rows, then actions and links.
+    // rows, then actions and links, then the page's sections as layers (wide screens, where
+    // the panel stays on screen and so can be the page's navigation).
 
     let {
         profile,
@@ -16,8 +17,10 @@
         openToWorkText,
         hasBlog = false,
         onAskAi,
+        layers = [],
     }: {
         profile: Profile;
+        layers?: { id: string; label: string; count?: number }[];
         onAskAi?: () => void;
         experienceText: string;
         openToWorkText?: string;
@@ -141,18 +144,20 @@
 
     </section>
 
-    <!-- The empty foot of the panel on wide screens. Collapses to nothing when the panel
-         is too short to have spare room. -->
-    <div class="doodle-zone hidden min-h-0 flex-1 items-end px-6 pt-4 pb-7 lg:flex xl:px-8">
-        <Balloon />
-    </div>
+    <!-- Pinned to the panel's foot: on a short laptop screen the profile scrolls under it,
+         so the page's navigation never drops out of view. -->
+    {#if layers.length}
+        <div class="layers-dock hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
+            <Layers {layers} />
+        </div>
+    {/if}
 </aside>
 
 <style>
     .panel {
         --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
     }
-    .group-label {
+    :global(.panel .group-label) {
         display: flex;
         align-items: center;
         gap: 0.4rem;
@@ -164,9 +169,17 @@
         font-weight: 500;
         color: var(--color-ink-13);
     }
-    .group-label::before {
+    :global(.panel .group-label::before) {
         content: "#";
         color: var(--color-ink-11);
+    }
+    /* Whatever scrolls under the pinned layers fades out instead of being cut. */
+    .layers-dock::before {
+        content: "";
+        position: absolute;
+        inset: -1.5rem 0 100% 0;
+        background: linear-gradient(transparent, var(--color-page));
+        pointer-events: none;
     }
     .rows {
         display: grid;

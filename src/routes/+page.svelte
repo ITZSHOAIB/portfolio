@@ -38,6 +38,14 @@
         const text = extra(copy[id], "note");
         return text ? [{ id, text }] : [];
     });
+    // The sections as layers in the panel, each with how much it holds.
+    const layers = $derived([
+        { id: "work", label: "Selected work", count: data.selectedWork.length },
+        { id: "experience", label: "Experience", count: data.experience.length },
+        { id: "projects", label: "Projects", count: data.projects.length },
+        { id: "skills", label: "Skills", count: data.skillSummary.total },
+        ...(data.blog.enabled ? [{ id: "blog", label: "Blog", count: data.blog.posts.length }] : []),
+    ]);
 
     const canonicalUrl = $derived(`${data.site.url}/`);
     const socialImageUrl = $derived(`${data.site.url}${data.site.image.path}`);
@@ -311,6 +319,7 @@
             onAskAi={headerAskAi}
             hasBlog={data.blog.enabled}
             {openToWorkText}
+            {layers}
         />
 
         <section class="canvas min-w-0">
