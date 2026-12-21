@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
+    import type { IntroStep } from "$lib/intro/stream";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
     // reader and answers a few fixed questions by doing the work in front of them: it
@@ -382,8 +383,11 @@
 
     async function enter() {
         const t = ++run;
-        x = scrollX + innerWidth + 40;
-        y = scrollY + innerHeight * 0.3;
+        // Already on screen after a streamed intro; otherwise fly in from the right.
+        if (!shown) {
+            x = scrollX + innerWidth + 40;
+            y = scrollY + innerHeight * 0.3;
+        }
         shown = true;
         await wait(60);
         const target = [document.querySelector("#work h2"), document.querySelector("#intro-title")].find(
@@ -416,7 +420,26 @@
         reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         off = localStorage.getItem("agent-guide") === "off";
         let entryTimer: ReturnType<typeof setTimeout> | undefined;
-        if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
+        // On a page that streams its first screen in, the agent writes along: it follows the
+        // text as it appears, shows its steps, and greets once the stream is done.
+        const onIntro = (e: Event) => {
+            const d = (e as CustomEvent<IntroStep>).detail;
+            if (off) return;
+            if (d.type === "step") step(d.verb, d.text);
+            else if (d.type === "at") {
+                if (shown) glide(d.x, d.y, { ms: 120, straight: true });
+                else {
+                    x = d.x;
+                    y = d.y;
+                    shown = true;
+                }
+            } else {
+                steps = [];
+                enter();
+            }
+        };
+        if (document.documentElement.classList.contains("agent-streaming")) addEventListener("agent-intro", onIntro);
+        else if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
 
         // Step aside when the reader's pointer comes close, with a word now and then.
         const onPointer = (e: PointerEvent) => {
@@ -487,6 +510,7 @@
         addEventListener("resize", onScroll, { passive: true });
         return () => {
             clearTimeout(entryTimer);
+            removeEventListener("agent-intro", onIntro);
             clearInterval(typer);
             cancelAnimationFrame(frame);
             anim++;
