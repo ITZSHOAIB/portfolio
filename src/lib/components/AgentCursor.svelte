@@ -115,13 +115,16 @@
     let selLabel = $state("");
     let parentLabel = $state("");
     let caption = $state<{ text: string; footer: string; collapsed: boolean } | null>(null);
+    // At rest the agent sits on the dock's arrow icon (viewport coordinates, fixed), and
+    // only goes out into the page when asked something.
+    let docked = $state(false);
+    let home = $state({ x: 0, y: 0, reach: 0, lift: 0 });
     let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
     let reduced = false;
     let run = 0;
     let anim = 0;
     let moving = false;
     let busyUntil = 0;
-    let lastDodge = 0;
     let selEl: Element | null = null;
     let parentEl: Element | null = null;
     const noted = new Set<string>();
@@ -306,6 +309,36 @@
         }
     }
 
+    // The dock's arrow icon, where the agent rests; `reach` is how far the dock extends to
+    // the right of it, so bubbles line up with the dock's right edge.
+    function homePoint() {
+        const icon = document.querySelector(".agent-launch svg")?.getBoundingClientRect();
+        const launch = document.querySelector(".agent-launch")?.getBoundingClientRect();
+        if (!icon || !launch) return { x: innerWidth - 120, y: innerHeight - 40, reach: 100, lift: 20 };
+        const x = icon.left + 1.5;
+        const y = icon.top + 1;
+        return { x, y, reach: launch.right - x, lift: y - launch.top };
+    }
+    function dock() {
+        home = homePoint();
+        tilt = 0;
+        docked = true;
+    }
+    // Same spot on screen, now in page coordinates, ready to fly.
+    function undock() {
+        if (!docked) return;
+        x = home.x + scrollX;
+        y = home.y + scrollY;
+        docked = false;
+    }
+    async function goHome() {
+        const t = run;
+        const h = homePoint();
+        await glide(h.x + scrollX, h.y + scrollY, { ms: 750 });
+        if (t !== run || caption || sel || off) return;
+        dock();
+    }
+
     async function answer(q: Question) {
         const t = ++run;
         const started = performance.now();
@@ -316,6 +349,7 @@
         steps = [];
         clearSelection();
         busyUntil = Date.now() + 15000;
+        undock();
         shown = true;
         try {
             const text = await q.run(t);
@@ -341,6 +375,9 @@
         caption = null;
         message = typed = "";
         clearSelection();
+        steps = [];
+        run++;
+        goHome();
     }
     // The button that was pressed disappears, so focus moves to its counterpart (or the
     // dock) instead of falling back to the top of the page.
@@ -361,11 +398,13 @@
     }
     function closeGreeting() {
         chips = false;
+        busyUntil = 0;
         message = typed = "";
     }
 
     function hide() {
         run++;
+        undock();
         off = true;
         menuOpen = false;
         caption = null;
@@ -381,30 +420,21 @@
         await enter();
     }
 
+    // Fly in from the right and land on the dock, then greet from there: the greeting is a
+    // bubble over the dock, not a card over the content.
     async function enter() {
         const t = ++run;
-        // Already on screen after a streamed intro; otherwise fly in from the right.
+        const h = homePoint();
         if (!shown) {
             x = scrollX + innerWidth + 40;
-            y = scrollY + innerHeight * 0.3;
+            y = scrollY + h.y - 160;
         }
+        undock();
         shown = true;
         await wait(60);
-        const target = [document.querySelector("#work h2"), document.querySelector("#intro-title")].find(
-            (el) => {
-                const r = el?.getBoundingClientRect();
-                return r && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
-            },
-        );
-        const r = target?.getBoundingClientRect();
-        // Phones have no spare column, so the greeting waits in the lower half, by the dock.
-        const narrow = innerWidth < 640;
-        await glide(
-            narrow ? scrollX + innerWidth - 28 : r ? r.right + scrollX - 24 : scrollX + innerWidth * 0.6,
-            narrow ? scrollY + innerHeight * 0.5 : r ? r.bottom + scrollY + 10 : scrollY + innerHeight * 0.4,
-            { ms: 1100 },
-        );
+        await glide(h.x + scrollX, h.y + scrollY, { ms: 1000 });
         if (t !== run) return;
+        dock();
         say("Hi, I'm Sohab's agent. Ask me where anything is.");
         chips = true;
         busyUntil = Date.now() + 10000;
@@ -428,25 +458,6 @@
         if (document.documentElement.classList.contains("agent-streaming")) addEventListener("agent-intro", onIntro);
         else if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
 
-        // Step aside when the reader's pointer comes close, with a word now and then.
-        const onPointer = (e: PointerEvent) => {
-            if (off || reduced || e.pointerType !== "mouse" || chips || sel || steps.length) return;
-            const dx = x - e.pageX;
-            const dy = y - e.pageY;
-            const d = Math.hypot(dx, dy);
-            if (d > 70 || Date.now() - lastDodge < 900) return;
-            lastDodge = Date.now();
-            const k = 95 / Math.max(d, 1);
-            glide(x + dx * k, y + dy * k, { ms: 450 });
-            if (!message || Date.now() > busyUntil) {
-                say(["Oh, hi.", "After you.", "Don't mind me."][Math.floor(Math.random() * 3)]);
-                busyUntil = Date.now() + 2500;
-                setTimeout(() => {
-                    if (Date.now() >= busyUntil && !caption) message = typed = "";
-                }, 2600);
-            }
-        };
-
         let frame = 0;
         const onScroll = () => {
             if (frame || !selEl) return;
@@ -456,26 +467,21 @@
             });
         };
 
-        // One short note the first time each section is reached.
+        // One short note the first time each section is reached, said from the dock: the
+        // agent doesn't move into what is being read unless asked.
         const io = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
                     const id = entry.target.id;
-                    if (!entry.isIntersecting || noted.has(id) || off || Date.now() < busyUntil) continue;
+                    if (!entry.isIntersecting || noted.has(id) || off || !docked) continue;
+                    if (chips || caption || menuOpen || Date.now() < busyUntil) continue;
                     noted.add(id);
-                    const heading = entry.target.querySelector("h2, p");
-                    const r = heading?.getBoundingClientRect();
-                    if (!r) continue;
-                    const t = ++run;
-                    chips = false;
-                    busyUntil = Date.now() + 3500;
-                    glide(r.left + scrollX + Math.min(r.width, 260), r.bottom + scrollY + 8, { ms: 800 }).then(() => {
-                        if (t !== run) return;
-                        say(sectionNotes[id]);
-                        setTimeout(() => {
-                            if (t === run && !caption) message = typed = "";
-                        }, 4500);
-                    });
+                    const t = run;
+                    say(sectionNotes[id]);
+                    busyUntil = Date.now() + 4500;
+                    setTimeout(() => {
+                        if (t === run && docked && !chips) message = typed = "";
+                    }, 4500);
                 }
             },
             { rootMargin: "-35% 0px -45% 0px" },
@@ -492,9 +498,10 @@
         };
 
         addEventListener("keydown", onKey);
-        addEventListener("pointermove", onPointer, { passive: true });
         addEventListener("scroll", onScroll, { passive: true });
         addEventListener("resize", onScroll, { passive: true });
+        const onResize = () => docked && (home = homePoint());
+        addEventListener("resize", onResize, { passive: true });
         return () => {
             clearTimeout(entryTimer);
             removeEventListener("agent-intro", onIntro);
@@ -503,9 +510,9 @@
             anim++;
             io.disconnect();
             removeEventListener("keydown", onKey);
-            removeEventListener("pointermove", onPointer);
             removeEventListener("scroll", onScroll);
             removeEventListener("resize", onScroll);
+            removeEventListener("resize", onResize);
         };
     });
 </script>
@@ -538,7 +545,15 @@
         </div>
     {/if}
 
-    <div class="agent" class:shown class:flip style:transform={`translate(${x}px, ${y}px)`}>
+    <div
+        class="agent"
+        class:shown
+        class:docked
+        class:flip={flip || docked}
+        style:transform={docked ? `translate(${home.x}px, ${home.y}px)` : `translate(${x}px, ${y}px)`}
+        style:--reach={`${home.reach}px`}
+        style:--lift={`${home.lift}px`}
+    >
         <div class="agent-body" class:clicking style:rotate={`${tilt}deg`}>
             <span class="agent-click"></span>
             <svg class="agent-arrow" aria-hidden="true" viewBox="0 0 20 24" width="20" height="24">
@@ -641,7 +656,10 @@
         class="agent-launch"
         aria-expanded={menuOpen}
         aria-controls="agent-menu"
-        onclick={() => (menuOpen = !menuOpen)}
+        onclick={() => {
+            menuOpen = !menuOpen;
+            if (menuOpen) closeGreeting();
+        }}
     >
         <svg viewBox="0 0 20 24" width="12" height="14" aria-hidden="true">
             <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
@@ -705,6 +723,28 @@
         stroke-width: 1.3;
         stroke-linejoin: round;
         filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+    }
+    /* At rest on the dock: the arrow and name melt into the dock's own arrow icon, and
+       bubbles open upward, right-aligned with the dock. */
+    .agent.docked {
+        position: fixed;
+    }
+    .agent-arrow,
+    .agent-name {
+        transition: opacity 220ms;
+    }
+    .agent.docked .agent-arrow {
+        opacity: 0;
+    }
+    .agent.docked .agent-name {
+        display: none;
+    }
+    /* Positioned from the cursor body (the 20×24 arrow box): the bubble's bottom sits
+       0.5rem above the dock, its right edge on the dock's right edge. */
+    .agent.docked .agent-tag {
+        top: auto;
+        bottom: calc(100% + var(--lift) + 0.5rem);
+        right: calc(100% - var(--reach));
     }
     .agent-tag {
         position: absolute;
