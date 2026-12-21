@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import Doodle from "./Doodle.svelte";
-    import { curve, dashes, evenly, line, sparkle, type Pt, type Stroke } from "./ink";
+    import { dashes, evenly, sparkle, type Stroke } from "./ink";
+    import { balloon, bird, cloud } from "./shapes";
     import { whenReady } from "./ready";
 
     // A striped hot-air balloon that drifted up a dashed path from the panel's edge,
@@ -10,67 +11,15 @@
 
     const W = 320;
     const H = 250;
-    const C: Pt = [204, 74]; // the envelope's centre
-    const R = 42;
-    const neckL: Pt = [192, 134];
-    const neckR: Pt = [216, 134];
-
-    // The envelope: round over the top, tapering to the neck on both sides.
-    const from = Math.PI * 0.78;
-    const to = Math.PI * 2.22;
-    const envelope: Pt[] = [
-        ...line(neckL, [C[0] + R * Math.cos(from), C[1] + R * Math.sin(from)], 3, 10),
-        ...curve((t) => {
-            const a = from + t * (to - from);
-            return [C[0] + R * Math.cos(a), C[1] + R * Math.sin(a)];
-        }, 60),
-        ...line([C[0] + R * Math.cos(to), C[1] + R * Math.sin(to)], neckR, 3, 10),
-        ...line(neckR, neckL, 0.4, 8),
-    ];
-    // Gores: curves from the crown to the neck, bowing out with the envelope.
-    const top: Pt = [C[0], C[1] - R];
-    const gore = (bow: number, end: Pt) =>
-        curve((t) => [top[0] + (end[0] - top[0]) * t + Math.sin(t * Math.PI) * bow, top[1] + (end[1] - top[1]) * t], 26);
-
-    const basketTop = 150;
-    const basket: Pt[] = [
-        ...line([194, basketTop], [214, basketTop], 0.3, 6),
-        ...line([214, basketTop], [212, basketTop + 15], 0.2, 5),
-        ...line([212, basketTop + 15], [196, basketTop + 15], 0.3, 6),
-        ...line([196, basketTop + 15], [194, basketTop], 0.2, 5),
-    ];
-
-    const arc = (cx: number, cy: number, r: number, a0: number, a1: number) =>
-        curve((t) => [cx + r * Math.cos(a0 + (a1 - a0) * t), cy + r * Math.sin(a0 + (a1 - a0) * t)], 16);
-    const cloudAt = (x: number, y: number, s: number): Pt[] =>
-        [
-            ...line([0, 0], [56, 0], 0.6, 10),
-            ...arc(48, -7, 8, Math.PI / 2, -Math.PI / 2 - 0.4),
-            ...arc(30, -14, 12, -0.2, -Math.PI - 0.1),
-            ...arc(9, -7, 8, -0.6, -Math.PI * 1.45),
-        ].map(([px, py]) => [x + px * s, y + py * s]);
-
-    // A bird: two small wing arcs meeting at the body.
-    const bird = (x: number, y: number, s: number): Pt[] => [
-        ...curve((t) => [x - 7 * s + 7 * s * t, y - Math.sin(t * Math.PI) * 3.5 * s + t * 1.5 * s], 10),
-        ...curve((t) => [x + 7 * s * t, y + 1.5 * s - t * 1.5 * s - Math.sin(t * Math.PI) * 3.5 * s], 10),
-    ];
 
     // The path it drifted up: from past the left edge, a lazy S up to the basket.
     const path = evenly((t) => [-30 + t * 228, 238 - t * 62 - Math.sin(t * Math.PI * 2) * 20], 500);
 
     const strokes: Stroke[] = [
-        { points: cloudAt(22, 70, 1.15), size: 2, group: "cloud-a" },
-        { points: cloudAt(250, 176, 0.85), size: 1.9, group: "cloud-b" },
+        { points: cloud(22, 70, 1.15), size: 2, group: "cloud-a" },
+        { points: cloud(250, 176, 0.85), size: 1.9, group: "cloud-b" },
         ...dashes(path, 9, 7).map((points) => ({ points, size: 2, group: "path" })),
-        { points: envelope, size: 2.8, group: "balloon" },
-        { points: gore(0, [C[0], neckL[1]]), size: 2.4, accent: true, group: "balloon" },
-        { points: gore(-26, neckL), size: 2.1, group: "balloon" },
-        { points: gore(26, neckR), size: 2.1, group: "balloon" },
-        { points: line(neckL, [195, basketTop], 0.2, 6), size: 1.7, group: "balloon" },
-        { points: line(neckR, [213, basketTop], -0.2, 6), size: 1.7, group: "balloon" },
-        { points: basket, size: 2.4, group: "balloon" },
-        { points: line([197, basketTop + 7], [211, basketTop + 7], 0.3, 6), size: 1.5, group: "balloon" },
+        ...balloon(204, 74),
         { points: bird(96, 118, 1.1), size: 1.7, group: "birds" },
         { points: bird(114, 108, 0.9), size: 1.6, group: "birds" },
         { points: bird(106, 132, 0.75), size: 1.5, group: "birds" },

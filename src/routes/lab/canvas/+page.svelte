@@ -9,6 +9,8 @@
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
+    import Landing from "$lib/doodles/Landing.svelte";
+    import MarginNote from "$lib/doodles/MarginNote.svelte";
     import Underline from "$lib/doodles/Underline.svelte";
     import { generateIntro } from "$lib/intro/stream";
     import { onMount } from "svelte";
@@ -91,6 +93,7 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
                 {#if data.blog.enabled}
                     <BlogSection posts={data.blog.posts} />
                 {/if}
+                <Landing email={data.profile.email} />
             </div>
         </section>
     </main>
@@ -106,6 +109,9 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
     {/if}
 
     <Underline target="#work h2" word="production." />
+    <MarginNote section="experience" text="newest first" arrow />
+    <MarginNote section="projects" text="all built in public" />
+    <MarginNote section="skills" text="the daily toolbox" />
     <AgentCursor {openToWorkText} />
 </div>
 

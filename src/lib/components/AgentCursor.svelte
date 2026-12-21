@@ -1,5 +1,7 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
+    import Doodle from "$lib/doodles/Doodle.svelte";
+    import { loopAround } from "$lib/doodles/shapes";
     import type { IntroStep } from "$lib/intro/stream";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
@@ -118,6 +120,10 @@
     // At rest the agent sits on the dock's arrow icon (viewport coordinates, fixed), and
     // only goes out into the page when asked something.
     let docked = $state(false);
+    // Once it answers, the agent circles what it found with a quick marker loop, in the
+    // same hand as the page's doodles, in place of the neat selection box.
+    let marked = $state(false);
+    const MARK_PAD = 20;
     let home = $state({ x: 0, y: 0, reach: 0, lift: 0 });
     let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
     let reduced = false;
@@ -255,6 +261,7 @@
     }
 
     function clearSelection() {
+        marked = false;
         sel = parentSel = null;
         selEl = parentEl = null;
         selLabel = parentLabel = "";
@@ -359,6 +366,7 @@
             const secs = ((performance.now() - started) / 1000).toFixed(1);
             steps = [];
             caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s`, collapsed: false };
+            marked = !!selEl;
             say(text);
             busyUntil = Date.now() + 7000;
             // The answer hangs below the cursor; if that runs off the screen, bring it up.
@@ -534,6 +542,7 @@
     {#if sel}
         <div
             class="agent-marquee"
+            class:marked
             class:quiet={caption?.collapsed}
             style:transform={`translate(${sel.x}px, ${sel.y}px)`}
             style:width={`${sel.w}px`}
@@ -542,6 +551,23 @@
             {#if selLabel}<span class="sel-label">{selLabel}</span>{/if}
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
+        </div>
+    {/if}
+    {#if marked && sel}
+        <div
+            class="agent-mark"
+            class:quiet={caption?.collapsed}
+            style:transform={`translate(${sel.x - MARK_PAD}px, ${sel.y - MARK_PAD}px)`}
+            style:width={`${sel.w + MARK_PAD * 2}px`}
+            style:height={`${sel.h + MARK_PAD * 2}px`}
+        >
+            <Doodle
+                strokes={[{ points: loopAround(sel.w, sel.h, MARK_PAD), size: 2.6, accent: true }]}
+                width={sel.w + MARK_PAD * 2}
+                height={sel.h + MARK_PAD * 2}
+                pace={340}
+                class="block h-full w-full"
+            />
         </div>
     {/if}
 
@@ -920,6 +946,23 @@
     }
     .agent-pill svg {
         fill: var(--accent);
+    }
+    /* The answer's marker loop takes over from the selection box. */
+    .agent-marquee {
+        transition: opacity 280ms;
+    }
+    .agent-marquee.marked {
+        opacity: 0;
+    }
+    .agent-mark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        transition: opacity 200ms;
+    }
+    .agent-mark.quiet {
+        opacity: 0.45;
     }
     .agent-marquee.quiet {
         border-style: dashed;
