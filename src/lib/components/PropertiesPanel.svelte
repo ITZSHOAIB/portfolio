@@ -2,14 +2,12 @@
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
-    import { describe } from "$lib/canvas/describe";
-    import { canvas } from "$lib/canvas/state.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
     import type { Profile } from "$lib/types/portfolio";
     import { site } from "$content/site";
 
-    // The sidebar as a design tool's properties panel: the person's properties first, then
-    // whatever the agent has selected on the page.
+    // The sidebar as a design tool's properties panel: the person's properties as labelled
+    // rows, then actions and links.
 
     let {
         profile,
@@ -24,8 +22,6 @@
         openToWorkText?: string;
         hasBlog?: boolean;
     } = $props();
-
-    const selection = $derived(canvas.selected ? describe(canvas.selected) : null);
 </script>
 
 <aside
@@ -139,35 +135,6 @@
             {/each}
         </div>
 
-        <!-- Desktop only: on phones the panel scrolls away, so there is nothing to follow. -->
-        <div class="selection hidden lg:block">
-            <h2 class="group-label">
-                Selection
-                {#if selection}
-                    <span class="kind">{selection.kind}</span>
-                    <span class="by">by the agent</span>
-                {/if}
-            </h2>
-            {#if selection}
-                <p class="sel-title">{selection.title}</p>
-                <dl class="rows">
-                    {#each selection.rows as row}
-                        <div>
-                            <dt>{row.k}</dt>
-                            <dd>
-                                {#if row.ok}<span class="dot" aria-hidden="true"></span>{/if}{row.v}
-                            </dd>
-                        </div>
-                    {/each}
-                    <div><dt>source</dt><dd class="mono">{selection.source}</dd></div>
-                </dl>
-                {#if selection.note}
-                    <p class="note">{selection.note}</p>
-                {/if}
-            {:else}
-                <p class="empty">Nothing selected. Ask the agent, and what it points at shows up here.</p>
-            {/if}
-        </div>
     </section>
 </aside>
 
@@ -190,15 +157,6 @@
     .group-label::before {
         content: "#";
         color: var(--color-ink-11);
-    }
-    .kind {
-        padding: 0.05rem 0.4rem;
-        border: 1px solid var(--color-ink-9);
-        border-radius: 0.3rem;
-        color: var(--accent-ink);
-    }
-    .by {
-        color: var(--color-ink-12);
     }
     .rows {
         display: grid;
@@ -223,11 +181,6 @@
         margin: 0;
         color: var(--color-ink-16);
     }
-    .mono {
-        font-family: var(--mono);
-        font-size: 0.75rem;
-        overflow-wrap: anywhere;
-    }
     .dot {
         display: inline-block;
         width: 0.5rem;
@@ -236,20 +189,5 @@
         border-radius: 50%;
         background: var(--color-ok);
         vertical-align: 0.05rem;
-    }
-    .selection {
-        min-height: 15rem;
-    }
-    .sel-title {
-        margin: 0 0 0.4rem;
-        font-weight: 600;
-        color: var(--color-ink-17);
-    }
-    .note,
-    .empty {
-        margin: 0.6rem 0 0;
-        font-size: 0.8125rem;
-        line-height: 1.5;
-        color: var(--color-ink-13);
     }
 </style>

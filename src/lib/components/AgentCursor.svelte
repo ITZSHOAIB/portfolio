@@ -1,6 +1,5 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
-    import { canvas } from "$lib/canvas/state.svelte";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
     // reader and answers a few fixed questions by doing the work in front of them: it
@@ -43,27 +42,11 @@
             ask: "Anything at scale?",
             async run(t) {
                 const card = document.querySelectorAll("#work article")[1];
-                if (card) await select(t, card, "select", clean(card.querySelector("h3")?.textContent));
-                const role = containing(document.querySelector("#experience"), "details", "Codecademy") as HTMLDetailsElement | null;
-                if (!role) return "";
-                if (!role.open) {
-                    const summary = role.querySelector("summary")!;
-                    await bringIntoView(t, summary);
-                    const b = pageBox(summary);
-                    step("open", clean(summary.querySelector("h3")?.textContent));
-                    clearSelection();
-                    await glide(b.right - 28, b.top + b.h / 2);
-                    check(t);
-                    await click();
-                    role.open = true;
-                    await wait(200);
-                }
-                const bullet = containing(role, "li", "10M+");
-                if (bullet) {
-                    clearSelection();
-                    await select(t, bullet, "read", clean(bullet.textContent));
-                }
-                return "The Vibe Learning engine on Codecademy. He shipped it to 10M+ active learners within two months.";
+                if (!card) return "";
+                await select(t, card, "select", clean(card.querySelector("h3")?.textContent));
+                const metric = containing(card, "dl > div", "10M+");
+                if (metric) await select(t, metric, "read", clean(`${metric.querySelector("dd")?.textContent} ${metric.querySelector("dt")?.textContent}`), true);
+                return "The Vibe Learning engine on Codecademy: 10M+ active learners, shipped within two months.";
             },
         },
         {
@@ -128,15 +111,19 @@
     let steps = $state<{ verb: string; text: string }[]>([]);
     let sel = $state<Box | null>(null);
     let parentSel = $state<Box | null>(null);
+    let selLabel = $state("");
+    let parentLabel = $state("");
     let caption = $state<{ text: string; footer: string; collapsed: boolean } | null>(null);
     let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
     // The answer starts under the selection's left edge, kept inside the screen.
+    // With two selections it goes under the outer one, so it never covers what was selected.
     let captionAt = $derived.by(() => {
         if (!sel) return { x: 0, y: 0, w: 288 };
+        const below = parentSel ?? sel;
         const w = Math.min(288, innerWidthNow() - 24);
         const min = scrollXNow() + 12;
         const max = scrollXNow() + innerWidthNow() - 12 - w;
-        return { x: Math.max(min, Math.min(sel.x, max)), y: sel.y + sel.h + 12, w };
+        return { x: Math.max(min, Math.min(sel.x, max)), y: below.y + below.h + 12, w };
     });
 
     let reduced = false;
@@ -277,20 +264,24 @@
     function clearSelection() {
         sel = parentSel = null;
         selEl = parentEl = null;
-        canvas.selected = null;
+        selLabel = parentLabel = "";
     }
 
     // Fly to the top-left corner, then drag the selection out to the bottom-right one.
-    // A nested selection keeps the outer one as a faint parent outline.
+    // Each selection carries a name label. A nested selection keeps the outer one, label
+    // and all, as a dimmer parent so both stay readable; the outer one holds for a beat
+    // first so the reader sees it before the agent moves in.
     async function select(t: number, el: Element, verb: string, text: string, nested = false) {
         if (nested && sel) {
             parentSel = sel;
             parentEl = selEl;
+            parentLabel = selLabel;
         } else {
             clearSelection();
         }
         sel = null;
         selEl = null;
+        selLabel = "";
         await bringIntoView(t, el);
         const pad = nested ? 5 : 8;
         let b = padded(el, pad);
@@ -308,10 +299,9 @@
         });
         check(t);
         selEl = el;
-        // Pages with a properties panel show what the agent just selected.
-        canvas.selected = el;
+        selLabel = text;
         resync();
-        await wait(250);
+        await wait(nested ? 300 : 1000);
     }
 
     // Keep selections on their elements when the page scrolls or reflows; the sidebar is
@@ -331,7 +321,6 @@
         const started = performance.now();
         menuOpen = false;
         chips = false;
-        clearTimeout(dismissTimer);
         caption = null;
         message = typed = "";
         steps = [];
@@ -348,21 +337,17 @@
             caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s`, collapsed: false };
             say(text);
             busyUntil = Date.now() + 7000;
-            laterDismiss(Math.max(6000, text.length * 60));
+            // Under a tall card the answer can start below the screen; bring it up.
+            const overflow = captionAt.y + 130 - (scrollY + innerHeight);
+            if (overflow > 0) window.scrollBy({ top: overflow, behavior: reduced ? "instant" : "smooth" });
         } catch (e) {
             if (e !== cancelled) throw e;
         }
     }
 
-    // Answers close by themselves, but not while the reader is pointing at one, and never
-    // once collapsed: a collapsed answer waits as a small pill until it is reopened or closed.
-    let dismissTimer: ReturnType<typeof setTimeout> | undefined;
-    function laterDismiss(ms: number) {
-        clearTimeout(dismissTimer);
-        dismissTimer = setTimeout(dismiss, ms);
-    }
+    // An answer stays until the reader closes it, collapses it, presses Esc or asks again,
+    // so there is time to read it and the selection it points at.
     function dismiss() {
-        clearTimeout(dismissTimer);
         caption = null;
         message = typed = "";
         clearSelection();
@@ -375,7 +360,6 @@
     }
     function collapse(collapsed: boolean) {
         if (!caption) return;
-        clearTimeout(dismissTimer);
         caption = { ...caption, collapsed };
         moveFocus(collapsed ? ".agent-pill" : ".agent-caption .agent-icon");
     }
@@ -518,7 +502,6 @@
             cancelAnimationFrame(frame);
             anim++;
             io.disconnect();
-            clearTimeout(dismissTimer);
             removeEventListener("keydown", onKey);
             removeEventListener("pointermove", onPointer);
             removeEventListener("scroll", onScroll);
@@ -537,7 +520,9 @@
             style:transform={`translate(${parentSel.x}px, ${parentSel.y}px)`}
             style:width={`${parentSel.w}px`}
             style:height={`${parentSel.h}px`}
-        ></div>
+        >
+            {#if parentLabel}<span class="sel-label">{parentLabel}</span>{/if}
+        </div>
     {/if}
     {#if sel}
         <div
@@ -547,6 +532,7 @@
             style:width={`${sel.w}px`}
             style:height={`${sel.h}px`}
         >
+            {#if selLabel}<span class="sel-label">{selLabel}</span>{/if}
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
         </div>
@@ -570,8 +556,6 @@
                 aria-label="The agent's answer"
                 style:transform={`translate(${captionAt.x}px, ${captionAt.y}px)`}
                 style:max-width={`${captionAt.w}px`}
-                onpointerenter={() => clearTimeout(dismissTimer)}
-                onpointerleave={() => laterDismiss(3500)}
             >
                 <p aria-hidden="true">{typed}</p>
                 <div class="agent-caption-foot">
@@ -975,6 +959,32 @@
         border-radius: 0.6rem;
         background: color-mix(in oklab, var(--accent) 6%, transparent);
     }
+    /* The selection's name, on its top-left corner like a layer name in a design tool. */
+    .sel-label {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: -1.5px;
+        max-width: min(22rem, 100%);
+        overflow: hidden;
+        padding: 0.1rem 0.45rem;
+        border-radius: 0.3rem;
+        background: var(--accent);
+        color: #06141b;
+        font-size: 0.75rem;
+        font-weight: 650;
+        line-height: 1.4;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        animation: chips-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .agent-marquee.parent .sel-label {
+        background: var(--color-ink-3);
+        color: var(--color-ink-15);
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
+    }
+    .agent-marquee.quiet .sel-label {
+        display: none;
+    }
     .agent-marquee.parent {
         border-style: dashed;
         border-color: color-mix(in oklab, var(--accent) 45%, transparent);
@@ -1063,6 +1073,7 @@
         .agent-steps li,
         .agent-caption > *,
         .agent-pill,
+        .sel-label,
         .agent-click {
             animation: none;
         }
