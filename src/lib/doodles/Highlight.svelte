@@ -6,7 +6,9 @@
 
     // A highlighter swipe across the part of a heading that carries its claim, the way you'd
     // mark a printout. One broad stroke per line the phrase sits on, laid over the page so
-    // the heading's markup stays untouched, and blended so the words stay fully legible.
+    // the heading's markup stays untouched. The stroke is one solid tint, blended so only the
+    // page under it takes the colour and the letters keep theirs: the words read as if the
+    // swipe were behind them.
     // It draws in when seen and wobbles while the heading is hovered.
     let { target, phrase }: { target: string; phrase: string } = $props();
 
@@ -37,7 +39,6 @@
             return {
                 points: curve((t) => [x0 + t * (l.w + 6), y0 - t * tilt + Math.sin(t * Math.PI) * 1.2], Math.max(12, Math.round(l.w / 10))),
                 size,
-                accent: true,
                 flat: true,
             };
         });
@@ -119,24 +120,25 @@
 {/if}
 
 <style>
+    /* Light page: a pale tint, multiplied, so white turns tint and dark letters stay dark.
+       Dark page: a deep tint, lightened, so the near-black page turns tint and the light
+       letters stay as bright as the rest of the heading. Both tints keep the heading's text
+       contrast above 7:1. */
     .highlight {
+        --doodle-ink: light-dark(color-mix(in oklab, var(--accent) 42%, #fff), color-mix(in oklab, var(--accent) 38%, #0c0b0a));
         position: absolute;
         top: 0;
         left: 0;
         z-index: 5;
         pointer-events: none;
-        opacity: 0.42;
         mix-blend-mode: multiply;
     }
-    /* On a dark page the swipe lightens (screen) instead of darkening (multiply). */
     :global(:root[data-theme="dark"]) .highlight {
-        mix-blend-mode: screen;
-        opacity: 0.72;
+        mix-blend-mode: lighten;
     }
     @media (prefers-color-scheme: dark) {
         :global(:root:not([data-theme="light"])) .highlight {
-            mix-blend-mode: screen;
-            opacity: 0.72;
+            mix-blend-mode: lighten;
         }
     }
 </style>

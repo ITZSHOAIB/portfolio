@@ -43,7 +43,7 @@
     const corners = (pts: Pt[]): Pt[] => pts.slice(1).flatMap((q, i) => line(pts[i], q, 0.3, 10));
     const fx = bx + half + 16; // flag pole
     const strokes: Stroke[] = [
-        ...words.map((points): Stroke => ({ points, size: 2.6 })),
+        ...words.map((points): Stroke => ({ points, size: 2.2, flat: true })),
         { points: line([200, ground], [W - 8, ground], 0.8, 40), size: 2.4 },
         ...[236, 246, 440, 450].map((x, i): Stroke => ({ points: curve((t) => [x + t * (i % 2 ? -3 : 3), ground - t * 8], 5), size: 1.6 })),
         { points: line([bx - 4, ground], [bx - 4, bottom], 0.2, 8), size: 2.4 },

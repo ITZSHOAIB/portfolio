@@ -5,7 +5,8 @@ import { getStroke } from "perfect-freehand";
 import { hand } from "./hand";
 
 export type Pt = [number, number];
-/** `flat`: square-ended, like a highlighter, instead of tapering to a point like a pen. */
+/** `flat`: an even width with round ends, like a highlighter or a fine-liner, instead of
+ *  tapering to a point like a pen. Handwriting uses it so short marks (a t's bar) stay legible. */
 export type Stroke = { points: Pt[]; size?: number; accent?: boolean; group?: string; flat?: boolean };
 
 // perfect-freehand's outline → an SVG path (quadratic curves through the midpoints).
@@ -129,7 +130,7 @@ export function densify(points: Pt[], step = 2.5): Pt[] {
     return out;
 }
 
-// Handwriting in EMS Allure, a single-line script: each pen stroke of each letter comes
+// Handwriting in EMS Neato, a printed single-line hand: each pen stroke of each letter comes
 // back as its own point path, in writing order, ready to ink and draw in.
 export function write(text: string, at: { x: number; y: number; size: number; angle?: number; tracking?: number }): Pt[][] {
     const s = at.size / 1000;

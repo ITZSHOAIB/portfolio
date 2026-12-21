@@ -24,7 +24,7 @@
     const W = $derived(Math.ceil(Math.max(...letters.flat().map(([x]) => x))) + 8);
     const H = $derived(narrow ? 40 : arrow ? 96 : 48);
     const strokes = $derived.by((): Stroke[] => {
-        const out: Stroke[] = letters.map((points) => ({ points, size: narrow ? 2 : 2.3 }));
+        const out: Stroke[] = letters.map((points) => ({ points, size: narrow ? 1.7 : 2, flat: true }));
         if (narrow) {
             // A quick flick from the words back to the label.
             const tail: Pt[] = curve((t) => [34 - t * 28, 18 + t * 4 - Math.sin(t * Math.PI) * 5], 20);
