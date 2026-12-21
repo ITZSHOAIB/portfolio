@@ -57,14 +57,12 @@
                 if (host) stopReady = whenReady(host, () => (start = true));
             });
         };
-        const onIntro = (e: Event) => (e as CustomEvent<{ type: string }>).detail?.type === "done" && setTimeout(ready, 200);
         const onResize = () => {
             const had = !!box;
             measure();
             if (!had && box) ready();
         };
-        if (document.documentElement.classList.contains("agent-streaming")) addEventListener("agent-intro", onIntro);
-        else document.fonts.ready.then(ready);
+        document.fonts.ready.then(ready);
         addEventListener("resize", onResize);
         // Images and fonts above can still move the section after the first measure.
         const grown = new ResizeObserver(() => box && measure());
@@ -74,7 +72,6 @@
             stopReady?.();
             el?.removeEventListener("pointerenter", enter);
             el?.removeEventListener("pointerleave", leave);
-            removeEventListener("agent-intro", onIntro);
             removeEventListener("resize", onResize);
         };
     });

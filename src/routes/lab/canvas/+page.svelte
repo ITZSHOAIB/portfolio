@@ -12,43 +12,16 @@
     import Landing from "$lib/doodles/Landing.svelte";
     import MarginNote from "$lib/doodles/MarginNote.svelte";
     import Underline from "$lib/doodles/Underline.svelte";
-    import { generateIntro } from "$lib/intro/stream";
-    import { onMount } from "svelte";
     import type { PageData } from "../../$types";
 
     let { data }: { data: PageData } = $props();
     let askAi = $state<AskAiDialog>();
     const openToWorkText = $derived(data.site.features.openToWork ? data.site.openToWorkText : undefined);
-
-    // Runs before the body paints: hides the first screen so it can be generated, once per
-    // visit. Skipped with reduced motion, for links to a section, in a background tab
-    // (timers are throttled there), and for crawlers and Lighthouse, so they always read
-    // the finished page. ?intro=1 forces it. Shows everything after 5s whatever happens,
-    // so a failed script can never leave the page blank.
-    const introScript = `<script>(function(){try{var d=document.documentElement;
-if(!/[?&]intro=1/.test(location.search)&&(sessionStorage.getItem("agent-intro")||location.hash||document.visibilityState==="hidden"||/bot|crawl|spider|slurp|lighthouse|pagespeed|inspectiontool|headless/i.test(navigator.userAgent)||matchMedia("(prefers-reduced-motion: reduce)").matches))return;
-d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("agent-streaming")},5000)}catch(e){}})()</` + "script>";
-
-    // The screen is generated in front of the reader: the profile, then the column.
-    onMount(() => {
-        if (!document.documentElement.classList.contains("agent-streaming")) return;
-        sessionStorage.setItem("agent-intro", "seen");
-        const panel = document.querySelector(".panel section");
-        const column = document.querySelector("main > section.min-w-0");
-        if (!panel || !column) return document.documentElement.classList.remove("agent-streaming");
-        // Side by side, the column's canvas stays up while the panel is written. Stacked
-        // (phones), it sits under the panel and would slide as it grows, so it waits.
-        const stacked = column.getBoundingClientRect().top >= panel.getBoundingClientRect().bottom - 1;
-        generateIntro([{ el: panel, hold: true }, { el: column, hold: stacked }], () =>
-            dispatchEvent(new CustomEvent("agent-intro", { detail: { type: "done" } })),
-        );
-    });
 </script>
 
 <svelte:head>
     <title>Canvas (prototype) · {data.site.name}</title>
     <meta name="robots" content="noindex, nofollow" />
-    {@html introScript}
 </svelte:head>
 
 <!-- The agent's vocabulary used across the page: the sidebar is a properties panel, the
@@ -227,54 +200,6 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
     .canvas :global(#projects .text-xs.text-ink-12) {
         font-family: var(--mono);
         font-size: 0.6875rem;
-    }
-
-    /* The generated screen. Until the script has planned it, the content is invisible;
-       after that, elements not yet generated are out of the layout. */
-    :global(html.agent-streaming) .canvas :global(:is(.panel section, main > section.min-w-0 > div)) {
-        visibility: hidden;
-    }
-    .canvas :global([data-gen]) {
-        display: none !important;
-    }
-    .canvas :global(img.gen-fade) {
-        animation: gen-fade 280ms ease-out;
-    }
-    @keyframes gen-fade {
-        from {
-            opacity: 0;
-        }
-    }
-    /* Where the agent is writing: one dot at the end of the newest text. */
-    .canvas :global(.gen-caret) {
-        position: absolute;
-        top: 0;
-        left: 0;
-        z-index: 60;
-        width: 0.5625rem;
-        height: 0.5625rem;
-        margin: -0.28rem 0 0 -0.28rem;
-        border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 0 0.2rem color-mix(in oklab, var(--accent) 22%, transparent);
-        pointer-events: none;
-        animation:
-            caret-in 200ms ease-out,
-            caret-breathe 1s ease-in-out infinite;
-        transition: opacity 200ms;
-    }
-    .canvas :global(.gen-caret.gone) {
-        opacity: 0;
-    }
-    @keyframes caret-in {
-        from {
-            opacity: 0;
-        }
-    }
-    @keyframes caret-breathe {
-        50% {
-            scale: 0.72;
-        }
     }
 
     @media (prefers-reduced-motion: reduce) {

@@ -2,7 +2,6 @@
     import { onMount, tick } from "svelte";
     import Doodle from "$lib/doodles/Doodle.svelte";
     import { loopAround } from "$lib/doodles/shapes";
-    import type { IntroStep } from "$lib/intro/stream";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
     // reader and answers a few fixed questions by doing the work in front of them: it
@@ -458,13 +457,7 @@
         reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         off = localStorage.getItem("agent-guide") === "off";
         let entryTimer: ReturnType<typeof setTimeout> | undefined;
-        // On a page that generates its first screen, the agent stays out of the way while
-        // it is written and arrives once it is done.
-        const onIntro = (e: Event) => {
-            if (!off && (e as CustomEvent<IntroStep>).detail.type === "done") enter();
-        };
-        if (document.documentElement.classList.contains("agent-streaming")) addEventListener("agent-intro", onIntro);
-        else if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
+        if (!off) entryTimer = setTimeout(enter, reduced ? 0 : 900);
 
         let frame = 0;
         const onScroll = () => {
@@ -512,7 +505,6 @@
         addEventListener("resize", onResize, { passive: true });
         return () => {
             clearTimeout(entryTimer);
-            removeEventListener("agent-intro", onIntro);
             clearInterval(typer);
             cancelAnimationFrame(frame);
             anim++;

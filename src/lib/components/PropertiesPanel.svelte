@@ -195,12 +195,6 @@
         margin: 0;
         color: var(--color-ink-16);
     }
-    /* While the panel is being generated its foot grows and shrinks; keep it unseen until
-       the plane can draw in. */
-    :global(html.agent-streaming) .doodle-zone,
-    :global(.panel:has(> section[aria-busy])) .doodle-zone {
-        visibility: hidden;
-    }
     .dot {
         display: inline-block;
         width: 0.5rem;
