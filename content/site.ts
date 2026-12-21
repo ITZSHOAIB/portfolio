@@ -13,7 +13,7 @@ export const site = {
   language: "en",
   locale: "en_US",
   twitterHandle: "@0xSohab",
-  themeColor: "#09090b",
+  themeColor: "#0c0b0a",
   // Highlight colour (links, active filters, progress bar). A 6-digit hex such as #7cc3e3.
   accent: "#7cc3e3",
   image: {
@@ -53,6 +53,9 @@ export const site = {
     mcp: true,
     // Soft availability line in the hero. Turn off if the timing is wrong.
     openToWork: true,
+    // The site's agent: a second cursor that answers a few questions by pointing at
+    // the answer on the page. Its questions live in content/agent.ts.
+    agent: true,
   },
   openToWorkText: "Open to senior AI engineering roles. Remote.",
   // Paste the Cloudflare Web Analytics beacon token to enable cookie-free analytics.

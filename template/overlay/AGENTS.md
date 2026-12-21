@@ -44,7 +44,8 @@ Each file starts with comments saying what every field does. Edit values, keep t
 | --- | --- |
 | Name, URL, title, descriptions, feature flags | `content/site.ts` |
 | Bio, links, email, company, focus | `content/profile.ts` |
-| Section titles and intro text | `content/copy.ts` |
+| Section titles and intro text, the hand-drawn underline and margin notes | `content/copy.ts` |
+| The site's agent: greeting, questions, section notes (turn off with `features.agent`) | `content/agent.ts` |
 | Work history | `content/experience.ts` |
 | Skills | `content/skills.ts` |
 | Selected work cards | `content/selected-work.ts` |

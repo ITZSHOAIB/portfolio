@@ -48,6 +48,9 @@ export const site = {
     mcp: true,
     // Soft availability line in the hero. Turn off if the timing is wrong.
     openToWork: true,
+    // The site's agent: a second cursor that answers a few questions by pointing at
+    // the answer on the page. Its questions live in content/agent.ts.
+    agent: true,
   },
   openToWorkText: "Open to new roles. Remote.",
   // Paste the Cloudflare Web Analytics beacon token to enable cookie-free analytics.

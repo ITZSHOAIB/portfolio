@@ -1,17 +1,35 @@
 <script lang="ts">
     import { Sparkles } from "@lucide/svelte";
+    import { agent } from "$content/agent";
+    import { copy } from "$content/copy";
+    import AgentCursor from "$lib/components/AgentCursor.svelte";
     import AskAiDialog from "$lib/components/AskAiDialog.svelte";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
-    import HeroSidebar from "$lib/components/HeroSidebar.svelte";
+    import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import BlogSection from "$lib/components/BlogSection.svelte";
+    import Landing from "$lib/doodles/Landing.svelte";
+    import MarginNote from "$lib/doodles/MarginNote.svelte";
+    import Underline from "$lib/doodles/Underline.svelte";
     import type { PageData } from "./$types";
 
     let { data }: { data: PageData } = $props();
     let askAi = $state<AskAiDialog>();
+    const openToWorkText = $derived(data.site.features.openToWork ? data.site.openToWorkText : undefined);
+
+    // The hand-drawn extras in content/copy.ts are optional, so read them loosely.
+    const extra = (section: object, key: "mark" | "note") => {
+        const value = (section as Record<string, unknown>)[key];
+        return typeof value === "string" && value ? value : undefined;
+    };
+    const mark = extra(copy.selectedWork, "mark");
+    const notes = (["experience", "projects", "skills"] as const).flatMap((id) => {
+        const text = extra(copy[id], "note");
+        return text ? [{ id, text }] : [];
+    });
 
     const canonicalUrl = $derived(`${data.site.url}/`);
     const socialImageUrl = $derived(`${data.site.url}${data.site.image.path}`);
@@ -238,7 +256,9 @@
     {/if}
 </svelte:head>
 
-<div class="min-h-screen bg-page text-ink-17">
+<!-- The sidebar is a properties panel and the content column a canvas of named frames;
+     hovering a card draws the same outline the agent uses when it selects something. -->
+<div class="home min-h-screen bg-page text-ink-17">
     <header
         class="sticky top-0 z-40 border-b border-ink-9 bg-page/88 backdrop-blur-xl lg:hidden"
     >
@@ -267,19 +287,17 @@
 
     <main
         id="top"
-        class="grid min-h-screen lg:grid-cols-[minmax(20rem,34vw)_minmax(0,1fr)]"
+        class="grid min-h-screen lg:grid-cols-[minmax(22rem,30vw)_minmax(0,1fr)]"
     >
-        <HeroSidebar
+        <PropertiesPanel
             profile={data.profile}
             experienceText={data.experienceText}
             onAskAi={data.site.features.askAi ? () => askAi?.open() : undefined}
             hasBlog={data.blog.enabled}
-            openToWorkText={data.site.features.openToWork
-                ? data.site.openToWorkText
-                : undefined}
+            {openToWorkText}
         />
 
-        <section class="min-w-0">
+        <section class="canvas min-w-0">
             <div
                 class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10 xl:px-14"
             >
@@ -291,6 +309,7 @@
                 {#if data.blog.enabled}
                     <BlogSection posts={data.blog.posts} />
                 {/if}
+                <Landing email={data.profile.email} />
             </div>
         </section>
     </main>
@@ -304,4 +323,74 @@
             mcp={data.site.features.mcp}
         />
     {/if}
+
+    {#if mark}
+        <Underline target="#work h2" word={mark} />
+    {/if}
+    {#each notes as note (note.id)}
+        <MarginNote section={note.id} text={note.text} arrow={note.id === "experience"} />
+    {/each}
+    {#if data.site.features.agent}
+        <AgentCursor content={agent} name={data.profile.givenName} {openToWorkText} />
+    {/if}
 </div>
+
+<style>
+    /* The canvas: a quiet dot grid behind the content column only. Cards keep their own
+       surface, so they sit on it like objects. */
+    .canvas {
+        background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.4px);
+        background-size: 22px 22px;
+    }
+
+    /* Hover draws the agent's selection outline, so the reader and the agent point at
+       things the same way. */
+    .canvas :global(:is(a, article).rounded-lg),
+    .canvas :global(#work article),
+    .canvas :global(#experience summary) {
+        outline: 1.5px solid transparent;
+        outline-offset: 3px;
+        transition:
+            outline-color 160ms,
+            border-color 160ms,
+            background-color 160ms;
+    }
+    /* Rows inside a clipped list draw the outline inside themselves. */
+    .canvas :global(#experience summary),
+    .canvas :global(#work .divide-y > article) {
+        outline-offset: -4px;
+        border-radius: 0.6rem;
+    }
+    .canvas :global(:is(a, article).rounded-lg:hover),
+    .canvas :global(#work article:hover),
+    .canvas :global(#experience summary:hover) {
+        outline-color: var(--accent);
+    }
+
+    /* Figures read like measurements: the number, then a mono label on a short rule. */
+    .canvas :global(#work dl dt) {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0;
+        color: var(--color-ink-13);
+    }
+    .canvas :global(#work dl dt::before) {
+        content: "";
+        flex: none;
+        width: 0.75rem;
+        border-top: 1px solid var(--color-ink-11);
+    }
+    .canvas :global(#projects .text-xs.text-ink-12) {
+        font-family: var(--mono);
+        font-size: 0.6875rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .canvas :global(*) {
+            transition: none !important;
+        }
+    }
+</style>

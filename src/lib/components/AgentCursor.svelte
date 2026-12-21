@@ -2,13 +2,18 @@
     import { onMount, tick } from "svelte";
     import Doodle from "$lib/doodles/Doodle.svelte";
     import { loopAround } from "$lib/doodles/shapes";
+    import type { AgentContent, AgentQuestion } from "$lib/types/portfolio";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
     // reader and answers a few fixed questions by doing the work in front of them: it
     // scrolls, opens, selects and copies, and shows each step as it goes. Every answer is
     // fixed text about content on the page.
 
-    let { openToWorkText }: { openToWorkText?: string } = $props();
+    let {
+        content,
+        name,
+        openToWorkText,
+    }: { content: AgentContent; name: string; openToWorkText?: string } = $props();
 
     type Box = { x: number; y: number; w: number; h: number };
     type Question = { id: string; ask: string; run: (t: number) => Promise<string> };
@@ -23,81 +28,72 @@
     };
     const containing = (scope: Element | null, selector: string, text: string) =>
         [...(scope?.querySelectorAll(selector) ?? [])].find((el) => el.textContent?.includes(text)) ?? null;
-    const projectCard = (name: string) =>
-        containing(document.querySelector("#projects"), "h3", name)?.closest("a, article") ?? null;
 
-    const questions: Question[] = [
-        {
-            id: "biggest",
-            ask: "Biggest thing he's shipped?",
-            async run(t) {
-                const card = document.querySelector("#work .grid > article");
-                if (!card) return "";
-                await select(t, card, "select", "LX Design Studio");
-                const metric = containing(card, "dl > div", "20+");
-                if (metric) await select(t, metric, "read", clean(`${metric.querySelector("dd")?.textContent} ${metric.querySelector("dt")?.textContent}`), true);
-                return "Agentic authoring for LX Design Studio. He took it from idea to a beta with 20+ enterprise customers.";
-            },
-        },
-        {
-            id: "scale",
-            ask: "Anything at scale?",
-            async run(t) {
-                const card = document.querySelectorAll("#work article")[1];
-                if (!card) return "";
-                await select(t, card, "select", clean(card.querySelector("h3")?.textContent));
-                const metric = containing(card, "dl > div", "10M+");
-                if (metric) await select(t, metric, "read", clean(`${metric.querySelector("dd")?.textContent} ${metric.querySelector("dt")?.textContent}`), true);
-                return "The Vibe Learning engine on Codecademy: 10M+ active learners, shipped within two months.";
-            },
-        },
-        {
-            id: "oss",
-            ask: "Open source?",
-            async run(t) {
-                const card = projectCard("Rehype Code Group");
-                if (!card) return "";
-                await select(t, card, "select", "Rehype Code Group");
-                const downloads = containing(card, "span", "weekly downloads");
-                const count = clean(downloads?.querySelector("strong")?.textContent, 12);
-                if (downloads) await select(t, downloads, "read", clean(downloads.textContent), true);
-                return count
-                    ? `Rehype Code Group is his most used plugin: ${count} downloads a week (from npm, updated by hand). More public builds sit around it.`
-                    : "Rehype Code Group is his most used plugin. More public builds sit around it.";
-            },
-        },
-        {
-            id: "contact",
-            ask: "How do I reach him?",
-            async run(t) {
-                const link = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]')].find(
-                    (a) => a.getClientRects().length > 0,
-                );
-                const email = link?.href.replace(/^mailto:/, "").split("?")[0] ?? "";
-                // Copy straight away, while the click still counts as the reader's gesture.
-                const copied = email
-                    ? navigator.clipboard?.writeText(email).then(() => true, () => false) ?? Promise.resolve(false)
-                    : Promise.resolve(false);
-                if (!link) return "";
-                await select(t, link, "select", clean(link.textContent));
-                const ok = await copied;
-                if (ok) {
-                    step("copy", email);
-                    await click();
-                }
-                const tail = openToWorkText ? ` ${openToWorkText}` : "";
-                return ok
-                    ? `Copied his email, ${email}. Paste it anywhere.${tail}`
-                    : `Email is quickest: ${email}.${tail}`;
-            },
-        },
-    ];
+    // Questions come from content/agent.ts: each names what to show, and this turns it
+    // into steps on the page. {name} is the owner's given name everywhere.
+    const fill = (text: string, values: Record<string, string> = {}) =>
+        text.replace(/\{(\w+)\}/g, (all, key: string) => (key === "name" ? name : (values[key] ?? all)));
 
-    const sectionNotes: Record<string, string> = {
-        experience: "Newest role first. Open a role for the details.",
-        projects: "The things he builds in public.",
-        blog: "He writes about what he learns shipping agents.",
-    };
+    // The card a question points at, by (part of) its title.
+    function findCard(show: { work: string } | { project: string }) {
+        const [scope, title] = "work" in show ? ["#work", show.work] : ["#projects", show.project];
+        const heading = containing(document.querySelector(scope), "h3", title);
+        return heading?.closest("article, a") ?? null;
+    }
+
+    // A figure on the card: a metric row (number + label) or a line like "1.2k weekly downloads".
+    function findDetail(card: Element, text: string) {
+        const el = containing(card, "dl > div", text) ?? containing(card, "span, li", text);
+        if (!el) return null;
+        const value = el.querySelector("dd, strong")?.textContent ?? "";
+        const label = el.matches("dl > div")
+            ? `${el.querySelector("dd")?.textContent ?? ""} ${el.querySelector("dt")?.textContent ?? ""}`
+            : (el.textContent ?? "");
+        return { el, value: clean(value, 12), label: clean(label) };
+    }
+
+    async function showCard(t: number, q: AgentQuestion, show: { work: string; label?: string; detail?: string } | { project: string; label?: string; detail?: string }) {
+        const card = findCard(show);
+        if (!card) return "";
+        await select(t, card, "select", show.label ?? clean(card.querySelector("h3")?.textContent));
+        if (!show.detail) return fill(q.answer);
+        const detail = findDetail(card, show.detail);
+        if (!detail) return fill(q.fallback ?? q.answer);
+        await select(t, detail.el, "read", detail.label, true);
+        return detail.value || !q.fallback ? fill(q.answer, { detail: detail.value }) : fill(q.fallback);
+    }
+
+    async function showEmail(t: number, q: AgentQuestion) {
+        const link = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]')].find(
+            (a) => a.getClientRects().length > 0,
+        );
+        const email = link?.href.replace(/^mailto:/, "").split("?")[0] ?? "";
+        // Copy straight away, while the click still counts as the reader's gesture.
+        const copied = email
+            ? navigator.clipboard?.writeText(email).then(() => true, () => false) ?? Promise.resolve(false)
+            : Promise.resolve(false);
+        if (!link) return "";
+        await select(t, link, "select", clean(link.textContent));
+        const ok = await copied;
+        if (ok) {
+            step("copy", email);
+            await click();
+        }
+        const tail = openToWorkText ? ` ${openToWorkText}` : "";
+        return fill(ok ? q.answer : (q.fallback ?? q.answer), { email }) + tail;
+    }
+
+    const questions: Question[] = $derived(
+        content.questions.map((q, i) => ({
+            id: `q${i}`,
+            ask: fill(q.ask),
+            run: (t: number) => ("email" in q.show ? showEmail(t, q) : showCard(t, q, q.show)),
+        })),
+    );
+
+    const sectionNotes: Record<string, string> = $derived(
+        Object.fromEntries(Object.entries(content.notes).flatMap(([id, note]) => (note ? [[id, fill(note)]] : []))),
+    );
 
     // Cursor tip in page coordinates, so it scrolls with the content it points at.
     let x = $state(0);
@@ -442,7 +438,7 @@
         await glide(h.x + scrollX, h.y + scrollY, { ms: 1000 });
         if (t !== run) return;
         dock();
-        say("Hi, I'm Sohab's agent. Ask me where anything is.");
+        say(fill(content.greeting));
         chips = true;
         busyUntil = Date.now() + 10000;
         setTimeout(() => {
@@ -519,7 +515,7 @@
 
 <!-- The arrow, steps and captions are decoration (words are announced from the live region
      below); only the question chips and the answer controls are interactive. -->
-<aside aria-label="Sohab's agent">
+<aside aria-label={`${name}'s agent`}>
 <div class="agent-layer">
     {#if parentSel}
         <div
@@ -578,7 +574,7 @@
                 <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
             </svg>
             <div class="agent-tag">
-                <span class="agent-name" aria-hidden="true">Sohab's agent</span>
+                <span class="agent-name" aria-hidden="true">{name}'s agent</span>
                 {#if caption && !off}
                     {#if caption.collapsed}
                         <button

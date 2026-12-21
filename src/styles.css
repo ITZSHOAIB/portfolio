@@ -7,24 +7,24 @@
 /* Colour themes. ink-0 is the page and ink-18 the strongest contrast; each step is
    light-dark(light value, dark value), picked by the root's color-scheme below. */
 @theme {
-  --color-ink-0: light-dark(#ffffff, #09090b);
-  --color-ink-1: light-dark(#fcfcfc, #0c0c0e);
-  --color-ink-2: light-dark(#fafafa, #0e0e10);
-  --color-ink-3: light-dark(#f8f8f9, #111113);
-  --color-ink-4: light-dark(#f4f4f5, #141416);
-  --color-ink-5: light-dark(#f2f2f4, #18181b);
-  --color-ink-6: light-dark(#ededf0, #1b1b1e);
-  --color-ink-7: light-dark(#e9e9ec, #1f1f22);
-  --color-ink-8: light-dark(#e6e6e9, #232327);
-  --color-ink-9: light-dark(#e4e4e7, #2a2a2e);
-  --color-ink-10: light-dark(#d4d4d8, #3f3f46);
-  --color-ink-11: light-dark(#a1a1aa, #52525b);
-  --color-ink-12: light-dark(#71717a, #85858e);
-  --color-ink-13: light-dark(#63636b, #8a8a93);
-  --color-ink-14: light-dark(#52525b, #a1a1aa);
-  --color-ink-15: light-dark(#3f3f46, #d4d4d8);
-  --color-ink-16: light-dark(#27272a, #e4e4e7);
-  --color-ink-17: light-dark(#09090b, #fafafa);
+  --color-ink-0: light-dark(#ffffff, #0c0b0a);
+  --color-ink-1: light-dark(#fcfcfc, #0f0e0d);
+  --color-ink-2: light-dark(#fafafa, #11100f);
+  --color-ink-3: light-dark(#f8f8f9, #151413);
+  --color-ink-4: light-dark(#f4f4f5, #191716);
+  --color-ink-5: light-dark(#f2f2f4, #1c1b19);
+  --color-ink-6: light-dark(#ededf0, #201e1c);
+  --color-ink-7: light-dark(#e9e9ec, #242220);
+  --color-ink-8: light-dark(#e6e6e9, #282624);
+  --color-ink-9: light-dark(#e4e4e7, #2e2b29);
+  --color-ink-10: light-dark(#d4d4d8, #423e3b);
+  --color-ink-11: light-dark(#a1a1aa, #56524e);
+  --color-ink-12: light-dark(#71717a, #8b8580);
+  --color-ink-13: light-dark(#63636b, #918b86);
+  --color-ink-14: light-dark(#52525b, #a8a29d);
+  --color-ink-15: light-dark(#3f3f46, #d7d3d0);
+  --color-ink-16: light-dark(#27272a, #e8e5e2);
+  --color-ink-17: light-dark(#09090b, #faf9f7);
   --color-ink-18: light-dark(#000000, #ffffff);
   --color-ok: light-dark(#059669, #34d399);
   --color-scrim: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.75));
@@ -49,6 +49,10 @@
 :root {
   /* Overridden from site.accent in the root layout. */
   --accent: #7cc3e3;
+  /* Mono for labels and measurements: section frames, figures, the agent's step trace. */
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+  /* The dot grid behind the content column. */
+  --dot: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
   /* A light accent is unreadable on white, so light mode darkens it. */
   --accent-ink: light-dark(color-mix(in oklab, var(--accent) 45%, #000), var(--accent));
   /* Decorative light, not text: only a touch deeper in light mode so it still reads as light. */
@@ -241,3 +245,27 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .reveal > *, .reveal .prose-post > * { animation: none; }
 }
+
+/* Sections are named frames: each one's eyebrow reads as a frame label, "# Experience",
+   and lights up while the section is hovered. */
+.frame-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: fit-content;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-ink-13);
+  transition: color 160ms;
+}
+.frame-label::before {
+  content: "#";
+  color: var(--color-ink-11);
+  transition: color 160ms;
+}
+section:hover .frame-label,
+section:hover .frame-label::before {
+  color: var(--accent-ink);
+}
+

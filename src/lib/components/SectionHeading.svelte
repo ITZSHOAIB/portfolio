@@ -13,7 +13,7 @@
 </script>
 
 <div class={`${compact ? "mb-8" : "mb-10"} grid gap-4 lg:grid-cols-[14rem_1fr]`}>
-  <p class="text-sm font-bold uppercase tracking-[0.14em] text-ink-14">
+  <p class="frame-label">
     {eyebrow}
   </p>
   <div>

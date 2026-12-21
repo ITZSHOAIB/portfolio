@@ -15,7 +15,7 @@
 >
   <div>
     <div class="mb-5 flex items-baseline justify-between gap-4">
-      <p class="text-sm font-bold uppercase tracking-[0.14em] text-ink-14">
+      <p class="frame-label">
         Blog
       </p>
       <a

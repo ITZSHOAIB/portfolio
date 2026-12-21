@@ -6,14 +6,9 @@ import { fingerprint } from "../fingerprint.ts";
 import { starterAssets } from "./assets.ts";
 
 // Tracked files that never go into the template: personal content (replaced by the
-// starter), the generator itself, the README (replaced by the overlay), and the /lab
-// redesign prototypes, which are written around the owner's own work.
+// starter), the generator itself and the README (replaced by the overlay).
 const SKIP = [
   "content/",
-  "src/routes/lab/",
-  "src/lib/components/AgentCursor.svelte",
-  "src/lib/components/PropertiesPanel.svelte",
-  "src/lib/doodles/",
   "template/",
   "scripts/lib/template/",
   "scripts/make-template.ts",
@@ -33,6 +28,7 @@ const FILES = [
   "content/skills.ts",
   "content/selected-work.ts",
   "content/github-projects.ts",
+  "content/agent.ts",
   "content/posts/hello-world.md",
   "content/projects/sample-project.md",
   "content/public/images/profile.png",

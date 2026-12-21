@@ -100,3 +100,28 @@ export type SkillSummary = {
   secondary: string[];
   total: number;
 };
+
+// The site's agent: a second cursor that answers a few fixed questions by showing the
+// answer on the page. In every string, {name} becomes your given name.
+export type AgentQuestion = {
+  /** The chip the reader taps. */
+  ask: string;
+  /** What it points at: a selected-work card or a project card (by its name, or part of
+   * it), or your email link, which it also copies. */
+  show:
+    | { work: string; label?: string; detail?: string }
+    | { project: string; label?: string; detail?: string }
+    | { email: true };
+  /** What it says. {detail} becomes the figure it read off the card (the text after
+   * `detail`), {email} your address. */
+  answer: string;
+  /** Said instead when the figure is missing or the clipboard is blocked. */
+  fallback?: string;
+};
+
+export type AgentContent = {
+  greeting: string;
+  questions: AgentQuestion[];
+  /** One line said the first time a section is reached, by section id. */
+  notes: Partial<Record<"work" | "experience" | "projects" | "skills" | "blog", string>>;
+};

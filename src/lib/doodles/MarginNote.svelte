@@ -35,7 +35,7 @@
     });
 
     function measure() {
-        const label = document.querySelector<HTMLElement>(`#${section} > div:first-child > p:first-child`);
+        const label = document.querySelector<HTMLElement>(`#${section} .frame-label`);
         const beside = label?.nextElementSibling;
         if (!label || !beside) return void (box = null);
         const a = label.getBoundingClientRect();

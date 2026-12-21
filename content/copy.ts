@@ -1,23 +1,29 @@
 // Headlines and short descriptions that frame each section. They say what your
-// work is about, so write them in your own voice.
+// work is about, so write them in your own voice. `mark` is a word of the title that gets
+// a hand-drawn squiggle; `note` is a short handwritten note beside the section label on
+// wide screens (lowercase reads best). Delete either to leave it out.
 export const copy = {
   selectedWork: {
     title: "AI products shipped to production.",
+    mark: "production.",
     description:
       "The agentic systems behind my day job: what they do and the scale they run at.",
   },
   experience: {
     title: "Production systems, from AI workflows to web platforms.",
     description: "What shipped in each role, with the scale it reached.",
+    note: "newest first",
   },
   projects: {
     title: "Selected public builds and products.",
     description: "A focused set of shipped tools, libraries, and app projects.",
+    note: "all built in public",
   },
   skills: {
     title: "Focused stack, compact toolbox.",
     description:
       "AI systems, product platforms, backend services, delivery, testing, and blockchain work in one tighter view.",
+    note: "the daily toolbox",
   },
   // Used on /blog and in its structured data. The site name is appended: "... by <name>."
   blogDescription:
