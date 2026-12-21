@@ -2,6 +2,7 @@
 // shapes the doodles are made of. Coordinates are in each doodle's own viewBox units.
 
 import { getStroke } from "perfect-freehand";
+import { felix } from "./felix";
 
 export type Pt = [number, number];
 export type Stroke = { points: Pt[]; size?: number; accent?: boolean; group?: string };
@@ -104,4 +105,44 @@ export function dashes(points: Pt[], dash: number, gap: number): Pt[][] {
 // Evenly spaced points along a curve, for dashing it.
 export function evenly(fn: (t: number) => Pt, n = 400): Pt[] {
     return Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+}
+
+// Adds points along long segments, so a font's sparse polylines ink as smoothly as a
+// hand-drawn line (perfect-freehand tapers and smooths over the points it is given).
+export function densify(points: Pt[], step = 2.5): Pt[] {
+    const out: Pt[] = [];
+    for (let i = 0; i < points.length; i++) {
+        const [x1, y1] = points[i];
+        if (i > 0) {
+            const [x0, y0] = points[i - 1];
+            const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / step);
+            for (let k = 1; k < n; k++) out.push([x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n]);
+        }
+        out.push([x1, y1]);
+    }
+    return out;
+}
+
+// Handwriting in EMS Felix, a single-line script: each pen stroke of each letter comes
+// back as its own point path, in writing order, ready to ink and draw in.
+export function write(text: string, at: { x: number; y: number; size: number; angle?: number; tracking?: number }): Pt[][] {
+    const s = at.size / 1000;
+    const a = ((at.angle ?? 0) * Math.PI) / 180;
+    const turn = ([px, py]: Pt): Pt => [at.x + px * Math.cos(a) - py * Math.sin(a), at.y + px * Math.sin(a) + py * Math.cos(a)];
+    const strokes: Pt[][] = [];
+    let pen = 0;
+    for (const ch of text) {
+        const glyph = felix[ch];
+        if (!glyph) {
+            pen += 330;
+            continue;
+        }
+        for (const flat of glyph[1]) {
+            const pts: Pt[] = [];
+            for (let i = 0; i + 1 < flat.length; i += 2) pts.push(turn([(pen + flat[i]) * s, -flat[i + 1] * s]));
+            if (pts.length > 1) strokes.push(densify(pts));
+        }
+        pen += glyph[0] + (at.tracking ?? 0);
+    }
+    return strokes;
 }
