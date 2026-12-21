@@ -6,11 +6,10 @@ import { skillGroups } from "$content/skills";
 import { blogPosts } from "$lib/content/blog";
 
 // Turns elements on the homepage back into the content they were made from, so the
-// canvas can show an element's properties, where it comes from, and what it relates to.
+// properties panel can show what the agent selected and where it comes from.
 
 export type Row = { k: string; v: string; ok?: boolean };
 export type Description = { kind: string; title: string; rows: Row[]; source: string; note?: string };
-export type Relation = { els: Element[]; label: string };
 
 const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 const all = (selector: string) => [...document.querySelectorAll(selector)];
@@ -21,32 +20,6 @@ const host = (href: string) => {
         return href;
     }
 };
-
-// Most specific first, so a figure inside a card wins over the card.
-const kinds: [string, string][] = [
-    ["Figure", "#work dl > div"],
-    ["Figure", "#projects a span:has(> strong)"],
-    ["Contact", 'a[href^="mailto:"]'],
-    ["Highlight", "#experience li"],
-    ["Work", "#work article"],
-    ["Role", "#experience details"],
-    ["Project", "#projects a.rounded-lg"],
-    ["Post", ".post-card"],
-    ["Skill", "#skills .flex-wrap > span"],
-];
-
-export function inspectable(target: EventTarget | null) {
-    if (!(target instanceof Element)) return null;
-    for (const [, selector] of kinds) {
-        const el = target.closest(selector);
-        if (el) return el;
-    }
-    return null;
-}
-
-const relatableSelector = "#work article, #experience details, #projects a.rounded-lg, .post-card";
-export const relatable = (target: EventTarget | null) =>
-    target instanceof Element ? target.closest(relatableSelector) : null;
 
 const workOf = (el: Element) => selectedWork[all("#work article").indexOf(el.closest("#work article")!)];
 const roleOf = (el: Element) => experience[all("#experience details").indexOf(el.closest("details")!)];
@@ -60,7 +33,6 @@ const postOf = (el: Element) => {
 };
 const worksAt = (company: string, context: string) =>
     company.split(/\s*\/\s*/).some((part) => context.includes(part));
-const postCards = () => all(".post-card");
 
 export function describe(el: Element): Description | null {
     if (el.matches("#work dl > div")) {
@@ -194,33 +166,6 @@ export function describe(el: Element): Description | null {
             ],
             source: "content/skills.ts",
         };
-    }
-    return null;
-}
-
-// What an element is connected to elsewhere on the page, from the content itself: work and
-// the role it was built in, and projects and the posts tagged with them.
-export function related(el: Element): Relation | null {
-    if (el.matches("#work article")) {
-        const work = workOf(el);
-        const index = experience.findIndex((r) => work && worksAt(r.company, work.context));
-        const role = all("#experience details")[index];
-        return role ? { els: [role], label: `Built at ${experience[index].company}` } : null;
-    }
-    if (el.matches("#experience details")) {
-        const role = roleOf(el);
-        const works = all("#work article").filter((_, i) => role && worksAt(role.company, selectedWork[i]?.context ?? ""));
-        return works.length ? { els: works, label: `${works.length} selected works from this role` } : null;
-    }
-    if (el.matches("#projects a.rounded-lg")) {
-        const project = projectOf(el);
-        const cards = postCards().filter((card) => project && postOf(card)?.projects.includes(project.name));
-        return cards.length ? { els: cards, label: `Written about in ${cards.length === 1 ? "a post" : `${cards.length} posts`}` } : null;
-    }
-    if (el.matches(".post-card")) {
-        const post = postOf(el);
-        const cards = all("#projects a.rounded-lg").filter((card) => post?.projects.includes(projectOf(card)?.name ?? ""));
-        return cards.length ? { els: cards, label: `About ${post!.projects.join(" and ")}` } : null;
     }
     return null;
 }

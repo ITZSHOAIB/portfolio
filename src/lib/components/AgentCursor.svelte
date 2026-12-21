@@ -77,7 +77,7 @@
                 const count = clean(downloads?.querySelector("strong")?.textContent, 12);
                 if (downloads) await select(t, downloads, "read", clean(downloads.textContent), true);
                 return count
-                    ? `Rehype Code Group is his most used plugin: ${count} downloads a week. More public builds sit around it.`
+                    ? `Rehype Code Group is his most used plugin: ${count} downloads a week (from npm, updated by hand). More public builds sit around it.`
                     : "Rehype Code Group is his most used plugin. More public builds sit around it.";
             },
         },
@@ -277,7 +277,7 @@
     function clearSelection() {
         sel = parentSel = null;
         selEl = parentEl = null;
-        if (canvas.by === "agent") canvas.selected = null;
+        canvas.selected = null;
     }
 
     // Fly to the top-left corner, then drag the selection out to the bottom-right one.
@@ -310,7 +310,6 @@
         selEl = el;
         // Pages with a properties panel show what the agent just selected.
         canvas.selected = el;
-        canvas.by = "agent";
         resync();
         await wait(250);
     }

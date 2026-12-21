@@ -9,7 +9,7 @@
     import { site } from "$content/site";
 
     // The sidebar as a design tool's properties panel: the person's properties first, then
-    // whatever is selected on the canvas, by the reader (Inspect) or by the agent.
+    // whatever the agent has selected on the page.
 
     let {
         profile,
@@ -25,8 +25,7 @@
         hasBlog?: boolean;
     } = $props();
 
-    const shown = $derived(canvas.selected ?? canvas.hovered);
-    const selection = $derived(shown ? describe(shown) : null);
+    const selection = $derived(canvas.selected ? describe(canvas.selected) : null);
 </script>
 
 <aside
@@ -37,19 +36,6 @@
     >
         <a class="font-semibold tracking-tight" href="#top">{profile.domain}</a>
         <div class="flex items-center gap-2">
-            <button
-                type="button"
-                class="inspect"
-                aria-pressed={canvas.inspect}
-                title="Inspect (I)"
-                onclick={() => {
-                    canvas.inspect = !canvas.inspect;
-                    if (!canvas.inspect) canvas.hovered = null;
-                }}
-            >
-                <span class="switch" aria-hidden="true"></span>
-                Inspect
-            </button>
             <ThemeMenu />
             {#if onAskAi}
                 <button
@@ -159,9 +145,7 @@
                 Selection
                 {#if selection}
                     <span class="kind">{selection.kind}</span>
-                    {#if canvas.selected && canvas.by === "agent"}
-                        <span class="by">by the agent</span>
-                    {/if}
+                    <span class="by">by the agent</span>
                 {/if}
             </h2>
             {#if selection}
@@ -181,10 +165,7 @@
                     <p class="note">{selection.note}</p>
                 {/if}
             {:else}
-                <p class="empty">
-                    Nothing selected. Turn on <strong>Inspect</strong> and point at anything on the
-                    page, or ask the agent.
-                </p>
+                <p class="empty">Nothing selected. Ask the agent, and what it points at shows up here.</p>
             {/if}
         </div>
     </section>
@@ -270,65 +251,5 @@
         font-size: 0.8125rem;
         line-height: 1.5;
         color: var(--color-ink-13);
-    }
-    .empty strong {
-        color: var(--color-ink-16);
-        font-weight: 600;
-    }
-    .inspect {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        cursor: pointer;
-        border: 1px solid var(--color-ink-9);
-        border-radius: 0.375rem;
-        background: transparent;
-        padding: 0.3rem 0.55rem;
-        color: var(--color-ink-15);
-        font-size: 0.8125rem;
-        font-weight: 600;
-    }
-    .inspect:hover {
-        border-color: var(--color-ink-11);
-    }
-    .inspect:focus-visible {
-        outline: 2px solid var(--accent-ink);
-        outline-offset: 2px;
-    }
-    .switch {
-        position: relative;
-        width: 1.5rem;
-        height: 0.875rem;
-        border-radius: 999px;
-        background: var(--color-ink-9);
-        transition: background-color 150ms;
-    }
-    .switch::after {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 0.625rem;
-        height: 0.625rem;
-        border-radius: 50%;
-        background: var(--color-ink-15);
-        transition: translate 150ms;
-    }
-    .inspect[aria-pressed="true"] {
-        border-color: var(--accent-ink);
-        color: var(--color-ink-17);
-    }
-    .inspect[aria-pressed="true"] .switch {
-        background: var(--accent);
-    }
-    .inspect[aria-pressed="true"] .switch::after {
-        translate: 0.625rem 0;
-        background: #06141b;
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .switch,
-        .switch::after {
-            transition: none;
-        }
     }
 </style>

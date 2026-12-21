@@ -3,14 +3,12 @@
     import AgentCursor from "$lib/components/AgentCursor.svelte";
     import AskAiDialog from "$lib/components/AskAiDialog.svelte";
     import BlogSection from "$lib/components/BlogSection.svelte";
-    import CanvasLayer from "$lib/components/CanvasLayer.svelte";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
     import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
     import SelectedWorkSection from "$lib/components/SelectedWorkSection.svelte";
     import SkillsSection from "$lib/components/SkillsSection.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
-    import { canvas } from "$lib/canvas/state.svelte";
     import type { PageData } from "../../$types";
 
     let { data }: { data: PageData } = $props();
@@ -24,9 +22,9 @@
 </svelte:head>
 
 <!-- The agent's vocabulary used across the page: the sidebar is a properties panel, the
-     content column is a canvas, sections are named frames, hovering a card draws its
-     connections, and Inspect shows where anything comes from. -->
-<div class="canvas min-h-screen bg-page text-ink-17" class:inspecting={canvas.inspect}>
+     content column is a canvas, sections are named frames, and hovering a card draws the
+     outline the agent uses to select. -->
+<div class="canvas min-h-screen bg-page text-ink-17">
     <header class="sticky top-0 z-40 border-b border-ink-9 bg-page/88 backdrop-blur-xl lg:hidden">
         <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4">
             <a class="font-semibold tracking-tight" href="#top">{data.profile.name}</a>
@@ -79,7 +77,6 @@
         />
     {/if}
 
-    <CanvasLayer />
     <AgentCursor {openToWorkText} />
 </div>
 
@@ -169,15 +166,6 @@
     .canvas :global(#work .divide-y > article) {
         outline-offset: -4px;
         border-radius: 0.6rem;
-    }
-    /* Inspect draws its own outline, so the hover one steps aside while it is on. */
-    .canvas.inspecting :global(main > section :is(a, article).rounded-lg:hover:not(:focus-visible)),
-    .canvas.inspecting :global(#work article:hover),
-    .canvas.inspecting :global(#experience summary:hover:not(:focus-visible)) {
-        outline-color: transparent;
-    }
-    .canvas.inspecting {
-        cursor: crosshair;
     }
     .canvas :global(main > section :is(a, article).rounded-lg:hover),
     .canvas :global(#work article:hover),
