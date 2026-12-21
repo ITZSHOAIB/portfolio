@@ -2,49 +2,108 @@
     import { onMount } from "svelte";
 
     // A second, multiplayer-style cursor: the site's agent. It shares the page with the
-    // reader, answers a few fixed questions by flying to the answer and selecting it,
-    // and comments once per section. Every answer is fixed text about content on the page.
+    // reader and answers a few fixed questions by doing the work in front of them: it
+    // scrolls, opens, selects and copies, and shows each step as it goes. Every answer is
+    // fixed text about content on the page.
 
     let { openToWorkText }: { openToWorkText?: string } = $props();
 
-    type Question = { id: string; ask: string; say: string; find: () => Element | null };
+    type Box = { x: number; y: number; w: number; h: number };
+    type Question = { id: string; ask: string; run: (t: number) => Promise<string> };
 
-    const byHeading = (scope: string, name: string) => {
-        const heading = [...document.querySelectorAll(`${scope} h3`)].find((h) =>
-            h.textContent?.includes(name),
-        );
-        return heading?.closest("article, [class*='rounded-lg']") ?? heading ?? null;
+    const cancelled = Symbol("cancelled");
+    const check = (t: number) => {
+        if (t !== run) throw cancelled;
     };
+    const clean = (text: string | null | undefined, max = 30) => {
+        const s = (text ?? "").replace(/\s+/g, " ").trim();
+        return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+    };
+    const containing = (scope: Element | null, selector: string, text: string) =>
+        [...(scope?.querySelectorAll(selector) ?? [])].find((el) => el.textContent?.includes(text)) ?? null;
+    const projectCard = (name: string) =>
+        containing(document.querySelector("#projects"), "h3", name)?.closest("a, article") ?? null;
 
     const questions: Question[] = [
         {
             id: "biggest",
             ask: "Biggest thing he's shipped?",
-            say: "Agentic authoring for LX Design Studio. He took it from idea to a beta with 20+ enterprise customers.",
-            find: () => document.querySelector("#work .grid > article"),
+            async run(t) {
+                const card = document.querySelector("#work .grid > article");
+                if (!card) return "";
+                await select(t, card, "select", "LX Design Studio");
+                const metric = containing(card, "dl > div", "20+");
+                if (metric) await select(t, metric, "read", clean(`${metric.querySelector("dd")?.textContent} ${metric.querySelector("dt")?.textContent}`), true);
+                return "Agentic authoring for LX Design Studio. He took it from idea to a beta with 20+ enterprise customers.";
+            },
         },
         {
             id: "scale",
             ask: "Anything at scale?",
-            say: "The Vibe Learning engine on Codecademy, used by 10M+ learners.",
-            find: () => document.querySelectorAll("#work article")[1] ?? null,
+            async run(t) {
+                const card = document.querySelectorAll("#work article")[1];
+                if (card) await select(t, card, "select", clean(card.querySelector("h3")?.textContent));
+                const role = containing(document.querySelector("#experience"), "details", "Codecademy") as HTMLDetailsElement | null;
+                if (!role) return "";
+                if (!role.open) {
+                    const summary = role.querySelector("summary")!;
+                    await bringIntoView(t, summary);
+                    const b = pageBox(summary);
+                    step("open", clean(summary.querySelector("h3")?.textContent));
+                    clearSelection();
+                    await glide(b.right - 28, b.top + b.h / 2);
+                    check(t);
+                    await click();
+                    role.open = true;
+                    await wait(200);
+                }
+                const bullet = containing(role, "li", "10M+");
+                if (bullet) {
+                    clearSelection();
+                    await select(t, bullet, "read", clean(bullet.textContent));
+                }
+                return "The Vibe Learning engine on Codecademy. He shipped it to 10M+ active learners within two months.";
+            },
         },
         {
             id: "oss",
             ask: "Open source?",
-            say: "Rehype Code Group is his most used plugin. More public builds sit around it.",
-            find: () => byHeading("#projects", "Rehype Code Group"),
+            async run(t) {
+                const card = projectCard("Rehype Code Group");
+                if (!card) return "";
+                await select(t, card, "select", "Rehype Code Group");
+                const downloads = containing(card, "span", "weekly downloads");
+                const count = clean(downloads?.querySelector("strong")?.textContent, 12);
+                if (downloads) await select(t, downloads, "read", clean(downloads.textContent), true);
+                return count
+                    ? `Rehype Code Group is his most used plugin: ${count} downloads a week. More public builds sit around it.`
+                    : "Rehype Code Group is his most used plugin. More public builds sit around it.";
+            },
         },
         {
             id: "contact",
             ask: "How do I reach him?",
-            get say() {
-                return `Email is quickest. ${openToWorkText ?? ""}`.trim();
-            },
-            find: () =>
-                [...document.querySelectorAll('a[href^="mailto:"]')].find(
+            async run(t) {
+                const link = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]')].find(
                     (a) => a.getClientRects().length > 0,
-                ) ?? null,
+                );
+                const email = link?.href.replace(/^mailto:/, "").split("?")[0] ?? "";
+                // Copy straight away, while the click still counts as the reader's gesture.
+                const copied = email
+                    ? navigator.clipboard?.writeText(email).then(() => true, () => false) ?? Promise.resolve(false)
+                    : Promise.resolve(false);
+                if (!link) return "";
+                await select(t, link, "select", clean(link.textContent));
+                const ok = await copied;
+                if (ok) {
+                    step("copy", email);
+                    await click();
+                }
+                const tail = openToWorkText ? ` ${openToWorkText}` : "";
+                return ok
+                    ? `Copied his email, ${email}. Paste it anywhere.${tail}`
+                    : `Email is quickest: ${email}.${tail}`;
+            },
         },
     ];
 
@@ -58,20 +117,35 @@
     let x = $state(0);
     let y = $state(0);
     let tilt = $state(0);
-    let travel = $state(0);
     let shown = $state(false);
+    let clicking = $state(false);
     let message = $state("");
     let typed = $state("");
     let chips = $state(false);
     let menuOpen = $state(false);
     let off = $state(false);
-    let marquee = $state<{ x: number; y: number; w: number; h: number } | null>(null);
+    let steps = $state<{ verb: string; text: string }[]>([]);
+    let sel = $state<Box | null>(null);
+    let parentSel = $state<Box | null>(null);
+    let caption = $state<{ text: string; footer: string } | null>(null);
     let flip = $derived(typeof window !== "undefined" && x - scrollXNow() > innerWidthNow() - 320);
+    // The answer starts under the selection's left edge, kept inside the screen.
+    let captionAt = $derived.by(() => {
+        if (!sel) return { x: 0, y: 0, w: 288 };
+        const w = Math.min(288, innerWidthNow() - 24);
+        const min = scrollXNow() + 12;
+        const max = scrollXNow() + innerWidthNow() - 12 - w;
+        return { x: Math.max(min, Math.min(sel.x, max)), y: sel.y + sel.h + 12, w };
+    });
 
     let reduced = false;
     let run = 0;
+    let anim = 0;
+    let moving = false;
     let busyUntil = 0;
     let lastDodge = 0;
+    let selEl: Element | null = null;
+    let parentEl: Element | null = null;
     const noted = new Set<string>();
 
     function scrollXNow() {
@@ -82,15 +156,55 @@
     }
     const wait = (ms: number) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
 
-    async function glide(nx: number, ny: number, ms = 900) {
-        const dx = nx - x;
-        travel = reduced ? 0 : ms;
-        tilt = reduced ? 0 : Math.max(-14, Math.min(14, dx / 45));
-        x = nx;
-        y = ny;
-        await wait(ms * 0.6);
-        tilt = 0;
-        await wait(ms * 0.4);
+    // Real pointers travel in a slight arc, speed up and ease in, and take longer to go
+    // further. The body leans with its speed.
+    function glide(nx: number, ny: number, opts: { ms?: number; straight?: boolean; onFrame?: () => void } = {}) {
+        const id = ++anim;
+        const x0 = x;
+        const y0 = y;
+        const dx = nx - x0;
+        const dy = ny - y0;
+        const dist = Math.hypot(dx, dy);
+        if (reduced || dist < 1) {
+            x = nx;
+            y = ny;
+            tilt = 0;
+            opts.onFrame?.();
+            return Promise.resolve();
+        }
+        const ms = opts.ms ?? Math.min(1300, Math.max(420, 300 + dist * 0.45));
+        const bow = opts.straight ? 0 : Math.min(dist * 0.18, 130) * (dx >= 0 ? -1 : 1);
+        const cx = x0 + dx / 2 + (-dy / dist) * bow;
+        const cy = y0 + dy / 2 + (dx / dist) * bow;
+        moving = true;
+        return new Promise<void>((resolve) => {
+            const t0 = performance.now();
+            let lastX = x0;
+            const frame = (now: number) => {
+                if (id !== anim) return resolve();
+                const t = Math.min(1, (now - t0) / ms);
+                const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+                const u = 1 - e;
+                x = u * u * x0 + 2 * u * e * cx + e * e * nx;
+                y = u * u * y0 + 2 * u * e * cy + e * e * ny;
+                tilt = Math.max(-12, Math.min(12, (x - lastX) * 0.8));
+                lastX = x;
+                opts.onFrame?.();
+                if (t < 1) requestAnimationFrame(frame);
+                else {
+                    tilt = 0;
+                    moving = false;
+                    resolve();
+                }
+            };
+            requestAnimationFrame(frame);
+        });
+    }
+
+    async function click() {
+        clicking = true;
+        await wait(260);
+        clicking = false;
     }
 
     let typer: ReturnType<typeof setInterval> | undefined;
@@ -110,19 +224,18 @@
         }, 16);
     }
 
-    // The caption hangs off the bottom edge, so tall elements scroll until that edge shows.
-    async function bringIntoView(el: Element) {
+    function step(verb: string, text: string) {
+        steps = [...steps, { verb, text }];
+    }
+
+    // Page coordinates of an element, measured now.
+    function pageBox(el: Element) {
         const r = el.getBoundingClientRect();
-        const tall = r.height > innerHeight * 0.5;
-        const fits = tall
-            ? r.bottom > innerHeight * 0.35 && r.bottom < innerHeight * 0.7
-            : r.top > 72 && r.bottom < innerHeight * 0.7;
-        if (fits) return;
-        window.scrollTo({
-            top: tall ? r.bottom + scrollY - innerHeight * 0.62 : r.top + scrollY - innerHeight * 0.28,
-            behavior: reduced ? "instant" : "smooth",
-        });
-        await scrollSettled();
+        return { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY, h: r.height };
+    }
+    function padded(el: Element, pad: number): Box {
+        const b = pageBox(el);
+        return { x: b.left - pad, y: b.top - pad, w: b.right - b.left + pad * 2, h: b.bottom - b.top + pad * 2 };
     }
 
     // Long smooth scrolls outlast any fixed delay, and a mid-scroll measurement lands the
@@ -132,59 +245,123 @@
             let last = -1;
             let still = 0;
             const started = performance.now();
-            const check = () => {
+            const tick = () => {
                 still = scrollY === last ? still + 1 : 0;
                 last = scrollY;
                 if (still >= 3 || performance.now() - started > 2000) resolve();
-                else requestAnimationFrame(check);
+                else requestAnimationFrame(tick);
             };
-            requestAnimationFrame(check);
+            requestAnimationFrame(tick);
         });
     }
 
-    // Page coordinates of an element, measured now.
-    function pageBox(el: Element) {
+    // The caption hangs off the bottom edge, so tall elements scroll until that edge shows.
+    async function bringIntoView(t: number, el: Element) {
         const r = el.getBoundingClientRect();
-        return { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY };
+        const tall = r.height > innerHeight * 0.5;
+        const fits = tall
+            ? r.bottom > innerHeight * 0.35 && r.bottom < innerHeight * 0.62
+            : r.top > 72 && r.bottom < innerHeight * 0.62;
+        if (fits) return;
+        const section = el.closest("section[id]")?.id;
+        step("scroll", section ? `#${section}` : "down");
+        window.scrollTo({
+            top: tall ? r.bottom + scrollY - innerHeight * 0.55 : r.top + scrollY - innerHeight * 0.25,
+            behavior: reduced ? "instant" : "smooth",
+        });
+        await scrollSettled();
+        check(t);
+    }
+
+    function clearSelection() {
+        sel = parentSel = null;
+        selEl = parentEl = null;
+    }
+
+    // Fly to the top-left corner, then drag the selection out to the bottom-right one.
+    // A nested selection keeps the outer one as a faint parent outline.
+    async function select(t: number, el: Element, verb: string, text: string, nested = false) {
+        if (nested && sel) {
+            parentSel = sel;
+            parentEl = selEl;
+        } else {
+            clearSelection();
+        }
+        sel = null;
+        selEl = null;
+        await bringIntoView(t, el);
+        const pad = nested ? 5 : 8;
+        let b = padded(el, pad);
+        await glide(b.x, b.y);
+        check(t);
+        step(verb, text);
+        b = padded(el, pad);
+        const ox = b.x;
+        const oy = b.y;
+        sel = { x: ox, y: oy, w: 0, h: 0 };
+        await glide(b.x + b.w, b.y + b.h, {
+            straight: true,
+            ms: Math.min(800, Math.max(380, 300 + Math.hypot(b.w, b.h) * 0.3)),
+            onFrame: () => (sel = { x: ox, y: oy, w: Math.max(0, x - ox), h: Math.max(0, y - oy) }),
+        });
+        check(t);
+        selEl = el;
+        resync();
+        await wait(250);
+    }
+
+    // Keep selections on their elements when the page scrolls or reflows; the sidebar is
+    // sticky, so its links move in page coordinates.
+    function resync() {
+        if (moving) return;
+        if (parentEl) parentSel = padded(parentEl, 8);
+        if (selEl) {
+            sel = padded(selEl, parentEl ? 5 : 8);
+            x = sel.x + sel.w;
+            y = sel.y + sel.h;
+        }
     }
 
     async function answer(q: Question) {
-        const token = ++run;
+        const t = ++run;
+        const started = performance.now();
         menuOpen = false;
         chips = false;
-        marquee = null;
-        const el = q.find();
-        if (!el) return;
-        busyUntil = Date.now() + 6000;
+        caption = null;
+        message = typed = "";
+        steps = [];
+        clearSelection();
+        busyUntil = Date.now() + 15000;
         shown = true;
-        await bringIntoView(el);
-        if (token !== run) return;
-        const pad = 8;
-        let b = pageBox(el);
-        await glide(b.right + pad - 3, b.bottom + pad - 3);
-        if (token !== run) return;
-        // Measure again on arrival, in case anything moved while the cursor travelled.
-        b = pageBox(el);
-        x = b.right + pad - 3;
-        y = b.bottom + pad - 3;
-        marquee = {
-            x: b.left - pad,
-            y: b.top - pad,
-            w: b.right - b.left + pad * 2,
-            h: b.bottom - b.top + pad * 2,
-        };
-        say(q.say);
-        await wait(4200);
-        if (token === run) marquee = null;
+        try {
+            const text = await q.run(t);
+            check(t);
+            if (!text) return;
+            const n = steps.length;
+            const secs = ((performance.now() - started) / 1000).toFixed(1);
+            steps = [];
+            caption = { text, footer: `${n} ${n === 1 ? "step" : "steps"} · ${secs}s` };
+            say(text);
+            busyUntil = Date.now() + 7000;
+            await wait(Math.max(5000, text.length * 55));
+            check(t);
+            caption = null;
+            message = typed = "";
+            clearSelection();
+        } catch (e) {
+            if (e !== cancelled) throw e;
+        }
     }
 
     function hide() {
         run++;
         off = true;
         menuOpen = false;
-        marquee = null;
+        caption = null;
+        steps = [];
+        clearSelection();
         localStorage.setItem("agent-guide", "off");
-        glide(scrollX + innerWidth + 60, y, 700);
+        glide(scrollX + innerWidth + 60, y, { ms: 700 });
     }
 
     async function bringBack() {
@@ -194,10 +371,9 @@
     }
 
     async function enter() {
-        const token = ++run;
+        const t = ++run;
         x = scrollX + innerWidth + 40;
         y = scrollY + innerHeight * 0.3;
-        travel = 0;
         shown = true;
         await wait(60);
         const target = [document.querySelector("#work h2"), document.querySelector("#intro-title")].find(
@@ -212,14 +388,14 @@
         await glide(
             narrow ? scrollX + innerWidth - 28 : r ? r.right + scrollX - 24 : scrollX + innerWidth * 0.6,
             narrow ? scrollY + innerHeight * 0.5 : r ? r.bottom + scrollY + 10 : scrollY + innerHeight * 0.4,
-            1100,
+            { ms: 1100 },
         );
-        if (token !== run) return;
+        if (t !== run) return;
         say("Hi, I'm Sohab's agent. Ask me where anything is.");
         chips = true;
         busyUntil = Date.now() + 10000;
         setTimeout(() => {
-            if (token === run && chips) {
+            if (t === run && chips) {
                 chips = false;
                 message = typed = "";
             }
@@ -234,21 +410,30 @@
 
         // Step aside when the reader's pointer comes close, with a word now and then.
         const onPointer = (e: PointerEvent) => {
-            if (off || reduced || e.pointerType !== "mouse" || chips || marquee) return;
+            if (off || reduced || e.pointerType !== "mouse" || chips || sel || steps.length) return;
             const dx = x - e.pageX;
             const dy = y - e.pageY;
             const d = Math.hypot(dx, dy);
             if (d > 70 || Date.now() - lastDodge < 900) return;
             lastDodge = Date.now();
             const k = 95 / Math.max(d, 1);
-            glide(x + dx * k, y + dy * k, 450);
+            glide(x + dx * k, y + dy * k, { ms: 450 });
             if (!message || Date.now() > busyUntil) {
                 say(["Oh, hi.", "After you.", "Don't mind me."][Math.floor(Math.random() * 3)]);
                 busyUntil = Date.now() + 2500;
                 setTimeout(() => {
-                    if (Date.now() >= busyUntil) message = typed = "";
+                    if (Date.now() >= busyUntil && !caption) message = typed = "";
                 }, 2600);
             }
+        };
+
+        let frame = 0;
+        const onScroll = () => {
+            if (frame || !selEl) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                resync();
+            });
         };
 
         // One short note the first time each section is reached.
@@ -261,11 +446,11 @@
                     const heading = entry.target.querySelector("h2, p");
                     const r = heading?.getBoundingClientRect();
                     if (!r) continue;
-                    const token = ++run;
+                    const t = ++run;
                     chips = false;
                     busyUntil = Date.now() + 3500;
-                    glide(r.left + scrollX + Math.min(r.width, 260), r.bottom + scrollY + 8, 800).then(() => {
-                        if (token === run) say(sectionNotes[id]);
+                    glide(r.left + scrollX + Math.min(r.width, 260), r.bottom + scrollY + 8, { ms: 800 }).then(() => {
+                        if (t === run) say(sectionNotes[id]);
                     });
                 }
             },
@@ -277,58 +462,89 @@
         }
 
         addEventListener("pointermove", onPointer, { passive: true });
+        addEventListener("scroll", onScroll, { passive: true });
+        addEventListener("resize", onScroll, { passive: true });
         return () => {
             clearTimeout(entryTimer);
             clearInterval(typer);
+            cancelAnimationFrame(frame);
+            anim++;
             io.disconnect();
             removeEventListener("pointermove", onPointer);
+            removeEventListener("scroll", onScroll);
+            removeEventListener("resize", onScroll);
         };
     });
 </script>
 
-<!-- The arrow and bubble are decoration (words are announced from the live region below);
-     only the question chips are interactive. -->
+<!-- The arrow, steps and captions are decoration (words are announced from the live region
+     below); only the question chips are interactive. -->
 <div class="agent-layer">
-    {#if marquee}
+    {#if parentSel}
+        <div
+            class="agent-marquee parent"
+            style:transform={`translate(${parentSel.x}px, ${parentSel.y}px)`}
+            style:width={`${parentSel.w}px`}
+            style:height={`${parentSel.h}px`}
+        ></div>
+    {/if}
+    {#if sel}
         <div
             class="agent-marquee"
-            style:transform={`translate(${marquee.x}px, ${marquee.y}px)`}
-            style:width={`${marquee.w}px`}
-            style:height={`${marquee.h}px`}
+            style:transform={`translate(${sel.x}px, ${sel.y}px)`}
+            style:width={`${sel.w}px`}
+            style:height={`${sel.h}px`}
         >
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
         </div>
+        {#if caption && !off}
+            <div
+                class="agent-caption"
+                style:transform={`translate(${captionAt.x}px, ${captionAt.y}px)`}
+                style:max-width={`${captionAt.w}px`}
+                aria-hidden="true"
+            >
+                <p>{typed}</p>
+                <span class="agent-ran">{caption.footer}</span>
+            </div>
+        {/if}
     {/if}
 
-    <div
-        class="agent"
-        class:shown
-        class:flip
-        style:transform={`translate(${x}px, ${y}px)`}
-        style:--travel={`${travel}ms`}
-    >
-        <div class="agent-body" style:rotate={`${tilt}deg`}>
+    <div class="agent" class:shown class:flip style:transform={`translate(${x}px, ${y}px)`}>
+        <div class="agent-body" class:clicking style:rotate={`${tilt}deg`}>
+            <span class="agent-click"></span>
             <svg class="agent-arrow" aria-hidden="true" viewBox="0 0 20 24" width="20" height="24">
                 <path d="M2.5 1.8v17.4l4.7-4.4 3.3 7.4 3.1-1.4-3.3-7.2h6.4z" />
             </svg>
-            <div class="agent-tag">
-                <span class="agent-name" aria-hidden="true">Sohab's agent</span>
-                {#if (typed || chips) && !off}
-                    <div class="agent-card">
-                        {#if typed}
-                            <p class="agent-say" aria-hidden="true">{typed}</p>
-                        {/if}
-                        {#if chips}
-                            <div class="agent-chips" role="group" aria-label="Ask the site's agent">
-                                {#each questions as q}
-                                    <button type="button" onclick={() => answer(q)}>{q.ask}</button>
-                                {/each}
-                            </div>
-                        {/if}
-                    </div>
-                {/if}
-            </div>
+            {#if !caption}
+                <div class="agent-tag">
+                    <span class="agent-name" aria-hidden="true">Sohab's agent</span>
+                    {#if steps.length && !off}
+                        <ol class="agent-steps" aria-hidden="true">
+                            {#each steps.slice(-3) as s, i (s)}
+                                <li class:current={i === Math.min(steps.length, 3) - 1}>
+                                    <span class="verb">{s.verb}</span>
+                                    {s.text}
+                                </li>
+                            {/each}
+                        </ol>
+                    {:else if (typed || chips) && !off}
+                        <div class="agent-card">
+                            {#if typed}
+                                <p class="agent-say" aria-hidden="true">{typed}</p>
+                            {/if}
+                            {#if chips}
+                                <div class="agent-chips" role="group" aria-label="Ask the site's agent">
+                                    {#each questions as q}
+                                        <button type="button" onclick={() => answer(q)}>{q.ask}</button>
+                                    {/each}
+                                </div>
+                            {/if}
+                        </div>
+                    {/if}
+                </div>
+            {/if}
         </div>
     </div>
 </div>
@@ -379,17 +595,35 @@
         position: absolute;
         top: 0;
         left: 0;
-        transition: transform var(--travel, 900ms) cubic-bezier(0.5, 0, 0.18, 1);
-    }
-    .agent {
         opacity: 0;
+        transition: opacity 200ms;
     }
     .agent.shown {
         opacity: 1;
     }
     .agent-body {
+        position: relative;
         transform-origin: 3px 2px;
-        transition: rotate 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+        transition:
+            rotate 260ms cubic-bezier(0.3, 1.5, 0.5, 1),
+            scale 120ms;
+    }
+    .agent-body.clicking {
+        scale: 0.86;
+    }
+    /* A ring that spreads from the tip on each click. */
+    .agent-click {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        width: 24px;
+        height: 24px;
+        border: 1.5px solid var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+    }
+    .clicking .agent-click {
+        animation: click-ring 420ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .agent-arrow {
         display: block;
@@ -424,15 +658,13 @@
     .agent-say {
         margin: 0;
     }
-    .agent-card {
-        margin-top: 0.35rem;
+    .agent-card,
+    .agent-caption {
         width: max-content;
         max-width: min(16rem, calc(100vw - 3rem));
         padding: 0.6rem 0.75rem;
         border: 1px solid var(--color-ink-9);
         text-align: left;
-        pointer-events: auto;
-        border-radius: 0.15rem 0.6rem 0.6rem 0.6rem;
         background: color-mix(in oklab, var(--color-ink-3) 92%, transparent);
         backdrop-filter: blur(8px);
         color: var(--color-ink-16);
@@ -440,11 +672,77 @@
         line-height: 1.45;
         box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.6);
     }
-
+    .agent-card {
+        margin-top: 0.35rem;
+        pointer-events: auto;
+        border-radius: 0.15rem 0.6rem 0.6rem 0.6rem;
+    }
     .flip .agent-card {
         margin-left: auto;
         border-radius: 0.6rem 0.15rem 0.6rem 0.6rem;
     }
+
+    /* The agent's working steps, like a run log: newest at the bottom, older ones fade. */
+    .agent-steps {
+        display: grid;
+        justify-items: start;
+        gap: 2px;
+        margin: 0.3rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+        font-size: 0.6875rem;
+        line-height: 1.3;
+    }
+    .flip .agent-steps {
+        justify-items: end;
+    }
+    .agent-steps li {
+        max-width: 17rem;
+        padding: 0.2rem 0.45rem;
+        border-radius: 0.3rem;
+        border: 1px solid var(--color-ink-9);
+        background: var(--color-ink-3);
+        color: var(--color-ink-13);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        animation: step-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .agent-steps li.current {
+        color: var(--color-ink-17);
+    }
+    .agent-steps .verb {
+        color: var(--accent);
+        margin-right: 0.35rem;
+    }
+    .agent-steps li:not(.current) .verb {
+        color: var(--color-ink-12);
+    }
+
+    /* The answer hangs under the selection it is about. */
+    .agent-caption {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-left: 2px solid var(--accent);
+        border-radius: 0.2rem 0.6rem 0.6rem 0.6rem;
+        background: var(--color-ink-3);
+    }
+    .agent-caption > * {
+        animation: chips-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .agent-caption p {
+        margin: 0;
+    }
+    .agent-ran {
+        display: block;
+        margin-top: 0.4rem;
+        color: var(--color-ink-12);
+        font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+        font-size: 0.6875rem;
+    }
+
     .agent-chips {
         display: grid;
         gap: 1px;
@@ -499,7 +797,11 @@
         border: 1.5px solid var(--accent);
         border-radius: 0.6rem;
         background: color-mix(in oklab, var(--accent) 6%, transparent);
-        animation: marquee-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .agent-marquee.parent {
+        border-style: dashed;
+        border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+        background: transparent;
     }
     .corner {
         position: absolute;
@@ -559,21 +861,31 @@
             translate: 0 6px;
         }
     }
-    @keyframes marquee-in {
+    @keyframes step-in {
         from {
             opacity: 0;
-            scale: 0.97;
+            translate: 0 4px;
+        }
+    }
+    @keyframes click-ring {
+        from {
+            opacity: 0.9;
+            scale: 0.3;
+        }
+        to {
+            opacity: 0;
+            scale: 1.4;
         }
     }
     @media (prefers-reduced-motion: reduce) {
-        .agent,
-        .agent-chips,
         .agent-body {
             transition: none;
         }
         .agent-chips,
         .agent-menu,
-        .agent-marquee {
+        .agent-steps li,
+        .agent-caption > *,
+        .agent-click {
             animation: none;
         }
     }
