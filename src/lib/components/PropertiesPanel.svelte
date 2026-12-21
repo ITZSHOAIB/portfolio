@@ -2,9 +2,6 @@
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
     import Balloon from "$lib/doodles/Balloon.svelte";
-    import Orbit from "$lib/doodles/Orbit.svelte";
-    import PaperPlane from "$lib/doodles/PaperPlane.svelte";
-    import { onMount } from "svelte";
     import SparkleDoodle from "$lib/doodles/Sparkles.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
@@ -29,14 +26,6 @@
     } = $props();
 
     let nameHover = $state(false);
-
-    // Prototype switch for the panel's foot: ?doodle=plane (default), orbit or balloon.
-    // Read on the client, since the page is prerendered.
-    let doodle = $state("plane");
-    onMount(() => {
-        const pick = new URLSearchParams(location.search).get("doodle");
-        if (pick === "orbit" || pick === "balloon") doodle = pick;
-    });
 </script>
 
 <aside
@@ -158,14 +147,8 @@
 
     <!-- The empty foot of the panel on wide screens. Collapses to nothing when the panel
          is too short to have spare room. -->
-    <div class="plane-zone hidden min-h-0 flex-1 items-end px-6 pt-4 pb-7 lg:flex xl:px-8">
-        {#if doodle === "orbit"}
-            <Orbit />
-        {:else if doodle === "balloon"}
-            <Balloon />
-        {:else}
-            <PaperPlane />
-        {/if}
+    <div class="doodle-zone hidden min-h-0 flex-1 items-end px-6 pt-4 pb-7 lg:flex xl:px-8">
+        <Balloon />
     </div>
 </aside>
 
@@ -214,8 +197,8 @@
     }
     /* While the panel is being generated its foot grows and shrinks; keep it unseen until
        the plane can draw in. */
-    :global(html.agent-streaming) .plane-zone,
-    :global(.panel:has(> section[aria-busy])) .plane-zone {
+    :global(html.agent-streaming) .doodle-zone,
+    :global(.panel:has(> section[aria-busy])) .doodle-zone {
         visibility: hidden;
     }
     .dot {
