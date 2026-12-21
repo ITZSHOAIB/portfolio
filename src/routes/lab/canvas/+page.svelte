@@ -29,15 +29,20 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
         if (!document.documentElement.classList.contains("agent-streaming")) return;
         sessionStorage.setItem("agent-intro", "seen");
         const all = (selector: string) => [...document.querySelectorAll(selector)];
-        const text = (el: Element, step?: [string, string]) => ({ kind: "text" as const, el, step });
-        const block = (el: Element, step?: [string, string]) => ({ kind: "block" as const, el, step });
-        const workHeading = all("#work > div:first-child :is(p, h2)");
+        // Prose streams word by word (gap = ms per word); structured parts render whole
+        // (gap = ms before the next part starts).
+        const text = (el: Element, gap: number, step?: [string, string]) => ({ kind: "text" as const, el, gap, step });
+        const block = (el: Element, gap: number, step?: [string, string]) => ({ kind: "block" as const, el, gap, step });
+        const [eyebrow, ...workProse] = all("#work > div:first-child :is(p, h2)");
         streamIntro([
-            ...all(".panel section > div:first-child img").map((el) => block(el, ["stream", "profile"])),
-            ...all("#intro-title, .panel section > p, .panel .group-label, .panel dl.rows > div").map((el) => text(el)),
-            ...all(".panel section > div:not(:first-child)").map((el) => block(el)),
-            ...workHeading.map((el, i) => text(el, i === 0 ? ["stream", "#work"] : undefined)),
-            ...all("#work article").map((el, i) => block(el, i === 0 ? ["render", "selected work"] : undefined)),
+            ...all(".panel section > div:first-child img").map((el) => block(el, 160, ["write", "profile"])),
+            ...all("#intro-title").map((el) => text(el, 120)),
+            ...all(".panel section > p").map((el) => text(el, 60)),
+            ...all(".panel .group-label, .panel dl.rows > div").map((el) => block(el, 80)),
+            ...all(".panel section > div:not(:first-child)").map((el) => block(el, 110)),
+            ...(eyebrow ? [block(eyebrow, 140, ["write", "selected work"])] : []),
+            ...workProse.map((el, i) => text(el, i === 0 ? 75 : 38)),
+            ...all("#work > div:last-child > *").map((el, i) => block(el, 220, i === 0 ? ["render", "cards"] : undefined)),
         ]);
     });
 </script>
@@ -223,28 +228,26 @@ d.classList.add("agent-streaming");setTimeout(function(){d.classList.remove("age
 
     /* The streamed first screen. Before the script splits the text, the parts it will
        stream are hidden; after that only the tokens not yet streamed are. */
-    :global(html.agent-streaming) .canvas :global(:is(.panel section img, #intro-title, .panel section > :not(:first-child), #work > div:first-child, #work article)) {
+    :global(html.agent-streaming) .canvas :global(:is(.panel section img, #intro-title, .panel section > :not(:first-child), #work > div:first-child, #work > div:last-child > *)) {
         opacity: 0;
     }
+    /* Each word and part waits for its own delay (--d), then eases in. Only opacity and
+       translate move, which the compositor handles; a blur here stalled frames for 200ms. */
     .canvas :global(.tok) {
-        opacity: 0;
-        transition: opacity 160ms;
+        animation: word-in 520ms cubic-bezier(0.25, 0.8, 0.3, 1) var(--d, 0ms) both;
     }
-    .canvas :global(.tok.on) {
-        opacity: 1;
+    .canvas :global([data-render]) {
+        animation: render-in 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
     }
-    .canvas :global([data-render="pending"]) {
-        opacity: 0;
-    }
-    .canvas :global([data-render="on"]) {
-        animation: render-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    @keyframes word-in {
+        from {
+            opacity: 0;
+        }
     }
     @keyframes render-in {
         from {
             opacity: 0;
-            translate: 0 6px;
-            outline: 1.5px solid var(--accent);
-            outline-offset: 3px;
+            translate: 0 10px;
         }
     }
 

@@ -1,23 +1,32 @@
-// Plays the first screen in as if an agent were streaming it. The page is already fully
-// rendered; this only reveals it. Text is split into token-sized spans that keep their
-// space, so nothing moves while it streams, and every change is undone at the end.
+// Plays the first screen in as if an agent were writing it. The page is already fully
+// rendered; this only reveals it. Prose streams word by word; structured parts (photo,
+// labels, rows, buttons, cards) render in whole, the way UI arrives from a model. Every
+// reveal is a CSS animation with a precomputed delay, so the browser keeps it smooth, and
+// every change to the DOM is undone at the end.
 
 export type IntroStep =
     | { type: "step"; verb: string; text: string }
     | { type: "at"; x: number; y: number }
     | { type: "done" };
 
-type Item = { kind: "text" | "block"; el: Element; step?: [string, string] };
+export type Item = {
+    kind: "text" | "block";
+    el: Element;
+    step?: [string, string];
+    /** ms between words (text) or after the block starts (block). */
+    gap?: number;
+};
+
+type Beat = { at: number; el: Element; kind: "word" | "block" };
 
 const emit = (detail: IntroStep) => dispatchEvent(new CustomEvent<IntroStep>("agent-intro", { detail }));
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// Roughly the size of model tokens: words, with long ones cut into pieces of up to 5 characters.
-const tokenize = (text: string) => text.match(/\s*\S{1,5}|\s+$/g) ?? [text];
+const WORD_MS = 560;
+const BLOCK_MS = 640;
 
-function splitText(el: Element) {
+function splitWords(el: Element) {
     const restore: (() => void)[] = [];
-    const spans: HTMLSpanElement[] = [];
+    const words: HTMLSpanElement[] = [];
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes: Text[] = [];
     while (walker.nextNode()) {
@@ -26,16 +35,15 @@ function splitText(el: Element) {
     }
     for (const node of nodes) {
         const text = node.data;
-        // One wrapper per text node, so flex parents (labels with a gap) still see one item.
+        // One wrapper per text node, so flex parents still see a single item.
         const run = document.createElement("span");
-        const made = tokenize(text).map((token) => {
+        for (const word of text.match(/\s*\S+|\s+$/g) ?? [text]) {
             const span = document.createElement("span");
             span.className = "tok";
-            span.textContent = token;
-            return run.appendChild(span);
-        });
+            span.textContent = word;
+            words.push(run.appendChild(span));
+        }
         node.parentNode!.insertBefore(run, node);
-        spans.push(...made);
         // Keep the original text node, so the framework's reference to it stays valid.
         node.data = "";
         restore.push(() => {
@@ -43,52 +51,81 @@ function splitText(el: Element) {
             node.data = text;
         });
     }
-    return { spans, restore: () => restore.forEach((r) => r()) };
+    return { words, restore: () => restore.forEach((r) => r()) };
 }
 
-export async function streamIntro(items: Item[]) {
+export function streamIntro(items: Item[]) {
     const visible = items.filter((item) => item.el.getBoundingClientRect().top < innerHeight);
-    const prepared = visible.map((item) => {
-        if (item.kind === "text") return { ...item, ...splitText(item.el) };
-        item.el.setAttribute("data-render", "pending");
-        return { ...item, spans: [] as HTMLSpanElement[], restore: () => item.el.removeAttribute("data-render") };
-    });
-    // Everything is split, so the containers can show: only the tokens are hidden now.
-    document.documentElement.classList.remove("agent-streaming");
+    const beats: Beat[] = [];
+    const steps: { at: number; step: [string, string] }[] = [];
+    const restores: (() => void)[] = [];
+    let t = 0;
 
-    let skipped = false;
-    const skip = () => (skipped = true);
-    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
-    events.forEach((e) => addEventListener(e, skip, { once: true, passive: true }));
-
-    for (const item of prepared) {
-        if (skipped) break;
-        if (item.step) emit({ type: "step", verb: item.step[0], text: item.step[1] });
+    for (const item of visible) {
+        if (item.step) steps.push({ at: t, step: item.step });
         if (item.kind === "block") {
-            item.el.setAttribute("data-render", "on");
-            const r = item.el.getBoundingClientRect();
-            emit({ type: "at", x: r.right + scrollX - 6, y: r.top + scrollY + Math.min(r.height, 40) });
-            await sleep(90);
+            const el = item.el as HTMLElement;
+            el.dataset.render = "";
+            el.style.setProperty("--d", `${t}ms`);
+            restores.push(() => {
+                delete el.dataset.render;
+                el.style.removeProperty("--d");
+            });
+            beats.push({ at: t, el, kind: "block" });
+            t += item.gap ?? 90;
             continue;
         }
-        // Model-like pacing: a few tokens at a time, at a slightly uneven rate.
-        for (let i = 0; i < item.spans.length && !skipped; ) {
-            const n = 3 + Math.floor(Math.random() * 3);
-            for (const span of item.spans.slice(i, i + n)) span.classList.add("on");
-            i += n;
-            const last = item.spans[Math.min(i, item.spans.length) - 1].getBoundingClientRect();
-            emit({ type: "at", x: last.right + scrollX + 2, y: last.top + scrollY + last.height * 0.55 });
-            await sleep(16 + Math.random() * 14);
+        const { words, restore } = splitWords(item.el);
+        restores.push(restore);
+        for (const word of words) {
+            word.style.setProperty("--d", `${t}ms`);
+            beats.push({ at: t, el: word, kind: "word" });
+            t += item.gap ?? 45;
         }
+        t += 80; // a breath between paragraphs
     }
+    const end = (beats.at(-1)?.at ?? 0) + Math.max(WORD_MS, BLOCK_MS);
 
-    // Finished or skipped: show everything and put the DOM back exactly as it was.
-    for (const item of prepared) {
-        item.spans.forEach((s) => s.classList.add("on"));
-        if (item.kind === "block") item.el.setAttribute("data-render", "on");
-    }
-    await sleep(skipped ? 0 : 260);
-    prepared.forEach((item) => item.restore());
-    events.forEach((e) => removeEventListener(e, skip));
-    emit({ type: "done" });
+    // Everything is prepared, so the containers can show; the animations take it from here.
+    document.documentElement.classList.remove("agent-streaming");
+
+    let finished = false;
+    let raf = 0;
+    let beat = -1;
+    let stepIndex = -1;
+    const t0 = performance.now();
+
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        cancelAnimationFrame(raf);
+        restores.forEach((r) => r());
+        events.forEach((e) => removeEventListener(e, finish));
+        emit({ type: "done" });
+    };
+
+    // The cursor follows the newest word or block as it appears.
+    const frame = (now: number) => {
+        const elapsed = now - t0;
+        while (stepIndex + 1 < steps.length && steps[stepIndex + 1].at <= elapsed) {
+            const [verb, text] = steps[++stepIndex].step;
+            emit({ type: "step", verb, text });
+        }
+        let next = beat;
+        while (next + 1 < beats.length && beats[next + 1].at <= elapsed) next++;
+        if (next !== beat && next >= 0) {
+            beat = next;
+            const { el, kind } = beats[beat];
+            const r = el.getBoundingClientRect();
+            if (kind === "word") emit({ type: "at", x: r.right + scrollX + 3, y: r.bottom + scrollY - r.height * 0.25 });
+            else emit({ type: "at", x: r.right + scrollX - 10, y: r.top + scrollY + Math.min(r.height * 0.5, 36) });
+        }
+        if (elapsed >= end) finish();
+        else raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    // Any input shows everything at once.
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    events.forEach((e) => addEventListener(e, finish, { once: true, passive: true }));
 }
