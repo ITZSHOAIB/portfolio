@@ -117,12 +117,16 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
         caret.classList.add("gone");
         setTimeout(() => caret.remove(), 220);
         events.forEach((e) => removeEventListener(e, finish));
+        document.removeEventListener("visibilitychange", onHide);
         clearTimeout(failsafe);
         onDone();
     };
-    // Any input shows everything at once; so does a stuck run.
+    // Any input shows everything at once; so does a stuck run, or leaving the tab (timers
+    // are throttled in the background, so it would crawl on return).
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     events.forEach((e) => addEventListener(e, finish, { once: true, passive: true }));
+    const onHide = () => document.visibilityState === "hidden" && finish();
+    document.addEventListener("visibilitychange", onHide);
     const failsafe = setTimeout(finish, 15000);
 
     (async () => {
@@ -132,7 +136,7 @@ export function generateIntro(roots: Element[], tail: Element[], onDone: () => v
             placeInside(first.el);
             first.el.setAttribute("data-gen", "");
         }
-        await sleep(600); // time to first token: the dot waits where the answer will start
+        await sleep(300); // time to first token: the dot waits where the answer will start
 
         for (const op of ops) {
             if (finished) return;
