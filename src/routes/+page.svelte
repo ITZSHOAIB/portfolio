@@ -282,7 +282,7 @@
                     <!-- Room for the agent's dock, which sits here on narrow screens: an
                          invisible copy of it, so the space always matches. -->
                     <span
-                        class="invisible inline-flex h-9 items-center gap-[0.45rem] rounded-full border px-[0.8rem] text-sm font-[650]"
+                        class="invisible inline-flex h-8 items-center gap-[0.45rem] rounded-md border px-[0.7rem] text-sm font-[550]"
                         aria-hidden="true"><span class="w-3"></span>Ask the agent</span
                     >
                 {/if}

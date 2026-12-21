@@ -1240,11 +1240,30 @@
        free for it), and its menu drops down under the header instead of rising. */
     @media (max-width: 63.99rem) {
         .agent-dock {
-            top: 0.875rem;
+            top: 1rem;
             right: 1rem;
             bottom: auto;
             z-index: 45;
             flex-direction: column-reverse;
+        }
+        /* In the header it is one of the site's own controls: the theme button's height
+           and corners, medium weight, no float shadow. The blue cursor stays its mark. */
+        .agent-launch {
+            height: 2rem;
+            padding: 0 0.7rem;
+            border-radius: 0.375rem;
+            border-color: var(--color-ink-9);
+            background: transparent;
+            box-shadow: none;
+            backdrop-filter: none;
+            font-weight: 550;
+        }
+        .agent-launch:hover,
+        .agent-launch[aria-expanded="true"] {
+            background: var(--color-control);
+        }
+        .agent-launch svg {
+            fill: var(--accent-ink);
         }
         /* One solid dropdown panel, not a column of floating pills over the page. */
         .agent-dock .agent-menu {
@@ -1272,13 +1291,6 @@
             margin-top: 0.25rem;
             border-top: 1px solid var(--color-ink-9);
             border-radius: 0 0 0.5rem 0.5rem;
-        }
-        .agent-launch {
-            height: 2.25rem;
-            padding: 0 0.8rem;
-            box-shadow: none;
-            backdrop-filter: none;
-            background: var(--color-control);
         }
     }
 </style>

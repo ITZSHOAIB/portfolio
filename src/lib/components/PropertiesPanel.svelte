@@ -2,7 +2,6 @@
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
     import Balloon from "$lib/doodles/Balloon.svelte";
-    import SparkleDoodle from "$lib/doodles/Sparkles.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
     import type { Profile } from "$lib/types/portfolio";
@@ -25,7 +24,6 @@
         hasBlog?: boolean;
     } = $props();
 
-    let nameHover = $state(false);
 </script>
 
 <aside
@@ -58,17 +56,13 @@
                 src={site.profileImage.path}
                 alt={`Portrait of ${profile.name}`}
             />
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <!-- The sparkles sit in the wrapper's own right padding, so a long name (or a
-                 narrow phone) wraps the name instead of pushing them off the screen. -->
-            <div class="relative min-w-0 pr-9" onpointerenter={() => (nameHover = true)} onpointerleave={() => (nameHover = false)}>
+            <div class="min-w-0">
                 <h1
                     id="intro-title"
                     class="text-[2.5rem] font-semibold leading-[0.92] tracking-tight min-[360px]:text-5xl xl:text-6xl short:text-5xl"
                 >
                     {profile.name}
                 </h1>
-                <SparkleDoodle hover={nameHover} class="absolute -top-5 right-0 size-11" />
             </div>
         </div>
         <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
