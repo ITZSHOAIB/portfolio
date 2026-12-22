@@ -20,12 +20,13 @@ test("the board fits every section, in order, without overlaps", () => {
   }
 });
 
-test("two rows on a wide screen, columns where rows would be tiny", () => {
+test("columns of two on a wide screen, split otherwise where that would be tiny", () => {
   const opts = { gap: 24, label: 28, max: 0.62 };
   const wide = layOut([1120, 1283, 1354, 773, 951].map((h) => ({ w: 961, h })), { w: 950, h: 770 }, opts);
-  assert.equal(wide.rows, true);
-  assert.equal(new Set(wide.tiles.map((t) => t.y)).size, 2);
-  assert.equal(layOut([1830, 2126, 2860, 1313, 1583].map((h) => ({ w: 371, h })), { w: 370, h: 700 }, { ...opts, gap: 8 }).rows, false);
+  assert.equal(wide.pairs, true);
+  const [work, experience, projects, skills, blog] = wide.tiles.map((t) => t.x);
+  assert.ok(work === experience && experience < projects && projects === skills && skills < blog);
+  assert.equal(layOut([1830, 2126, 2860, 1313, 1583].map((h) => ({ w: 371, h })), { w: 370, h: 700 }, { ...opts, gap: 8 }).pairs, false);
 });
 
 const pieces: Pieces = {
