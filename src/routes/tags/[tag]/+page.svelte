@@ -9,11 +9,21 @@
   const description = $derived(
     `${data.posts.length} ${data.posts.length === 1 ? "post" : "posts"} tagged ${data.tag} by ${data.site.name}.`,
   );
+  // Search results have room for about 155 characters, so there it also names the latest posts.
+  const searchDescription = $derived.by(() => {
+    let text = description;
+    for (const { title } of data.posts) {
+      const next = `${text} ${title}${/[.!?]$/.test(title) ? "" : "."}`;
+      if (next.length > 155) break;
+      text = next;
+    }
+    return text;
+  });
 </script>
 
 <Seo
   title={`${data.tag} posts`}
-  {description}
+  description={searchDescription}
   path={`/tags/${data.slug}`}
   noindex={data.posts.length < 2}
 />

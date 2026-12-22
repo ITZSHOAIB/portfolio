@@ -42,6 +42,8 @@ export const copy = {
   },
   // The title of /blog; *words between stars* are handwritten. Delete it for a plain "Blog".
   blogHeading: "What I *learn* shipping *agents.*",
+  // The browser tab and search result title of /blog; the site name is appended. Delete it for a plain "Blog".
+  blogTitle: "Blog on AI agents and software factories",
   // Used on /blog and in its structured data. The site name is appended: "... by <name>."
   blogDescription:
     "Notes on AI agents, multi-agent workflows, and scalable software systems",

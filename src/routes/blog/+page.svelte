@@ -70,7 +70,7 @@
 </script>
 
 <Seo
-  title="Blog"
+  title={(copy as { blogTitle?: string }).blogTitle ?? "Blog"}
   {description}
   path="/blog"
   noindex={data.posts.length === 0}
