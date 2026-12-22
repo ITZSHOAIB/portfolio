@@ -352,7 +352,7 @@
                 <CanvasButton icon open={zoomedOut} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
                 <ThemeMenu />
                 {#if data.site.features.agent}
-                    <AgentLaunch label="Ask the agent" onOpen={() => agentCursor?.open()} />
+                    <AgentLaunch label="Ask" rest="the agent" onOpen={() => agentCursor?.open()} />
                 {/if}
                 {#if headerAskAi}
                     <button

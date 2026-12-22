@@ -20,6 +20,12 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024]]) {
         expect((await header.boundingBox())!.height).toBe(before);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }
+      // With a wider font than this one, too.
+      const wide = await page.addStyleTag({ content: "header[data-page-bar] * { letter-spacing: 0.06em !important; }" });
+      await page.evaluate(() => document.getElementById("work")!.scrollIntoView({ behavior: "instant" }));
+      await expect(reading).toHaveText("Selected work");
+      expect(await reading.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await wide.evaluate((el) => (el as Element).remove());
       const { violations } = await new AxeBuilder({ page }).include("header[data-page-bar]").analyze();
       expect(violations.map((v) => v.id)).toEqual([]);
 

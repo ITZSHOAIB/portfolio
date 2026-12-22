@@ -6,9 +6,10 @@
     // Opens the search from a page's header, with the key that does the same.
 </script>
 
-<button type="button" class="site-search" aria-label="Search the site" aria-haspopup="dialog" onclick={search}>
+<button type="button" class="site-search" aria-haspopup="dialog" onclick={search}>
     <Search size={16} strokeWidth={2} aria-hidden="true" />
-    <span class="end"><SearchKeys /></span>
+    <span class="sr-only">Search the site</span>
+    <span class="end" aria-hidden="true"><SearchKeys /></span>
 </button>
 
 <style>

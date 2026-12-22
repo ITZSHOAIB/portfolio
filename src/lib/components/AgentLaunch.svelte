@@ -4,12 +4,12 @@
 
     // What opens the agent's command bar: a search field at the top of the canvas on wide
     // screens, a button in the header on narrow ones. The agent's cursor leaves from its icon.
-    let { label, field = false, onOpen }: { label: string; field?: boolean; onOpen: () => void } = $props();
+    let { label, rest = "", field = false, onOpen }: { label: string; /** The end of the label, which the narrowest phones have no room to show. */ rest?: string; field?: boolean; onOpen: () => void } = $props();
 </script>
 
 <button type="button" class="agent-launch" class:field aria-haspopup="dialog" onclick={onOpen}>
     <Search size={15} strokeWidth={1.9} aria-hidden="true" />
-    <span>{label}</span>
+    <span>{label}{#if rest}<span class="max-[359px]:sr-only">{` ${rest}`}</span>{/if}</span>
     {#if field}<span class="end"><SearchKeys /></span>{/if}
 </button>
 
