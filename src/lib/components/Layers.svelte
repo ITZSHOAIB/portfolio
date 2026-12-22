@@ -3,14 +3,14 @@
     import { keys } from "$lib/shortcuts.svelte";
     import Key from "./Key.svelte";
 
-    // The page's sections as a design tool's layers list: each a frame with its child count,
+    // The page's sections as a design tool's layers list: each a frame,
     // the one being read marked, and a click to jump there. It is the page's navigation on
     // wide screens, where the panel stays on screen.
     let {
         layers,
         control,
     }: {
-        layers: { id: string; label: string; count?: number }[];
+        layers: { id: string; label: string }[];
         /** Sits at the end of the heading row. */
         control?: Snippet;
     } = $props();
@@ -53,7 +53,7 @@
         <h2 id="layers-title">Layers</h2>
         {#if control}<span class="control">{@render control()}</span>{/if}
     </div>
-    <ul class:keyed={keys.on}>
+    <ul>
         {#each layers as layer, i (layer.id)}
             <li>
                 <a href={`#${layer.id}`} aria-current={current === layer.id ? "location" : undefined}>
@@ -62,10 +62,7 @@
                         <path d="M4 1v10M8 1v10M1 4h10M1 8h10" />
                     </svg>
                     <span class="name">{layer.label}</span>
-                    <span class="end">
-                        {#if layer.count}<span class="count">{layer.count}</span>{/if}
-                        <span class="key"><Key of={String(i + 1)} /></span>
-                    </span>
+                    <Key of={String(i + 1)} />
                 </a>
             </li>
         {/each}
@@ -108,7 +105,7 @@
         align-items: center;
         gap: 0.6rem;
         min-height: 1.75rem;
-        padding: 0 0.6rem;
+        padding: 0 0.3rem 0 0.6rem;
         margin: 0 -0.6rem;
         border-radius: 0.375rem;
         font-size: 0.875rem;
@@ -146,35 +143,6 @@
         flex: 1;
         min-width: 0;
     }
-    /* The counts give way to the keys while the list is being used. */
-    .end {
-        display: grid;
-        justify-items: end;
-        align-items: center;
-    }
-    .end > * {
-        grid-area: 1 / 1;
-        transition: opacity 140ms;
-    }
-    .key {
-        display: grid;
-        margin-right: -0.2rem;
-        opacity: 0;
-    }
-    .keyed:has(a:focus-visible) .key {
-        opacity: 1;
-    }
-    .keyed:has(a:focus-visible) .count {
-        opacity: 0;
-    }
-    @media (hover: hover) {
-        .keyed:hover .key {
-            opacity: 1;
-        }
-        .keyed:hover .count {
-            opacity: 0;
-        }
-    }
     .hint button {
         display: flex;
         min-height: 1.75rem;
@@ -203,18 +171,5 @@
         .hint {
             display: none;
         }
-        .keyed:has(a:focus-visible) .count {
-            opacity: 1;
-        }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .end > * {
-            transition: none;
-        }
-    }
-    .count {
-        font-family: var(--mono);
-        font-size: 0.75rem;
-        color: var(--color-ink-13);
     }
 </style>

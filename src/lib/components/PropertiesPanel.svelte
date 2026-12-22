@@ -29,7 +29,7 @@
         /** The canvas button, beside the layers. */
         view?: Snippet;
         profile: Profile;
-        layers?: { id: string; label: string; count?: number }[];
+        layers?: { id: string; label: string }[];
         onAskAi?: () => void;
         experienceText: string;
         openToWorkText?: string;

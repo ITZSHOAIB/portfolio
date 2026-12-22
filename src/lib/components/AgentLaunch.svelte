@@ -1,22 +1,16 @@
 <script lang="ts">
-    import { onMount } from "svelte";
     import { Search } from "@lucide/svelte";
-    import { isMac } from "$lib/shortcuts.svelte";
+    import SearchKeys from "./SearchKeys.svelte";
 
     // What opens the agent's command bar: a search field at the top of the canvas on wide
     // screens, a button in the header on narrow ones. The agent's cursor leaves from its icon.
     let { label, field = false, onOpen }: { label: string; field?: boolean; onOpen: () => void } = $props();
-
-    let mac = $state(false);
-    onMount(() => {
-        mac = isMac();
-    });
 </script>
 
 <button type="button" class="agent-launch" class:field aria-haspopup="dialog" onclick={onOpen}>
     <Search size={15} strokeWidth={1.9} aria-hidden="true" />
     <span>{label}</span>
-    {#if field}<kbd aria-hidden="true">{mac ? "⌘K" : "Ctrl K"}</kbd>{/if}
+    {#if field}<span class="end"><SearchKeys /></span>{/if}
 </button>
 
 <style>
@@ -58,13 +52,8 @@
         color: var(--color-ink-14);
         font-weight: 450;
     }
-    kbd {
-        min-width: 3.1rem;
+    .end {
+        display: flex;
         margin-left: auto;
-        padding: 0.1rem 0.4rem;
-        color: var(--color-ink-14);
-        font-family: inherit;
-        font-size: 0.75rem;
-        text-align: center;
     }
 </style>

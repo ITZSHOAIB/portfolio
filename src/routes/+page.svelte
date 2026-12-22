@@ -48,17 +48,8 @@
         const text = extra(copy[id], "note");
         return text ? [{ id, text }] : [];
     });
-    // The sections as layers in the panel, each with how much it holds.
-    const counts = $derived({
-        work: data.selectedWork.length,
-        experience: data.experience.length,
-        projects: data.projects.length,
-        skills: data.skillSummary.total,
-        blog: data.blog.posts.length,
-    });
-    const layers = $derived([
-        ...SECTIONS.filter((s) => s.id !== "blog" || data.blog.enabled).map((s) => ({ ...s, count: counts[s.id] })),
-    ]);
+    // The sections as layers in the panel.
+    const layers = $derived(SECTIONS.filter((s) => s.id !== "blog" || data.blog.enabled));
 
     // What the search and the sidebar draw on.
     const onPage = $derived({

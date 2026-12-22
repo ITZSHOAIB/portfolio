@@ -119,7 +119,7 @@
             name: "Everywhere",
             rows: [
                 ...(site.features.agent
-                    ? [{ does: "Search", keys: [mac ? "⌘ K" : "Ctrl K"], always: true }, { does: "Search, the short way", keys: ["/"] }]
+                    ? [{ does: "Search", keys: [mac ? "⌘" : "Ctrl", "K"], always: true }, { does: "Search, the short way", keys: ["/"] }]
                     : []),
                 { does: "Go to a section of the home page", keys: ["1", "–", String(sections.length)] },
                 { does: "This list", keys: ["?"] },

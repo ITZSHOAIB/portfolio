@@ -16,7 +16,7 @@
         over = $bindable(null),
         onLeavePage,
     }: {
-        sections: { id: string; label: string; count?: number }[];
+        sections: { id: string; label: string }[];
         /** The canvas is showing. */
         out?: boolean;
         /** The data-card of the card under the pointer. */
@@ -30,7 +30,6 @@
     type Piece = {
         id: string;
         label: string;
-        count?: number;
         el: HTMLElement;
         offset: number;
         /** Its place in the document. */
@@ -545,7 +544,7 @@
                 onfocus={(e) => onFocus(e, p)}
             >
                 <span class="name"
-                    >{p.label}{#if p.count}<span class="n">{p.count}</span>{/if}</span
+                    >{p.label}</span
                 >
             </button>
         {/each}
@@ -628,11 +627,6 @@
     }
     .tile:hover .name {
         color: var(--accent-ink);
-    }
-    .n {
-        color: var(--color-ink-13);
-        font-size: 0.75rem;
-        font-weight: 400;
     }
     .over {
         position: absolute;

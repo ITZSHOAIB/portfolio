@@ -51,14 +51,14 @@ test("what is typed while the search loads is kept", async ({ page }) => {
 test("a Mac uses ⌘, and says so", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "platform", { get: () => "MacIntel" }));
   await open(page, "/");
-  await expect(page.locator(".agent-launch kbd")).toHaveText("⌘K");
+  await expect(page.locator(".agent-launch kbd")).toHaveText(["⌘", "K"]);
   await page.keyboard.press("Control+k");
   await expect(bar(page)).toHaveCount(0);
   await page.keyboard.press("Meta+k");
   await expect(bar(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await open(page, "/blog");
-  await expect(page.locator(".site-search kbd")).toHaveText("⌘K");
+  await expect(page.locator(".site-search kbd")).toHaveText(["⌘", "K"]);
 });
 
 test("from the blog, a result is shown on the home page and a post opens", async ({ page }) => {
@@ -115,21 +115,15 @@ test("J and K go through the posts, then from post to post", async ({ page }) =>
 
 test("the keys are shown on what they do, until they are turned off", async ({ page }) => {
   await open(page, "/");
-  const caps = page.locator(".panel .key kbd");
   await expect(page.locator(".view:visible kbd")).toHaveText("C");
-  await expect(page.locator(".key").first()).toHaveCSS("opacity", "0");
-  await page.locator(".panel nav a").nth(1).hover();
-  await expect(page.locator(".key").first()).toHaveCSS("opacity", "1");
-  await expect(page.locator(".count").first()).toHaveCSS("opacity", "0");
-  await expect(caps).toHaveText(["1", "2", "3", "4", "5"].slice(0, await caps.count()));
+  const layers = page.locator(".panel nav a");
+  await expect(layers.locator("kbd")).toHaveText(["1", "2", "3", "4", "5"].slice(0, await layers.count()));
   const { violations } = await new AxeBuilder({ page }).include(".panel").analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
   await page.getByRole("button", { name: "Press ? for shortcuts" }).click();
   await page.getByRole("switch").click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".panel kbd, .hint")).toHaveCount(0);
-  await page.locator(".panel nav a").nth(1).hover();
-  await expect(page.locator(".count").first()).toHaveCSS("opacity", "1");
 });
 
 test.describe("by touch", () => {
