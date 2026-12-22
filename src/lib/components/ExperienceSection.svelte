@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ArrowUpRight } from "@lucide/svelte";
   import { copy } from "$content/copy";
+  import InspectButton from "$lib/components/InspectButton.svelte";
   import SectionHeading from "$lib/components/SectionHeading.svelte";
   import type { ExperienceItem } from "$lib/types/portfolio";
 
@@ -15,7 +16,8 @@
 
   <ol class="timeline">
     {#each experience as item, index}
-      <li class="role" class:now={index === 0}>
+      <li class="role" class:now={index === 0} data-card={`role:${item.company}`}>
+        <InspectButton card={{ kind: "role", title: item.company }} top="0" right="0" />
         <span class="dot" aria-hidden="true"></span>
         <p class="font-mono text-xs text-ink-13">{item.period}</p>
         <h3 class="mt-1 text-lg font-semibold tracking-tight text-ink-17 sm:text-xl">

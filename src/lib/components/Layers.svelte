@@ -1,10 +1,17 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onMount, type Snippet } from "svelte";
 
     // The page's sections as a design tool's layers list: each a frame with its child count,
     // the one being read marked, and a click to jump there. It is the page's navigation on
     // wide screens, where the panel stays on screen.
-    let { layers }: { layers: { id: string; label: string; count?: number }[] } = $props();
+    let {
+        layers,
+        control,
+    }: {
+        layers: { id: string; label: string; count?: number }[];
+        /** Sits at the end of the heading row. */
+        control?: Snippet;
+    } = $props();
 
     // Before the page has scrolled (and on the server) the first section is the one in view.
     let reading = $state<string>();
@@ -16,6 +23,8 @@
         // read; at the very bottom, the last one is.
         const update = () => {
             frame = 0;
+            // Zoomed out to the board, nothing is being read.
+            if (document.documentElement.classList.contains("boarding")) return;
             const line = innerHeight / 3;
             let at: string | undefined = layers[0]?.id;
             for (const { id } of layers) {
@@ -38,7 +47,10 @@
 </script>
 
 <nav aria-labelledby="layers-title">
-    <h2 id="layers-title" class="group-label">Layers</h2>
+    <div class="group-label">
+        <h2 id="layers-title">Layers</h2>
+        {#if control}<span class="control">{@render control()}</span>{/if}
+    </div>
     <ul>
         {#each layers as layer (layer.id)}
             <li>
@@ -56,6 +68,12 @@
 </nav>
 
 <style>
+    h2 {
+        font: inherit;
+    }
+    .control {
+        margin: -0.4rem 0 -0.4rem auto;
+    }
     ul {
         display: grid;
         gap: 0.125rem;

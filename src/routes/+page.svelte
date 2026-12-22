@@ -5,6 +5,10 @@
     import AgentLaunch from "$lib/components/AgentLaunch.svelte";
     import AgentCursor from "$lib/components/AgentCursor.svelte";
     import AskAiDialog from "$lib/components/AskAiDialog.svelte";
+    import Board from "$lib/components/Board.svelte";
+    import ZoomButton from "$lib/components/ZoomButton.svelte";
+    import { cardId, inspect, type Card } from "$lib/content/connections";
+    import { inspecting } from "$lib/inspect.svelte";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
     import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
@@ -49,6 +53,33 @@
         { id: "skills", label: "Skills", count: data.skillSummary.total },
         ...(data.blog.enabled ? [{ id: "blog", label: "Blog", count: data.blog.posts.length }] : []),
     ]);
+
+    // What the search and the sidebar draw on.
+    const onPage = $derived({
+        work: data.selectedWork,
+        experience: data.experience,
+        projects: data.projects,
+        skillGroups: data.skillSummary.groups,
+        posts: data.blog.posts,
+        postsOnPage: LATEST_POSTS,
+    });
+    let board = $state<Board>();
+    let zoomedOut = $state(false);
+    let percent = $state(100);
+    const shownCard = $derived(inspecting.over ?? inspecting.picked);
+    const inspection = $derived(shownCard ? inspect(shownCard, onPage) : null);
+    function go(card: Card, why: string) {
+        if (agentCursor) return agentCursor.show(card, why);
+        inspecting.picked = card;
+        document.querySelector(`[data-card="${CSS.escape(cardId(card))}"]`)?.scrollIntoView({ block: "center" });
+    }
+    // From the board, a section's link flies there.
+    function onPanelClick(e: MouseEvent) {
+        const id = (e.target as Element).closest?.('a[href^="#"]')?.getAttribute("href")?.slice(1);
+        if (!zoomedOut || !id) return;
+        e.preventDefault();
+        void (id === "top" ? board?.back() : board?.flyTo(id));
+    }
 
     const canonicalUrl = $derived(`${data.site.url}/`);
     const socialImageUrl = $derived(`${data.site.url}${data.site.image.path}`);
@@ -275,6 +306,17 @@
     {/if}
 </svelte:head>
 
+<svelte:window
+    onclickcapture={onPanelClick}
+    onkeydown={(e) => {
+        if (e.key === "Escape" && !document.querySelector("dialog[open]")) inspecting.picked = null;
+    }}
+/>
+
+{#snippet zoom()}
+    <ZoomButton out={zoomedOut} {percent} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
+{/snippet}
+
 <!-- The sidebar is a properties panel and the content column a canvas of named frames;
      hovering a card draws the same outline the agent uses when it selects something. -->
 <div class="home min-h-screen bg-page text-ink-17">
@@ -283,12 +325,13 @@
         data-page-bar
     >
         <div
-            class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4"
+            class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-1 px-4"
         >
-            <a class="font-semibold tracking-tight" href="#top"
+            <a class="whitespace-nowrap font-semibold tracking-tight" href="#top"
                 >{data.profile.name}</a
             >
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 min-[360px]:gap-2.5">
+                <ZoomButton icon out={zoomedOut} {percent} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
                 <ThemeMenu />
                 {#if data.site.features.agent}
                     <AgentLaunch label="Ask the agent" onOpen={() => agentCursor?.open()} />
@@ -319,9 +362,13 @@
             hasBlog={data.blog.enabled}
             {openToWorkText}
             {layers}
+            {inspection}
+            onGo={go}
+            onCloseInspection={inspecting.over ? undefined : () => (inspecting.picked = null)}
+            {zoom}
         />
 
-        <section class="canvas min-w-0">
+        <section class="canvas min-w-0" class:pointed={inspecting.pointed && !!inspecting.picked}>
             {#if data.site.features.agent}
                 <!-- On wide screens the agent's search field stays at the top of the canvas,
                      level with the panel's own header. -->
@@ -346,7 +393,9 @@
                 {#if data.blog.enabled}
                     <BlogSection posts={data.blog.posts} />
                 {/if}
+                <div data-off-board>
                 <Landing email={data.profile.email} />
+                </div>
             </div>
         </section>
     </main>
@@ -363,6 +412,8 @@
         />
     {/if}
 
+    <Board bind:this={board} bind:out={zoomedOut} bind:percent sections={layers} onLeavePage={() => agentCursor?.rest()} />
+
     {#each marks as m (m.id)}
         <Highlight target={`#${m.id} h2`} phrase={m.phrase} />
     {/each}
@@ -373,14 +424,13 @@
         <AgentCursor
             bind:this={agentCursor}
             content={agent}
-            page={{
-                work: data.selectedWork,
-                experience: data.experience,
-                projects: data.projects,
-                skillGroups: data.skillSummary.groups,
-                posts: data.blog.posts,
-                postsOnPage: LATEST_POSTS,
+            page={onPage}
+            onFound={(card) => {
+                inspecting.pointed = !!card;
+                inspecting.picked = card;
             }}
+            onRest={() => (inspecting.picked = null)}
+            approach={(el) => (zoomedOut ? board?.flyToElement(el) : undefined)}
             name={data.profile.givenName}
             {openToWorkText}
             onAskAi={openAskAi}
@@ -414,6 +464,8 @@
         outline-offset: -4px;
         border-radius: 0.6rem;
     }
+    .canvas:not(.pointed) :global(article:has(> .inspect[aria-pressed="true"])),
+    .canvas:not(.pointed) :global(.card-slot:has(> .inspect[aria-pressed="true"]) > a),
     .canvas :global(:is(a, article).rounded-lg:hover),
     .canvas :global(#work article:hover),
     .canvas :global(#experience summary:hover) {

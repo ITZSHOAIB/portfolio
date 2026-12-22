@@ -97,8 +97,10 @@
             if (!had && lines.length) ready();
         });
         grown.observe(document.body);
+        addEventListener("resize", measure);
         return () => {
             grown.disconnect();
+            removeEventListener("resize", measure);
             stopReady?.();
             el?.removeEventListener("pointerenter", enter);
             el?.removeEventListener("pointerleave", leave);

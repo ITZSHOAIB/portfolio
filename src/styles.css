@@ -86,6 +86,8 @@
 
 html {
   min-width: 320px;
+  /* Dialogs and the zoomed-out board hide the scrollbar; the page keeps its width. */
+  scrollbar-gutter: stable;
   background: var(--color-page);
 }
 

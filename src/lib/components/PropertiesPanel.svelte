@@ -1,9 +1,12 @@
 <script lang="ts">
     import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
+    import Inspector from "$lib/components/Inspector.svelte";
     import Layers from "$lib/components/Layers.svelte";
     import ThemeMenu from "$lib/components/ThemeMenu.svelte";
     import { socialIcons } from "$lib/icons/portfolioIcons";
+    import type { Snippet } from "svelte";
+    import type { Card, Inspection } from "$lib/content/connections";
     import type { Profile } from "$lib/types/portfolio";
     import { site } from "$content/site";
 
@@ -18,7 +21,17 @@
         hasBlog = false,
         onAskAi,
         layers = [],
+        inspection = null,
+        onGo,
+        onCloseInspection,
+        zoom,
     }: {
+        /** The selected card, shown in place of the profile. */
+        inspection?: Inspection | null;
+        onGo?: (card: Card, why: string) => void;
+        onCloseInspection?: () => void;
+        /** The zoom control, beside the layers. */
+        zoom?: Snippet;
         profile: Profile;
         layers?: { id: string; label: string; count?: number }[];
         onAskAi?: () => void;
@@ -70,6 +83,12 @@
         </div>
         <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
 
+        {#if inspection && onGo}
+            {#key inspection.title}
+                <Inspector item={inspection} {onGo} onClose={onCloseInspection} />
+            {/key}
+        {/if}
+        <div hidden={!!inspection}>
         <h2 class="group-label">Profile</h2>
         <dl class="rows">
             <div><dt>role</dt><dd>{profile.role}</dd></div>
@@ -141,14 +160,14 @@
                 </a>
             {/each}
         </div>
-
+        </div>
     </section>
 
     <!-- Pinned to the panel's foot: on a short laptop screen the profile scrolls under it,
          so the page's navigation never drops out of view. -->
     {#if layers.length}
         <div class="layers-dock hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
-            <Layers {layers} />
+            <Layers {layers} control={zoom} />
         </div>
     {/if}
 </aside>

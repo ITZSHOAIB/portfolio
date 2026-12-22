@@ -13,6 +13,7 @@
 </script>
 
 <article
+  data-card={`post:${post.slug}`}
   class={`post-card group relative flex flex-col gap-4 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 ${stacked ? "post-card--stacked" : "sm:flex-row sm:items-center sm:gap-8"}`}
 >
   {#if post.cover}

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { ArrowUpRight, Download, Star } from "@lucide/svelte";
     import { copy } from "$content/copy";
+    import InspectButton from "$lib/components/InspectButton.svelte";
     import SectionHeading from "$lib/components/SectionHeading.svelte";
     import type { GithubProject } from "$lib/types/portfolio";
 
@@ -35,7 +36,9 @@
 
     <div class="grid gap-4">
         {#if featuredProject}
-            <a
+            <div class="card-slot relative grid">
+<a
+                data-card={`project:${featuredProject.name}`}
                 class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
                 href={cardHref(featuredProject)}
                 target={isInternal(featuredProject) ? undefined : "_blank"}
@@ -46,7 +49,7 @@
                         class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
+                            class="w-full overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${featuredProject.image.width} / ${featuredProject.image.height};`}
                         >
                             <img
@@ -125,11 +128,15 @@
                     </div>
                 </div>
             </a>
+            <InspectButton card={{ kind: "project", title: featuredProject.name }} top="1.2rem" right="3.4rem" />
+            </div>
         {/if}
 
         {#each primaryProjects as project}
             {#if project.image}
-                <a
+                <div class="card-slot relative grid">
+<a
+                    data-card={`project:${project.name}`}
                     class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
@@ -139,7 +146,7 @@
                         class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
+                            class="w-full overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${project.image.width} / ${project.image.height};`}
                         >
                             <img
@@ -221,8 +228,12 @@
                         </div>
                     </div>
                 </a>
+                <InspectButton card={{ kind: "project", title: project.name }} top="1.2rem" right="3.4rem" />
+                </div>
             {:else}
-                <a
+                <div class="card-slot relative grid">
+<a
+                    data-card={`project:${project.name}`}
                     class="group grid gap-5 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem]"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
@@ -286,12 +297,16 @@
                         />
                     </div>
                 </a>
+                <InspectButton card={{ kind: "project", title: project.name }} top="1.2rem" right="3.4rem" />
+                </div>
             {/if}
         {/each}
 
         <div class="grid gap-4 md:grid-cols-2">
             {#each secondaryProjects as project}
-                <a
+                <div class="card-slot relative grid">
+<a
+                    data-card={`project:${project.name}`}
                     class="group rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover"
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
@@ -331,6 +346,8 @@
                         {/if}
                     </div>
                 </a>
+                <InspectButton card={{ kind: "project", title: project.name }} top="1.2rem" right="3.4rem" />
+                </div>
             {/each}
         </div>
     </div>
