@@ -4,6 +4,12 @@
 // highlighter swipe. `note` is a short handwritten note beside the section label that
 // backs the claim up (lowercase reads best). Delete either to leave it out.
 export const copy = {
+  // Opens the page, in your own voice: `lead` says what you do, `more` adds a line or two about
+  // you. {name} becomes your first name. Delete `more`, or the whole intro, to leave it out.
+  intro: {
+    lead: "Hi, I'm {name}. Say what you do in one sentence.",
+    more: "Add a line or two about you: what you did before, or what you make outside work.",
+  },
   selectedWork: {
     title: "Work I'm proud of.",
     mark: "proud",

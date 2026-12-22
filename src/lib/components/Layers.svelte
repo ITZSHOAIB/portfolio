@@ -9,14 +9,16 @@
     let {
         layers,
         control,
+        reading = $bindable(),
     }: {
         layers: { id: string; label: string }[];
+        /** The section being read; none until the first one is reached. */
+        reading?: string;
         /** Sits at the end of the heading row. */
         control?: Snippet;
     } = $props();
 
-    // Before the page has scrolled (and on the server) the first section is the one in view.
-    let reading = $state<string>();
+    // Above the first section (and on the server) the list marks the first one.
     const current = $derived(reading ?? layers[0]?.id);
 
     onMount(() => {
@@ -28,7 +30,7 @@
             // Zoomed out to the board, nothing is being read.
             if (document.documentElement.classList.contains("boarding")) return;
             const line = innerHeight / 3;
-            let at: string | undefined = layers[0]?.id;
+            let at: string | undefined;
             for (const { id } of layers) {
                 const el = document.getElementById(id);
                 if (el && el.getBoundingClientRect().top <= line) at = id;

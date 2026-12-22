@@ -4,6 +4,12 @@
 // highlighter swipe. `note` is a short handwritten note beside the section label that
 // backs the claim up (lowercase reads best). Delete either to leave it out.
 export const copy = {
+  // Opens the page, in your own voice: `lead` says what you do, `more` adds a line or two about
+  // you. {name} becomes your first name. Delete `more`, or the whole intro, to leave it out.
+  intro: {
+    lead: "Hi, I'm {name}. I take AI agents from a first idea to software that customers use.",
+    more: "Before agents, I built enterprise blockchain products at EY. Outside my day job, I make open-source tools and write about what I learn shipping agents.",
+  },
   selectedWork: {
     title: "AI products shipped to production.",
     mark: "production.",

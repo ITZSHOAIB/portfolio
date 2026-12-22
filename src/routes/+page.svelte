@@ -7,6 +7,7 @@
     import AskAiDialog from "$lib/components/AskAiDialog.svelte";
     import Board from "$lib/components/Board.svelte";
     import CanvasButton from "$lib/components/CanvasButton.svelte";
+    import Intro from "$lib/components/Intro.svelte";
     import { preview } from "$lib/content/connections";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
     import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
@@ -51,6 +52,13 @@
     // The sections as layers in the panel.
     const layers = $derived(SECTIONS.filter((s) => s.id !== "blog" || data.blog.enabled));
 
+    // The section being read, named in the small screens' header, which has no layers list.
+    let reading = $state<string>();
+
+    // The introduction is optional too.
+    const intro = (copy as { intro?: { lead: string; more?: string } }).intro;
+    const named = (text: string) => text.replaceAll("{name}", data.profile.givenName);
+
     // What the search and the sidebar draw on.
     const onPage = $derived({
         work: data.selectedWork,
@@ -62,6 +70,7 @@
     });
     let board = $state<Board>();
     let zoomedOut = $state(false);
+    const readingLabel = $derived(zoomedOut ? undefined : layers.find((s) => s.id === reading)?.label);
     // The card under the pointer there.
     let over = $state<string | null>(null);
     const overCard = $derived(over ? preview(over, onPage) : null);
@@ -334,9 +343,10 @@
         <div
             class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-1 px-4"
         >
-            <a class="whitespace-nowrap font-semibold tracking-tight" href="#top"
-                >{data.profile.name}</a
-            >
+            <div class="min-w-0 whitespace-nowrap leading-tight tracking-tight">
+                <a class={`block font-semibold ${readingLabel ? "text-xs! text-ink-13!" : ""}`} href="#top">{data.profile.name}</a>
+                {#if readingLabel}<span class="reading block truncate text-sm font-semibold">{readingLabel}</span>{/if}
+            </div>
             <div class="flex items-center gap-1 min-[360px]:gap-2.5">
                 <CanvasButton icon open={zoomedOut} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
                 <ThemeMenu />
@@ -370,6 +380,7 @@
             {openToWorkText}
             {layers}
             preview={overCard}
+            bind:reading
             {view}
         />
 
@@ -391,6 +402,7 @@
             <div
                 class={`mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:pb-10 xl:px-14 ${data.site.features.agent ? "lg:pt-0" : "lg:pt-10"}`}
             >
+                {#if intro}<Intro lead={named(intro.lead)} more={intro.more && named(intro.more)} />{/if}
                 <SelectedWorkSection work={data.selectedWork} />
                 <ExperienceSection experience={data.experience} />
                 <ProjectsSection projects={data.projects} />

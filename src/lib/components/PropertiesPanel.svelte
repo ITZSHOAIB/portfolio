@@ -23,7 +23,10 @@
         layers = [],
         preview = null,
         view,
+        reading = $bindable(),
     }: {
+        /** The section being read. */
+        reading?: string;
         /** The card being pointed at on the canvas, shown in place of the profile. */
         preview?: Preview | null;
         /** The canvas button, beside the layers. */
@@ -161,7 +164,7 @@
          so the page's navigation never drops out of view. -->
     {#if layers.length}
         <div class="layers-dock hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
-            <Layers {layers} control={view} />
+            <Layers {layers} control={view} bind:reading />
         </div>
     {/if}
 </aside>
