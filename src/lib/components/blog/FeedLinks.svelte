@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, Copy, Rss } from "@lucide/svelte";
+  import { Check, Copy } from "@lucide/svelte";
   import { onMount } from "svelte";
 
   let { origin }: { origin: string } = $props();
@@ -26,22 +26,18 @@
     timer = setTimeout(() => (copied = false), 2000);
   }
 
-  const link = "font-medium text-ink-15 transition hover:text-ink-17";
+  const link = "transition hover:text-ink-17";
 </script>
 
-<p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-14">
-  <a class={`inline-flex items-center gap-1.5 ${link}`} href="/rss.xml">
-    <Rss class="size-3.5" aria-hidden="true" /> RSS feed
-  </a>
-  {#if canCopy}
-    <button type="button" class={`inline-flex items-center gap-1.5 ${link}`} onclick={copy}>
-      {#if copied}
-        <Check class="size-3.5 text-accent" aria-hidden="true" /> Copied
-      {:else}
-        <Copy class="size-3.5" aria-hidden="true" /> Copy feed URL
-      {/if}
-    </button>
-    <span class="sr-only" aria-live="polite">{copied ? "Feed URL copied" : ""}</span>
-  {/if}
-  <a class={link} href="/feed.json">JSON Feed</a>
-</p>
+<a class={link} href="/rss.xml">RSS</a>
+{#if canCopy}
+  <button type="button" class={`inline-flex cursor-pointer items-center gap-1.5 ${link}`} onclick={copy}>
+    {#if copied}
+      <Check class="size-3.5 text-accent" aria-hidden="true" /> Copied
+    {:else}
+      <Copy class="size-3.5" aria-hidden="true" /> Copy feed URL
+    {/if}
+  </button>
+  <span class="sr-only" aria-live="polite">{copied ? "Feed URL copied" : ""}</span>
+{/if}
+<a class={link} href="/feed.json">JSON Feed</a>

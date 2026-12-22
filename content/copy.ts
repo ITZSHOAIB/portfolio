@@ -40,6 +40,8 @@ export const copy = {
       "Six areas, from agent frameworks down to the platforms and backends they run on.",
     note: "the daily toolbox",
   },
+  // The title of /blog; *words between stars* are handwritten. Delete it for a plain "Blog".
+  blogHeading: "What I *learn* shipping *agents.*",
   // Used on /blog and in its structured data. The site name is appended: "... by <name>."
   blogDescription:
     "Notes on AI agents, multi-agent workflows, and scalable software systems",

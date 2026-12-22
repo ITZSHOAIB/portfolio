@@ -204,7 +204,8 @@ function near(a: string, b: string) {
 const K1 = 1.2;
 const B = 0.6;
 
-export function createFinder(passages: Passage[], options: { aliases?: Record<string, string>; ignore?: string[] } = {}) {
+export function createFinder(passages: Passage[], options: { aliases?: Record<string, string>; ignore?: string[]; weight?: Partial<typeof WEIGHT> } = {}) {
+  const weight = { ...WEIGHT, ...options.weight };
   const aliases = { ...ALIASES, ...options.aliases };
   const stop = new Set([...STOP, ...(options.ignore ?? []).flatMap((w) => tokens(w).map((t) => t.raw))]);
   const words = new Map<string, string>(); // every word on the page → its stem
@@ -278,7 +279,7 @@ export function createFinder(passages: Passage[], options: { aliases?: Record<st
         score += best;
       });
       const share = covered / total;
-      return share >= 0.4 ? [{ passage, stems, score: score * share * WEIGHT[passage.target.kind] }] : [];
+      return share >= 0.4 ? [{ passage, stems, score: score * share * weight[passage.target.kind] }] : [];
     });
     scored.sort((a, b) => b.score - a.score);
     const floor = (scored[0]?.score ?? 0) * 0.3;

@@ -38,6 +38,8 @@ export const copy = {
     description: "The languages, platforms, and tools I use most, in one view.",
     note: "the daily toolbox",
   },
+  // The title of /blog; *words between stars* are handwritten. Delete it for a plain "Blog".
+  blogHeading: "Notes I *keep* as I build.",
   // Used on /blog and in its structured data. The site name is appended: "... by <name>."
   blogDescription: "Notes on software engineering and what I learn along the way",
   // Extra terms the job-posting matcher recognises, on top of every skill and stack entry.

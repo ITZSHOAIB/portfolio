@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
+    import { page } from "$app/state";
     import { agent } from "$content/agent";
     import { experience } from "$content/experience";
     import { githubProjects } from "$content/github-projects";
@@ -28,16 +29,20 @@
     }
 
     const name = profile.givenName;
-    const finder = createFinder(
-        passagesOf({
-            work: selectedWork,
-            experience,
-            projects: githubProjects,
-            skillGroups,
-            posts: site.features.blog ? blogPosts : [],
-            postsOnPage: 0,
-        }),
-        { aliases: agent.aliases, ignore: [name] },
+    // A reader among the posts is most likely after another one, so those come first there.
+    const amongPosts = $derived(/^\/(blog|tags)(\/|$)/.test(page.url.pathname));
+    const finder = $derived(
+        createFinder(
+            passagesOf({
+                work: selectedWork,
+                experience,
+                projects: githubProjects,
+                skillGroups,
+                posts: site.features.blog ? blogPosts : [],
+                postsOnPage: 0,
+            }),
+            { aliases: agent.aliases, ignore: [name], weight: amongPosts ? { post: 2 } : undefined },
+        ),
     );
     const show = (errand: Errand) => {
         leave(errand);
@@ -49,7 +54,7 @@
 <CommandBar
     bind:this={bar}
     where="this site"
-    placeholder={fill(agent.placeholder, name)}
+    placeholder={amongPosts ? "Search posts and work" : fill(agent.placeholder, name)}
     {finder}
     questions={questionCommands(agent, name, (_, question) => show({ question }))}
     actions={[
