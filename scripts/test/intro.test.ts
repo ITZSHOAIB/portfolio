@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { linked } from "../../src/lib/content/intro.ts";
 
 const role = { role: "Engineer", company: "A & B", period: "2020 - 2022", stack: [], summary: "Did things.", highlights: [], links: [] };
-const none = { experience: [role], projects: [], posts: [] };
+const none = { work: [], experience: [role], projects: [], posts: [] };
 
 test("the introduction's links become pieces, and dead ones stay text", () => {
   const out = linked("I built [things](A & B), then [wrote](blog) and [more](nowhere).", none);

@@ -1,13 +1,14 @@
-import type { BlogPost, ExperienceItem, GithubProject } from "../types/portfolio.ts";
+import type { BlogPost, ExperienceItem, GithubProject, SelectedWork } from "../types/portfolio.ts";
 
 // The introduction's text, from content/copy.ts: [words](target) are links to further down the
-// page, each with a peek at what is there. A target is a section's id, or a company you worked at.
+// page, each with a peek at what is there. A target is a section's id, `scale` (the work's
+// figures), or a company you worked at.
 
-export type Peek = { title: string; text?: string; pictures: string[] };
+export type Peek = { title?: string; text?: string; list?: string[]; figures?: { value: string; label: string }[]; pictures: string[] };
 export type Piece = { text: string; href?: string; card?: string; peek?: Peek };
-type Pieces = { experience: ExperienceItem[]; projects: GithubProject[]; posts: BlogPost[] };
+type Pieces = { work: SelectedWork[]; experience: ExperienceItem[]; projects: GithubProject[]; posts: BlogPost[] };
 
-function follow(target: string, { experience, projects, posts }: Pieces): Omit<Piece, "text"> | null {
+function follow(target: string, { work, experience, projects, posts }: Pieces): Omit<Piece, "text"> | null {
   if (target === "projects") {
     const shown = projects.filter((p) => p.image).slice(0, 3);
     return { href: "#projects", peek: { title: shown.map((p) => p.name).join(", "), pictures: shown.map((p) => p.image!.src) } };
@@ -17,9 +18,14 @@ function follow(target: string, { experience, projects, posts }: Pieces): Omit<P
     const shown = posts.slice(0, 3);
     return { href: "#blog", peek: { title: `Latest: ${shown[0].title}`, pictures: shown.flatMap((p) => p.cover ?? []) } };
   }
+  if (target === "work") return { href: "#work", peek: { list: work.map((w) => w.name), pictures: [] } };
+  if (target === "scale") {
+    // The leading figure of the first two: later ones need their card to make sense.
+    return { href: "#work", peek: { figures: work.flatMap((w) => w.metrics.slice(0, 1)).slice(0, 2), pictures: [] } };
+  }
   const role = experience.find((r) => r.company === target);
   if (role) return { href: "#experience", card: `role:${role.company}`, peek: { title: `${role.company}, ${role.period}`, text: role.summary, pictures: [] } };
-  return ["work", "experience", "skills"].includes(target) ? { href: `#${target}` } : null;
+  return ["experience", "skills"].includes(target) ? { href: `#${target}` } : null;
 }
 
 /** Text split at its links; one that leads nowhere stays plain text. */

@@ -53,7 +53,7 @@ for (const colorScheme of ["dark", "light"] as const) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/");
-    const links = page.locator(".intro .more a");
+    const links = page.locator(".intro a");
     test.skip((await links.count()) === 0, "it has no links");
     const peek = page.locator(".peek");
     for (const link of await links.all()) {
@@ -77,8 +77,10 @@ for (const colorScheme of ["dark", "light"] as const) {
     expect(violations.map((v) => v.id)).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(peek).toHaveCount(0);
+    const target = (await links.nth(1).getAttribute("href"))!;
     await page.keyboard.press("Enter");
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+    // The section it names is at the top of the window, under the bar.
+    await expect.poll(() => page.evaluate((id) => Math.abs(document.querySelector(id)!.getBoundingClientRect().top), target)).toBeLessThan(120);
   });
 }
 

@@ -4,44 +4,50 @@
 
     // Who this is, said by the person, before the work. Not a section: it has no heading or
     // number key, and the canvas leaves it out.
-    let { lead, more = [] }: { lead: string; more?: Piece[] } = $props();
+    let { lead, more = [] }: { lead: Piece[]; more?: Piece[] } = $props();
 
-    // *These words* are handwritten: every second piece between the stars. Each has its own
-    // size and angle, as if added by hand.
+    // *These words* are handwritten: every second part between the stars. Each has its own size
+    // and angle, as if added by hand.
     const HANDS = [
         { scale: 1.75, tilt: -9 },
         { scale: 1.5, tilt: -6 },
         { scale: 1.6, tilt: 5 },
     ];
-    const pieces = $derived(lead.split("*"));
+    const headline = $derived.by(() => {
+        let n = 0;
+        return lead.flatMap((piece) =>
+            piece.href ? [{ piece, hand: undefined }] : piece.text.split("*").map((text, i) => ({ piece: { text }, hand: i % 2 ? HANDS[n++ % HANDS.length] : undefined })),
+        ) as { piece: Piece; hand?: (typeof HANDS)[number] }[];
+    });
     let wobble = $state(false);
 
-    // The link being pointed at or focused, and where its peek goes: under the
-    // text, so the other links stay in reach, and inside the column.
+    // The link being pointed at or focused, and where its peek goes: inside the column, under
+    // the word in the headline, and under the whole of the smaller text, whose other links stay
+    // in reach.
     const WIDTH = 336;
-    let open = $state<{ i: number; x: number; y: number } | null>(null);
-    let text = $state<HTMLElement>();
+    let open = $state.raw<{ piece: Piece; x: number; y: number } | null>(null);
+    let host = $state<HTMLElement>();
     // It opens under the pointer, then leans a little after it: the card, and its pictures more
     // the nearer they are. It never chases it, so it can be read and reached.
     const LEAN = 16;
     let from = 0;
     let lean = $state(0);
     let closing: ReturnType<typeof setTimeout> | undefined;
-    const peek = $derived(open ? more[open.i]?.peek : undefined);
+    const peek = $derived(open?.piece.peek);
 
-    function show(i: number, link: HTMLElement, pointer?: number) {
+    function show(piece: Piece, link: HTMLElement, pointer?: number) {
         clearTimeout(closing);
-        if (!text || open?.i === i) return;
-        const host = text.getBoundingClientRect();
+        if (!host || !piece.peek || open?.piece === piece) return;
+        const box = host.getBoundingClientRect();
         const at = link.getClientRects()[0];
-        const room = text.parentElement!.clientWidth - WIDTH;
-        const x = (pointer === undefined ? at.left - 12 : pointer - WIDTH / 2) - host.left;
-        open = { i, x: Math.max(0, Math.min(x, room)), y: host.height };
+        const under = link.closest(".more")?.getBoundingClientRect() ?? at;
+        const x = (pointer === undefined ? at.left - 12 : pointer - WIDTH / 2) - box.left;
+        open = { piece, x: Math.max(0, Math.min(x, box.width - WIDTH)), y: under.bottom - box.top };
         from = pointer ?? 0;
         lean = 0;
     }
-    function follow(e: PointerEvent, i: number) {
-        if (e.pointerType !== "mouse" || open?.i !== i || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    function follow(e: PointerEvent, piece: Piece) {
+        if (e.pointerType !== "mouse" || open?.piece !== piece || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         // Eases towards its limit, however long the link is.
         lean = LEAN * Math.tanh((e.clientX - from) / 110);
     }
@@ -62,42 +68,48 @@
 
 <svelte:window onkeydown={(e) => e.key === "Escape" && (open = null)} />
 
-<div class="intro border-b border-ink-9 pb-12 pt-10 lg:pb-14 short:pb-8 short:pt-6" data-off-board>
+{#snippet link(piece: Piece)}<a
+        href={piece.href}
+        onpointerenter={(e) => e.pointerType === "mouse" && show(piece, e.currentTarget, e.clientX)}
+        onpointermove={(e) => follow(e, piece)}
+        onpointerleave={leave}
+        onfocus={(e) => e.currentTarget.matches(":focus-visible") && show(piece, e.currentTarget)}
+        onblur={leave}
+        onclick={(e) => go(e, piece)}>{piece.text}</a
+    >{/snippet}
+
+<div class="intro relative border-b border-ink-9 pb-12 pt-10 lg:pb-14 short:pb-8 short:pt-6" data-off-board bind:this={host}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <p class="lead" onpointerenter={(e) => (wobble = e.pointerType === "mouse")} onpointerleave={() => (wobble = false)}
-        >{#each pieces as piece, i}{#if i % 2}<Handwritten text={piece} {...HANDS[((i - 1) / 2) % HANDS.length]} boil={wobble} />{:else}{piece}{/if}{/each}</p
+        >{#each headline as { piece, hand }}{#if hand}<Handwritten text={piece.text} {...hand} boil={wobble} />{:else if piece.href}{@render link(piece)}{:else}{piece.text}{/if}{/each}</p
     >
     {#if more.length}
-        <div class="about">
-            <p class="more" bind:this={text}
-                >{#each more as piece, i}{#if piece.href}<a
-                            href={piece.href}
-                            onpointerenter={(e) => e.pointerType === "mouse" && show(i, e.currentTarget, e.clientX)}
-                            onpointermove={(e) => follow(e, i)}
-                            onpointerleave={leave}
-                            onfocus={(e) => e.currentTarget.matches(":focus-visible") && show(i, e.currentTarget)}
-                            onblur={leave}
-                            onclick={(e) => go(e, piece)}>{piece.text}</a
-                        >{:else}{piece.text}{/if}{/each}</p
-            >
-            {#if open && peek}
-                {#key open.i}
-                    <!-- What the link leads to, already on the page: a picture of it for the eye only. -->
-                    <!-- svelte-ignore a11y_no_static_element_interactions -->
-                    <div class="peek" aria-hidden="true" style:left={`${open.x}px`} style:top={`${open.y}px`} style:width={`${WIDTH}px`} style:--lean={`${lean.toFixed(1)}px`} onpointerenter={() => clearTimeout(closing)} onpointerleave={leave}>
-                        <div class="card">
-                        {#if peek.pictures.length}
-                            <div class="fan">
-                                {#each peek.pictures as src, n (src)}<img {src} alt="" style:--n={n - (peek.pictures.length - 1) / 2} style:--near={n} />{/each}
-                            </div>
-                        {/if}
-                        <p class="slip">{peek.title}</p>
-                        {#if peek.text}<p class="about-it">{peek.text}</p>{/if}
-                        </div>
+        <p class="more">{#each more as piece}{#if piece.href}{@render link(piece)}{:else}{piece.text}{/if}{/each}</p>
+    {/if}
+    {#if open && peek}
+        {#key open.piece}
+            <!-- What the link leads to, already on the page: a picture of it for the eye only. -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div class="peek" aria-hidden="true" style:left={`${open.x}px`} style:top={`${open.y}px`} style:width={`${WIDTH}px`} style:--lean={`${lean.toFixed(1)}px`} onpointerenter={() => clearTimeout(closing)} onpointerleave={leave}>
+                <div class="card">
+                {#if peek.pictures.length}
+                    <div class="fan">
+                        {#each peek.pictures as src, n (src)}<img {src} alt="" style:--n={n - (peek.pictures.length - 1) / 2} style:--near={n} />{/each}
                     </div>
-                {/key}
-            {/if}
-        </div>
+                {/if}
+                {#if peek.figures}
+                    <dl class="slip figures">
+                        {#each peek.figures as f (f.label)}<div><dt>{f.label}</dt><dd>{f.value}</dd></div>{/each}
+                    </dl>
+                {:else if peek.list}
+                    <ul class="slip list">
+                        {#each peek.list as name (name)}<li>{name}</li>{/each}
+                    </ul>
+                {:else}<p class="slip">{peek.title}</p>{/if}
+                {#if peek.text}<p class="about-it">{peek.text}</p>{/if}
+                </div>
+            </div>
+        {/key}
     {/if}
 </div>
 
@@ -110,11 +122,21 @@
         letter-spacing: -0.035em;
         text-wrap: balance;
     }
-    .about {
-        position: relative;
-        margin-top: 1.25rem;
+    /* Quieter than a link in running text: the headline is read first. */
+    .lead a {
+        white-space: nowrap;
+        text-decoration: underline;
+        text-decoration-color: color-mix(in oklab, var(--accent-ink) 55%, transparent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.17em;
+        text-decoration-skip-ink: auto;
+        transition: text-decoration-color 160ms;
+    }
+    .lead a:hover {
+        text-decoration-color: var(--accent-ink);
     }
     .more {
+        margin-top: 1.25rem;
         max-width: 38rem;
         color: var(--color-ink-14);
         font-size: 1rem;
@@ -128,7 +150,7 @@
         text-decoration-thickness: 1.5px;
         text-underline-offset: 5px;
     }
-    .more a:focus-visible {
+    .intro a:focus-visible {
         border-radius: 0.2rem;
         outline: 2px solid var(--accent-ink);
         outline-offset: 3px;
@@ -185,6 +207,36 @@
         font-weight: 550;
         line-height: 1.45;
     }
+    .list {
+        display: grid;
+        gap: 0.4rem;
+    }
+    .list li {
+        padding-left: 0.9rem;
+        background: radial-gradient(circle at 0.2rem 0.62rem, var(--accent-ink) 0.16rem, transparent 0.19rem) no-repeat;
+    }
+    .figures {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.9rem;
+    }
+    .figures div {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: flex-end;
+    }
+    .figures dt {
+        color: var(--color-ink-14);
+        font-size: 0.75rem;
+        font-weight: 400;
+        line-height: 1.35;
+    }
+    .figures dd {
+        font-size: 1.75rem;
+        font-weight: 650;
+        line-height: 1.3;
+        letter-spacing: -0.03em;
+    }
     .about-it {
         margin-top: 0.25rem;
         color: var(--color-ink-14);
@@ -208,7 +260,7 @@
         .lead {
             font-size: 2.5rem;
         }
-        .about {
+        .more {
             margin-top: 1.1rem;
         }
     }
