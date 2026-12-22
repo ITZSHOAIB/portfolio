@@ -118,7 +118,7 @@
         {#if openToWorkText}
             <p class="status"><span class="dot" aria-hidden="true"></span>{openToWorkText.replace(/\.$/, "")}</p>
         {/if}
-        <div class={`${openToWorkText ? "mt-3" : "mt-5"} actions flex gap-1.5`}>
+        <div class={`${openToWorkText ? "mt-3" : "mt-5"} actions flex flex-wrap gap-1.5`}>
             <a
                 class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-ink-17 px-2.5 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
                 href={`mailto:${profile.email}`}
@@ -286,7 +286,8 @@
     .slash {
         color: var(--color-ink-11);
     }
-    /* The narrowest sidebar and phones: the buttons keep to one row without their icons. */
+    /* The narrowest sidebar and phones: the buttons go without their icons, to keep to one row. A font
+       with wider letters than most still wraps them. */
     @container (max-width: 21.5rem) {
         .actions :global(.glyph) {
             display: none;

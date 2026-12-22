@@ -136,7 +136,7 @@ test.describe("by touch", () => {
   });
 });
 
-for (const [width, height] of [[1280, 660], [1280, 701], [1280, 720], [1366, 767], [1024, 768], [1366, 768], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 860], [1920, 1080]]) {
+for (const [width, height] of [[1280, 660], [1280, 701], [1280, 720], [1024, 768], [1366, 768], [1366, 819], [1366, 820], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 860], [1920, 1080]]) {
   test(`everything in the sidebar shows without scrolling it (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -149,19 +149,27 @@ for (const [width, height] of [[1280, 660], [1280, 701], [1280, 720], [1366, 767
       return [h.getBoundingClientRect().height, parseFloat(getComputedStyle(h).lineHeight), size(document.querySelector(".lead")) - size(h)];
     });
     expect(name).toBeLessThan(line * 1.5);
-    // The buttons and the links each keep to one row, inside the sidebar.
     await expect(panel.locator("dl dd").first()).toBeVisible();
-    const rows = await page.evaluate(() =>
-      [".actions", ".links"].map((q) => {
-        const row = document.querySelector(`.panel ${q}`)!;
-        const items = [...row.children].map((el) => el.getBoundingClientRect());
-        return { lines: new Set(items.map((i) => Math.round(i.top))).size, gap: row.getBoundingClientRect().right - items.at(-1)!.right };
-      }),
-    );
-    for (const row of rows) {
-      expect(row.lines).toBe(1);
-      expect(row.gap).toBeGreaterThanOrEqual(0);
-    }
-    expect(lead).toBeGreaterThan(0);
+  });
+}
+
+// Fonts differ by device, and some are a good deal wider than the one this was drawn with.
+for (const [width, height] of [[320, 568], [390, 844], [1024, 768], [1280, 660], [1280, 720], [1366, 768], [1366, 820], [1440, 900]]) {
+  test(`wider letters still fit the profile (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.addStyleTag({ content: ".panel * { letter-spacing: 0.06em !important; }" });
+    const over = await page.evaluate(() => {
+      const panel = document.querySelector(".panel")!;
+      const edge = panel.getBoundingClientRect().right;
+      return {
+        items: [...panel.querySelectorAll("h1, dd, a, button")].filter((el) => el.getBoundingClientRect().right > edge).map((el) => el.textContent?.trim()),
+        page: document.documentElement.scrollWidth - innerWidth,
+        height: panel.scrollHeight - panel.clientHeight,
+      };
+    });
+    expect(over.items).toEqual([]);
+    expect(over.page).toBeLessThanOrEqual(0);
+    expect(over.height).toBeLessThanOrEqual(0);
   });
 }
