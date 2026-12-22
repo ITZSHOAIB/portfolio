@@ -45,6 +45,8 @@
     });
 
     function measure() {
+        // On the canvas the heading is somewhere else; it is measured again on the way back.
+        if (document.documentElement.classList.contains("boarding")) return;
         const el = document.querySelector(target);
         if (!el) return void (lines = []);
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -91,16 +93,17 @@
         };
         document.fonts.ready.then(ready);
         // Fonts, images above and the window width all move the heading.
-        const grown = new ResizeObserver(() => {
+        const again = () => {
             const had = lines.length > 0;
             measure();
             if (!had && lines.length) ready();
-        });
+        };
+        const grown = new ResizeObserver(again);
         grown.observe(document.body);
-        addEventListener("resize", measure);
+        addEventListener("resize", again);
         return () => {
             grown.disconnect();
-            removeEventListener("resize", measure);
+            removeEventListener("resize", again);
             stopReady?.();
             el?.removeEventListener("pointerenter", enter);
             el?.removeEventListener("pointerleave", leave);

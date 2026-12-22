@@ -1,33 +1,15 @@
 import type { BlogPost, ExperienceItem, GithubProject, SelectedWork } from "../types/portfolio.ts";
 
-// What the sidebar says about a selected card: not the card's own text, but how it connects
-// to the rest of the page. All of it is worked out from the content files.
+// A card on the page, and what the sidebar shows for it on the canvas, where the card's own
+// text is too small to read. All of it comes from the content files.
 
-export type Card = { kind: "work" | "project"; title: string } | { kind: "role"; title: string };
-/** Somewhere to go: a card on the page (`why` is said on arrival) or a link. */
-export type Place = { text: string; card?: Card; why?: string; href?: string };
-export type Inspection = {
-  card: Card;
-  /** "Selected work", "Role"… */
-  kind: string;
-  title: string;
-  rows: { label: string; places: Place[] }[];
-  /** Tools this shares with other cards, most shared first. */
-  shared: { tool: string; places: Place[] }[];
-};
+export type Preview = { kind: string; title: string; text: string; rows: { label: string; lines: string[] }[] };
 export type Pieces = {
   work: SelectedWork[];
   experience: ExperienceItem[];
   projects: GithubProject[];
   posts: BlogPost[];
 };
-
-export const cardId = (card: Card) => `${card.kind}:${card.title}`;
-export function parseCard(id: string | null | undefined): Card | null {
-  const at = id?.indexOf(":") ?? -1;
-  const kind = id?.slice(0, at);
-  return kind === "work" || kind === "project" || kind === "role" ? { kind, title: id!.slice(at + 1) } : null;
-}
 
 const has = (text: string, part: string) => text.toLowerCase().includes(part.toLowerCase());
 
@@ -39,67 +21,49 @@ export function roleOf(work: SelectedWork, experience: ExperienceItem[]) {
   );
 }
 
-export function inspect(card: Card, { work, experience, projects, posts }: Pieces): Inspection | null {
-  const everything: { card: Card; tools: string[] }[] = [
-    ...work.map((w) => ({ card: { kind: "work" as const, title: w.name }, tools: w.stack })),
-    ...experience.map((r) => ({ card: { kind: "role" as const, title: r.company }, tools: r.stack })),
-    ...projects.map((p) => ({
-      card: { kind: "project" as const, title: p.name },
-      tools: [...(p.language ? [p.language] : []), ...p.topics],
-    })),
-  ];
-  const self = everything.find((e) => cardId(e.card) === cardId(card));
-  if (!self) return null;
-
-  const shared = self.tools
-    .map((tool) => ({
-      tool,
-      places: everything
-        .filter((e) => e !== self && e.tools.some((t) => t.toLowerCase() === tool.toLowerCase()))
-        .map((e): Place => ({ text: e.card.title, card: e.card, why: `Also uses ${tool}.` })),
-    }))
-    .filter((s) => s.places.length)
-    .sort((a, b) => b.places.length - a.places.length)
-    .slice(0, 6);
-
-  const rows: Inspection["rows"] = [];
-  const row = (label: string, places: (Place | undefined | false)[]) => {
-    const real = places.filter((p): p is Place => !!p);
-    if (real.length) rows.push({ label, places: real });
+/** What a card's data-card="kind:name" stands for. */
+export function preview(id: string, { work, experience, projects, posts }: Pieces): Preview | null {
+  const at = id.indexOf(":");
+  const kind = id.slice(0, at);
+  const name = id.slice(at + 1);
+  const rows: Preview["rows"] = [];
+  const row = (label: string, ...lines: (string | undefined)[]) => {
+    const real = lines.filter((l): l is string => !!l);
+    if (real.length) rows.push({ label, lines: real });
   };
-  const figures = (metrics?: { value: string; label: string }[]) =>
-    metrics?.map((m) => ({ text: `${m.value} ${m.label}` })) ?? [];
+  const figures = (metrics: { value: string; label: string }[] = []) => metrics.map((m) => `${m.value} ${m.label}`);
 
-  if (card.kind === "work") {
-    const w = work.find((x) => x.name === card.title)!;
+  if (kind === "work") {
+    const w = work.find((x) => x.name === name);
+    if (!w) return null;
     const role = roleOf(w, experience);
-    row("role", [role && { text: role.role, card: { kind: "role", title: role.company }, why: `${w.name} was built in this role.` }]);
-    row("when", [role && { text: role.period }]);
-    row("scale", figures(w.metrics));
-    row("read", [!!w.href && { text: w.hrefLabel ?? "Learn more", href: w.href }]);
-    return { card, kind: "Selected work", title: w.name, rows, shared };
+    row("role", role?.role);
+    row("when", role?.period);
+    row("scale", ...figures(w.metrics));
+    row("stack", w.stack.join(", "));
+    return { kind: "Selected work", title: w.name, text: w.description, rows };
   }
-  if (card.kind === "role") {
-    const r = experience.find((x) => x.company === card.title)!;
-    row("role", [{ text: r.role }]);
-    row("when", [{ text: r.period }]);
-    row(
-      "shipped",
-      work
-        .filter((w) => roleOf(w, experience) === r)
-        .map((w) => ({ text: w.name, card: { kind: "work", title: w.name }, why: `Shipped at ${r.company}.` })),
-    );
-    return { card, kind: "Role", title: r.company, rows, shared };
+  if (kind === "role") {
+    const r = experience.find((x) => x.company === name);
+    if (!r) return null;
+    row("role", r.role);
+    row("when", r.period);
+    row("shipped", ...work.filter((w) => roleOf(w, experience) === r).map((w) => w.name));
+    return { kind: "Role", title: r.company, text: r.summary, rows };
   }
-  const p = projects.find((x) => x.name === card.title)!;
-  row("built in", [!!p.language && { text: p.language }]);
-  row("status", [!!p.updated && { text: /^\d{4}-/.test(p.updated) ? `Updated ${p.updated}` : p.updated }]);
-  row("scale", figures(p.metrics));
-  const about = posts.filter((post) => post.projects.includes(p.name));
-  row("written", [
-    ...about.slice(0, 3).map((post) => ({ text: post.title, href: `/blog/${post.slug}` })),
-    about.length > 3 && { text: about.length === 4 ? "1 more post" : `${about.length - 3} more posts`, href: "/blog" },
-  ]);
-  row("open", [{ text: p.href.includes("github.com") ? "GitHub" : p.href.replace(/^https?:\/\/|\/$/g, ""), href: p.href }]);
-  return { card, kind: "Project", title: p.name, rows, shared };
+  if (kind === "project") {
+    const p = projects.find((x) => x.name === name);
+    if (!p) return null;
+    const about = posts.filter((post) => post.projects.includes(p.name)).length;
+    row("built in", p.language);
+    row("status", p.updated && /^\d{4}-/.test(p.updated) ? `Updated ${p.updated}` : p.updated);
+    row("scale", ...figures(p.metrics));
+    row("written", about ? `${about} ${about === 1 ? "post" : "posts"} about it` : undefined);
+    return { kind: "Project", title: p.name, text: p.description, rows };
+  }
+  const post = kind === "post" ? posts.find((x) => x.slug === name) : undefined;
+  if (!post) return null;
+  row("length", `${post.readingMinutes} min read`);
+  row("about", post.projects.join(", "));
+  return { kind: "Post", title: post.title, text: post.description, rows };
 }

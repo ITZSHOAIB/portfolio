@@ -1,33 +1,31 @@
 <script lang="ts">
-    import { Maximize, Minimize } from "@lucide/svelte";
+    import { Frame, ScrollText } from "@lucide/svelte";
 
-    // Zooms the page out to the board and back, with the current size.
+    // Between the page and the same page as a canvas.
     let {
-        out,
-        percent,
+        open,
         icon = false,
         onToggle,
         onNear,
     }: {
-        out: boolean;
-        percent: number;
+        open: boolean;
         /** Only the icon, for the phone's header. */
         icon?: boolean;
         onToggle: () => void;
-        /** About to be pressed: time to load what the board will show. */
+        /** About to be pressed: time to get the canvas ready. */
         onNear?: () => void;
     } = $props();
-    const label = $derived(out ? "Zoom in" : "Zoom out");
-    const Icon = $derived(out ? Maximize : Minimize);
+    const label = $derived(open ? "Page view" : "Canvas view");
+    const Icon = $derived(open ? ScrollText : Frame);
 </script>
 
-<button type="button" class="zoom" class:icon aria-label={icon ? label : undefined} title={icon ? label : undefined} onclick={onToggle} onpointerenter={onNear} onfocus={onNear}>
+<button type="button" class="view" class:icon aria-label={icon ? label : undefined} title={icon ? label : undefined} onclick={onToggle} onpointerenter={onNear} onfocus={onNear}>
     <Icon size={icon ? 16 : 13} strokeWidth={1.75} aria-hidden="true" />
-    {#if !icon}{label} <span class="n" aria-hidden="true">{percent}%</span>{/if}
+    {#if !icon}{label}{/if}
 </button>
 
 <style>
-    .zoom {
+    .view {
         display: inline-flex;
         height: 1.75rem;
         cursor: pointer;
@@ -43,27 +41,20 @@
             border-color 140ms,
             background-color 140ms;
     }
-    .zoom:hover {
+    .view:hover {
         border-color: var(--color-ink-11);
         background: var(--color-control);
         color: var(--color-ink-17);
     }
-    .zoom:focus-visible {
+    .view:focus-visible {
         outline: 2px solid var(--accent-ink);
         outline-offset: 2px;
     }
-    .zoom.icon {
+    .view.icon {
         width: 2rem;
         height: 2rem;
         justify-content: center;
         padding: 0;
         border: 0;
-    }
-    .n {
-        min-width: 2.2rem;
-        color: var(--color-ink-13);
-        font-family: var(--mono, monospace);
-        font-variant-numeric: tabular-nums;
-        text-align: right;
     }
 </style>

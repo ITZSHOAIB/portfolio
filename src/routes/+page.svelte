@@ -6,9 +6,8 @@
     import AgentCursor from "$lib/components/AgentCursor.svelte";
     import AskAiDialog from "$lib/components/AskAiDialog.svelte";
     import Board from "$lib/components/Board.svelte";
-    import ZoomButton from "$lib/components/ZoomButton.svelte";
-    import { cardId, inspect, type Card } from "$lib/content/connections";
-    import { inspecting } from "$lib/inspect.svelte";
+    import CanvasButton from "$lib/components/CanvasButton.svelte";
+    import { preview } from "$lib/content/connections";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
     import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
@@ -65,14 +64,9 @@
     });
     let board = $state<Board>();
     let zoomedOut = $state(false);
-    let percent = $state(100);
-    const shownCard = $derived(inspecting.over ?? inspecting.picked);
-    const inspection = $derived(shownCard ? inspect(shownCard, onPage) : null);
-    function go(card: Card, why: string) {
-        if (agentCursor) return agentCursor.show(card, why);
-        inspecting.picked = card;
-        document.querySelector(`[data-card="${CSS.escape(cardId(card))}"]`)?.scrollIntoView({ block: "center" });
-    }
+    // The card under the pointer there.
+    let over = $state<string | null>(null);
+    const overCard = $derived(over ? preview(over, onPage) : null);
     // From the board, a section's link flies there.
     function onPanelClick(e: MouseEvent) {
         const id = (e.target as Element).closest?.('a[href^="#"]')?.getAttribute("href")?.slice(1);
@@ -306,15 +300,10 @@
     {/if}
 </svelte:head>
 
-<svelte:window
-    onclickcapture={onPanelClick}
-    onkeydown={(e) => {
-        if (e.key === "Escape" && !document.querySelector("dialog[open]")) inspecting.picked = null;
-    }}
-/>
+<svelte:window onclickcapture={onPanelClick} />
 
-{#snippet zoom()}
-    <ZoomButton out={zoomedOut} {percent} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
+{#snippet view()}
+    <CanvasButton open={zoomedOut} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
 {/snippet}
 
 <!-- The sidebar is a properties panel and the content column a canvas of named frames;
@@ -331,7 +320,7 @@
                 >{data.profile.name}</a
             >
             <div class="flex items-center gap-1 min-[360px]:gap-2.5">
-                <ZoomButton icon out={zoomedOut} {percent} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
+                <CanvasButton icon open={zoomedOut} onToggle={() => board?.toggle()} onNear={() => board?.prepare()} />
                 <ThemeMenu />
                 {#if data.site.features.agent}
                     <AgentLaunch label="Ask the agent" onOpen={() => agentCursor?.open()} />
@@ -362,13 +351,12 @@
             hasBlog={data.blog.enabled}
             {openToWorkText}
             {layers}
-            {inspection}
-            onGo={go}
-            onCloseInspection={inspecting.over ? undefined : () => (inspecting.picked = null)}
-            {zoom}
+            preview={overCard}
+            {view}
         />
 
-        <section class="canvas min-w-0" class:pointed={inspecting.pointed && !!inspecting.picked}>
+        <section class="canvas min-w-0">
+            <div class="board-dots" aria-hidden="true"></div>
             {#if data.site.features.agent}
                 <!-- On wide screens the agent's search field stays at the top of the canvas,
                      level with the panel's own header. -->
@@ -412,7 +400,7 @@
         />
     {/if}
 
-    <Board bind:this={board} bind:out={zoomedOut} bind:percent sections={layers} onLeavePage={() => agentCursor?.rest()} />
+    <Board bind:this={board} bind:out={zoomedOut} bind:over sections={layers} onLeavePage={() => agentCursor?.rest()} />
 
     {#each marks as m (m.id)}
         <Highlight target={`#${m.id} h2`} phrase={m.phrase} />
@@ -425,11 +413,6 @@
             bind:this={agentCursor}
             content={agent}
             page={onPage}
-            onFound={(card) => {
-                inspecting.pointed = !!card;
-                inspecting.picked = card;
-            }}
-            onRest={() => (inspecting.picked = null)}
             approach={(el) => (zoomedOut ? board?.flyToElement(el) : undefined)}
             name={data.profile.givenName}
             {openToWorkText}
@@ -464,8 +447,6 @@
         outline-offset: -4px;
         border-radius: 0.6rem;
     }
-    .canvas:not(.pointed) :global(article:has(> .inspect[aria-pressed="true"])),
-    .canvas:not(.pointed) :global(.card-slot:has(> .inspect[aria-pressed="true"]) > a),
     .canvas :global(:is(a, article).rounded-lg:hover),
     .canvas :global(#work article:hover),
     .canvas :global(#experience summary:hover) {

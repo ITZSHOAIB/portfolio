@@ -1,7 +1,6 @@
 <script lang="ts">
   import { ArrowUpRight } from "@lucide/svelte";
   import { copy } from "$content/copy";
-  import InspectButton from "$lib/components/InspectButton.svelte";
   import SectionHeading from "$lib/components/SectionHeading.svelte";
   import type { SelectedWork } from "$lib/types/portfolio";
 
@@ -42,10 +41,9 @@
   <div class="grid gap-4">
     {#if featured}
       <article
-        class="relative grid overflow-hidden rounded-lg border border-ink-9 bg-surface lg:grid-cols-[minmax(0,1fr)_15rem]"
+        class="grid overflow-hidden rounded-lg border border-ink-9 bg-surface lg:grid-cols-[minmax(0,1fr)_15rem]"
         data-card={`work:${featured.name}`}
       >
-        <InspectButton card={{ kind: "work", title: featured.name }} />
         <div class="flex flex-col gap-5 p-5 sm:p-7">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-14">
@@ -82,10 +80,9 @@
     >
       {#each rest as item}
         <article
-          class="relative grid gap-4 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6 sm:p-6"
+          class="grid gap-4 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6 sm:p-6"
           data-card={`work:${item.name}`}
         >
-          <InspectButton card={{ kind: "work", title: item.name }} />
           <dl>
             {#each item.metrics as metric}
               <div class="flex flex-col-reverse">

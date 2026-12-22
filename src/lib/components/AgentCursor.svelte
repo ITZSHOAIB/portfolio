@@ -3,7 +3,6 @@
     import { goto } from "$app/navigation";
     import CommandBar, { type Command } from "$lib/components/CommandBar.svelte";
     import { createFinder, marksIn, passagesOf, type Content, type Hit } from "$lib/agent/find";
-    import { parseCard, type Card } from "$lib/content/connections";
     import type { AgentContent, AgentQuestion } from "$lib/types/portfolio";
 
     // A second, multiplayer-style cursor: the site's agent. It rests on the search field;
@@ -16,14 +15,8 @@
         name,
         openToWorkText,
         onAskAi,
-        onFound,
-        onRest,
         approach,
     }: {
-        /** It is showing this card. */
-        onFound?: (card: Card | null) => void;
-        /** It has put its answer away. */
-        onRest?: () => void;
         /** Brings an element to the reader first, when the page is zoomed out. */
         approach?: (el: Element) => Promise<void> | undefined;
         content: AgentContent;
@@ -44,19 +37,6 @@
     /** Puts any answer away. */
     export function rest() {
         if (caption || steps.length || sel) dismiss();
-    }
-    /** Goes to a card and says why. */
-    export function show(card: Card, why: string) {
-        answer(async (t) => {
-            const el =
-                card.kind === "role"
-                    ? containing(document.querySelector("#experience"), "h3", card.title)
-                    : findCard(card.kind === "work" ? { work: card.title } : { project: card.title });
-            if (!el) return "";
-            onFound?.(card);
-            await select(t, el, "select", clean(card.title));
-            return why;
-        });
     }
 
     type Box = { x: number; y: number; w: number; h: number };
@@ -98,7 +78,6 @@
     async function showCard(t: number, q: AgentQuestion, show: { work: string; label?: string; detail?: string } | { project: string; label?: string; detail?: string }) {
         const card = findCard(show);
         if (!card) return "";
-        onFound?.(parseCard((card as HTMLElement).dataset.card));
         await select(t, card, "select", show.label ?? clean(card.querySelector("h3")?.textContent));
         if (!show.detail) return fill(q.answer);
         const detail = findDetail(card, show.detail);
@@ -117,7 +96,6 @@
             ? navigator.clipboard?.writeText(email).then(() => true, () => false) ?? Promise.resolve(false)
             : Promise.resolve(false);
         if (!link) return "";
-        onFound?.(null);
         await select(t, link, "select", clean(link.textContent));
         const ok = await copied;
         if (ok) {
@@ -203,13 +181,6 @@
                 step("search", `${finder.size} passages`);
                 const el = await locate(hit);
                 if (!el) return "";
-                onFound?.(
-                    target.kind === "work" || target.kind === "project"
-                        ? { kind: target.kind, title: hit.passage.title }
-                        : target.kind === "role" || target.kind === "highlight"
-                          ? { kind: "role", title: target.company }
-                          : null,
-                );
                 // Lit before the trip, so the words are already glowing as they arrive.
                 light(el, hit.stems);
                 await select(t, el, "read", clean(hit.passage.title));
@@ -543,7 +514,6 @@
         steps = [];
         caption = null;
         message = "";
-        onRest?.();
         clearSelection();
         run++;
         goHome();

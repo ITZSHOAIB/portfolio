@@ -1,39 +1,70 @@
-// Where each section goes when the whole page is laid out as one board: columns filled in
-// reading order, split wherever that lets everything be shown largest.
+// Where each section goes when the page is laid out as a canvas: two rows in reading order,
+// split where that shows everything largest. A tall narrow screen would make two rows tiny,
+// so there it is columns, each filled from the top.
 
 export type Size = { w: number; h: number };
 export type Tile = { x: number; y: number; w: number; h: number };
+type Options = { gap: number; label: number; max: number };
+type Board = { scale: number; tiles: Tile[]; rows: boolean };
 
-export function layOut(sizes: Size[], room: Size, opts: { gap: number; label: number; max: number }): { scale: number; tiles: Tile[] } {
-  const { gap, label, max } = opts;
-  let best = { scale: 0, columns: [] as number[][] };
-  for (let cuts = 0; cuts < 1 << Math.max(0, sizes.length - 1); cuts++) {
-    const columns: number[][] = [[]];
-    sizes.forEach((_, i) => {
-      columns.at(-1)!.push(i);
-      if (i < sizes.length - 1 && cuts & (1 << i)) columns.push([]);
-    });
-    const wide = columns.reduce((sum, c) => sum + Math.max(...c.map((i) => sizes[i].w)), 0);
-    const across = (room.w - gap * (columns.length - 1)) / wide;
-    const down = Math.min(
-      ...columns.map((c) => (room.h - c.length * label - (c.length - 1) * gap) / c.reduce((sum, i) => sum + sizes[i].h, 0)),
-    );
-    const scale = Math.min(max, across, down);
-    if (scale > best.scale) best = { scale, columns };
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+const indexes = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i);
+
+function twoRows(sizes: Size[], room: Size, { gap, label, max }: Options): Board {
+  let scale = 0;
+  let rows: number[][] = [];
+  for (let cut = 1; cut <= Math.max(1, sizes.length - 1); cut++) {
+    const split = [indexes(0, cut), indexes(cut, sizes.length)].filter((r) => r.length);
+    const across = Math.min(...split.map((r) => (room.w - gap * (r.length - 1)) / sum(r.map((i) => sizes[i].w))));
+    const down = (room.h - split.length * label - (split.length - 1) * gap) / sum(split.map((r) => Math.max(...r.map((i) => sizes[i].h))));
+    const k = Math.min(max, across, down);
+    if (k > scale) [scale, rows] = [k, split];
   }
-  const { scale, columns } = best;
-  const widths = columns.map((c) => Math.max(...c.map((i) => sizes[i].w)) * scale);
-  const heights = columns.map((c) => c.reduce((sum, i) => sum + sizes[i].h * scale + label, gap * (c.length - 1)));
-  let x = (room.w - widths.reduce((a, b) => a + b, 0) - gap * (columns.length - 1)) / 2;
-  const top = Math.max(0, (room.h - Math.max(0, ...heights)) / 2);
   const tiles: Tile[] = [];
-  columns.forEach((c, k) => {
-    let y = top;
+  const wide = Math.max(...rows.map((r) => sum(r.map((i) => sizes[i].w * scale)) + gap * (r.length - 1)));
+  const tall = sum(rows.map((r) => label + Math.max(...r.map((i) => sizes[i].h * scale)))) + gap * (rows.length - 1);
+  let y = Math.max(0, (room.h - tall) / 2);
+  for (const r of rows) {
+    let x = (room.w - wide) / 2;
+    for (const i of r) {
+      tiles[i] = { x, y: y + label, w: sizes[i].w * scale, h: sizes[i].h * scale };
+      x += tiles[i].w + gap;
+    }
+    y += label + Math.max(...r.map((i) => tiles[i].h)) + gap;
+  }
+  return { scale, tiles, rows: true };
+}
+
+function columns(sizes: Size[], room: Size, { gap, label, max }: Options): Board {
+  let scale = 0;
+  let best: number[][] = [];
+  for (let cuts = 0; cuts < 1 << Math.max(0, sizes.length - 1); cuts++) {
+    const cols: number[][] = [[]];
+    sizes.forEach((_, i) => {
+      cols.at(-1)!.push(i);
+      if (i < sizes.length - 1 && cuts & (1 << i)) cols.push([]);
+    });
+    const across = (room.w - gap * (cols.length - 1)) / sum(cols.map((c) => Math.max(...c.map((i) => sizes[i].w))));
+    const down = Math.min(...cols.map((c) => (room.h - c.length * label - (c.length - 1) * gap) / sum(c.map((i) => sizes[i].h))));
+    const k = Math.min(max, across, down);
+    if (k > scale) [scale, best] = [k, cols];
+  }
+  const widths = best.map((c) => Math.max(...c.map((i) => sizes[i].w)) * scale);
+  const tiles: Tile[] = [];
+  let x = (room.w - sum(widths) - gap * (best.length - 1)) / 2;
+  best.forEach((c, k) => {
+    let y = 0;
     for (const i of c) {
       tiles[i] = { x, y: y + label, w: sizes[i].w * scale, h: sizes[i].h * scale };
-      y += label + sizes[i].h * scale + gap;
+      y += label + tiles[i].h + gap;
     }
     x += widths[k] + gap;
   });
-  return { scale, tiles };
+  return { scale, tiles, rows: false };
+}
+
+export function layOut(sizes: Size[], room: Size, options: Options): Board {
+  const rows = twoRows(sizes, room, options);
+  const cols = columns(sizes, room, options);
+  return rows.scale >= cols.scale * 0.75 ? rows : cols;
 }

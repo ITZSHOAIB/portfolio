@@ -49,6 +49,8 @@
     });
 
     function measure() {
+        // On the canvas the section is somewhere else; it is measured again on the way back.
+        if (document.documentElement.classList.contains("boarding")) return;
         const label = document.querySelector<HTMLElement>(`#${section} .frame-label`);
         const beside = label?.nextElementSibling;
         if (!label || !beside) return void (box = null);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { layOut } from "../../src/lib/content/board.ts";
-import { cardId, inspect, parseCard, type Pieces } from "../../src/lib/content/connections.ts";
+import { preview, type Pieces } from "../../src/lib/content/connections.ts";
 
 test("the board fits every section, in order, without overlaps", () => {
   const opts = { gap: 20, label: 28, max: 0.62 };
@@ -13,10 +13,19 @@ test("the board fits every section, in order, without overlaps", () => {
       tiles.forEach((t, i) => {
         assert.ok(t.x >= -0.01 && t.x + t.w <= room.w + 0.01 && t.y >= opts.label - 0.01 && t.y + t.h <= room.h + 0.01, "inside");
         const next = tiles[i + 1];
-        if (next) assert.ok(next.x >= t.x + t.w || (next.x === t.x && next.y >= t.y + t.h + opts.gap), "after the one before");
+        if (next) assert.ok(next.x >= t.x + t.w || next.y >= t.y + t.h + opts.gap, "after the one before");
+        for (const o of tiles.slice(i + 1)) assert.ok(t.x + t.w <= o.x + 0.01 || o.x + o.w <= t.x + 0.01 || t.y + t.h <= o.y + 0.01 || o.y + o.h <= t.y + 0.01, "apart");
       });
     }
   }
+});
+
+test("two rows on a wide screen, columns where rows would be tiny", () => {
+  const opts = { gap: 24, label: 28, max: 0.62 };
+  const wide = layOut([1120, 1283, 1354, 773, 951].map((h) => ({ w: 961, h })), { w: 950, h: 770 }, opts);
+  assert.equal(wide.rows, true);
+  assert.equal(new Set(wide.tiles.map((t) => t.y)).size, 2);
+  assert.equal(layOut([1830, 2126, 2860, 1313, 1583].map((h) => ({ w: 371, h })), { w: 370, h: 700 }, { ...opts, gap: 8 }).rows, false);
 });
 
 const pieces: Pieces = {
@@ -31,19 +40,16 @@ const pieces: Pieces = {
   projects: [{ name: "Tool", description: "", href: "https://github.com/a/tool", language: "Go", topics: [], updated: "2026-01-02" }],
   posts: [1, 2, 3, 4].map((n) => ({ title: `Post ${n}`, slug: `p${n}`, description: "", published: "", tags: [], projects: ["Tool"], aliases: [], readingMinutes: 1 })),
 };
-const texts = (id: string, label: string) =>
-  inspect(parseCard(id)!, pieces)?.rows.find((r) => r.label === label)?.places.map((p) => p.text);
+const lines = (id: string, label: string) => preview(id, pieces)?.rows.find((r) => r.label === label)?.lines;
 
-test("the sidebar connects work, roles, projects and posts", () => {
+test("the sidebar previews a card and connects it", () => {
   // The role that mentions it wins over the one whose company matches.
-  assert.deepEqual(texts("work:Payments API", "role"), ["Lead"]);
-  assert.deepEqual(texts("work:Payments API", "scale"), ["40+ services"]);
-  assert.deepEqual(texts("role:Globex", "shipped"), ["Payments API", "Search"]);
-  assert.equal(texts("role:Acme / Initech", "shipped"), undefined);
-  assert.deepEqual(texts("project:Tool", "written"), ["Post 1", "Post 2", "Post 3", "1 more post"]);
-  const { shared } = inspect({ kind: "work", title: "Payments API" }, pieces)!;
-  assert.deepEqual(shared.map((s) => [s.tool, s.places.map((p) => p.text)]), [["Go", ["Search", "Globex", "Tool"]]]);
-  assert.equal(inspect({ kind: "work", title: "Gone" }, pieces), null);
-  assert.equal(parseCard("post:x"), null);
-  assert.equal(cardId(parseCard("work:a:b")!), "work:a:b");
+  assert.deepEqual(lines("work:Payments API", "role"), ["Lead"]);
+  assert.deepEqual(lines("work:Payments API", "scale"), ["40+ services"]);
+  assert.deepEqual(lines("role:Globex", "shipped"), ["Payments API", "Search"]);
+  assert.equal(lines("role:Acme / Initech", "shipped"), undefined);
+  assert.deepEqual(lines("project:Tool", "status"), ["Updated 2026-01-02"]);
+  assert.deepEqual(lines("project:Tool", "written"), ["4 posts about it"]);
+  assert.deepEqual(lines("post:p1", "about"), ["Tool"]);
+  for (const id of ["work:Gone", "post:gone", "", "skill:Go"]) assert.equal(preview(id, pieces), null, id);
 });
