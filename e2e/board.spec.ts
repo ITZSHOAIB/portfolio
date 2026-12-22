@@ -98,6 +98,8 @@ test("a card on the canvas: previewed on hover, flown to on click", async ({ pag
 
 test("dragging moves the canvas and opens nothing", async ({ page }) => {
   await openBoard(page);
+  // The dots stay behind the canvas, off the sidebar.
+  expect(await page.evaluate(() => document.querySelector(".board-dots")!.getBoundingClientRect().left - document.querySelector(".panel")!.getBoundingClientRect().right)).toBeGreaterThanOrEqual(0);
   const before = await place(page, "projects");
   const at = { x: before.x + 60, y: before.y + 90 };
   await page.mouse.move(at.x, at.y);

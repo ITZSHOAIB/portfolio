@@ -109,6 +109,8 @@
         const top = barBottom();
         area = { x: canvas.left, y: top, w: canvas.width, h: innerHeight - top };
         padding = small ? 14 : 40;
+        // Only behind the canvas, never the sidebar.
+        document.querySelector<HTMLElement>(".board-dots")?.style.setProperty("left", `${area.x}px`);
         const measured = sections.flatMap((s) => {
             const el = document.getElementById(s.id);
             if (!el) return [];
@@ -151,7 +153,7 @@
 
     // ---- The camera ----------------------------------------------------------------------
 
-    const dots = () => document.querySelector<HTMLElement>(".board-dots");
+    const dots = () => document.querySelector<HTMLElement>(".board-dots > div");
     function draw() {
         for (const p of pieces) p.el.style.transform = onBoard(p, scrollY);
         const grid = dots();
@@ -765,12 +767,17 @@
     }
     :global(html.boarding .board-dots) {
         position: fixed;
-        inset: 0 -40px -40px auto;
+        inset: 0;
         display: block;
-        width: calc(100% + 80px);
+        overflow: clip;
+        pointer-events: none;
+    }
+    /* Larger than its window by more than one step of the grid, which is as far as it moves. */
+    :global(.board-dots > div) {
+        position: absolute;
+        inset: 0 -40px -40px 0;
         background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.4px);
         background-size: 22px 22px;
-        pointer-events: none;
     }
     :global(html.boarding .canvas section[id]) {
         border-color: transparent;

@@ -356,7 +356,7 @@
         />
 
         <section class="canvas min-w-0">
-            <div class="board-dots" aria-hidden="true"></div>
+            <div class="board-dots" aria-hidden="true"><div></div></div>
             {#if data.site.features.agent}
                 <!-- On wide screens the agent's search field stays at the top of the canvas,
                      level with the panel's own header. -->
