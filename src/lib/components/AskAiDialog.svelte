@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
-  import { ArrowLeft, ArrowUpRight, Check, ChevronDown, Copy, Sparkles, X } from "@lucide/svelte";
+  import { onMount } from "svelte";
+  import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronRight, Copy, Sparkles, X } from "@lucide/svelte";
   import { siClaude, siGooglegemini } from "simple-icons";
   import { copy as siteCopy } from "$content/copy";
   import { openAiPath } from "$lib/ai/links";
 
   // Puts a question about this site's owner to the reader's own assistant, with the portfolio
-  // as context. The same bar as the page search: one field, a few ready questions, and the
-  // assistants to open it in. A pasted job posting goes in the same field.
+  // as context. The same bar as the page search, and every row acts at once: it opens the
+  // chosen assistant with that question. "Fit for a role" first asks for the job posting.
   let {
     siteUrl,
     name,
@@ -36,64 +36,50 @@
     siteCopy.askAiQuestions.map((q) => ({ ...q, ask: q.ask.replaceAll("{name}", name) })),
   );
 
-  // Claude and ChatGPT accept a prefilled prompt in the URL. Gemini does not,
-  // so its button copies the prompt first and the visitor pastes it.
+  // Claude and ChatGPT accept a prefilled prompt in the URL. Gemini does not, so there the
+  // prompt is copied on the way, for the visitor to paste. Same for one too long for a link.
   const providers = [
-    {
-      name: "Claude",
-      path: siClaude.path,
-      color: `#${siClaude.hex}`,
-      href: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}`,
-      prefills: true,
-    },
-    {
-      name: "ChatGPT",
-      path: openAiPath,
-      color: "currentColor",
-      href: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`,
-      prefills: true,
-    },
-    {
-      name: "Gemini",
-      path: siGooglegemini.path,
-      color: `#${siGooglegemini.hex}`,
-      href: () => "https://gemini.google.com/app",
-      prefills: false,
-    },
+    { id: "claude", name: "Claude", path: siClaude.path, color: `#${siClaude.hex}`, home: "https://claude.ai/new", prefills: true },
+    { id: "chatgpt", name: "ChatGPT", path: openAiPath, color: "currentColor", home: "https://chatgpt.com/", prefills: true },
+    { id: "gemini", name: "Gemini", path: siGooglegemini.path, color: `#${siGooglegemini.hex}`, home: "https://gemini.google.com/app", prefills: false },
   ];
+  const REMEMBER = "ask-ai-in";
 
   let dialog: HTMLDialogElement;
   let field: HTMLTextAreaElement;
-  let first = $state<HTMLAnchorElement>();
-  let selected = $state("summary");
+  // Where a question goes: an assistant's id, or "copy".
+  let target = $state("claude");
+  let fit = $state(false);
   let text = $state("");
   let copied = $state<string | null>(null);
   let room = $state(0);
 
   const typed = $derived(text.trim());
-  const fit = $derived(selected === "fit");
-  // Typing asks that instead of the picked question, except for a job posting, which belongs
-  // to "Fit for a role".
-  const own = $derived(!!typed && !fit);
-  const question = $derived(questions.find((q) => q.id === selected) ?? questions[0]);
-  const prompt = $derived(
-    own
-      ? `Read ${siteUrl}/llms-full.txt (${name}'s portfolio), then answer this about ${name}: ${typed}`
-      : `Read ${siteUrl}/llms-full.txt (${name}'s portfolio) and ${question.ask}` +
-          (fit && typed ? `\n\nJob posting:\n${typed}` : ""),
+  const provider = $derived(providers.find((p) => p.id === target));
+  const source = $derived(`Read ${siteUrl}/llms-full.txt (${name}'s portfolio)`);
+  const short = (t: string) => (t.length > 60 ? `${t.slice(0, 59)}…` : t);
+
+  type Row = { id: string; title: string; text?: string; prompt?: string };
+  const fitQuestion = $derived(questions.find((q) => q.id === "fit"));
+  const ready = $derived<Row[]>(
+    questions.map((q) => ({
+      id: q.id,
+      title: q.label,
+      text: q.ask,
+      prompt: q.id === "fit" ? undefined : `${source} and ${q.ask}`,
+    })),
   );
-  const needsPosting = $derived(fit && !typed);
-  const tooLongForLink = $derived(prompt.length > MAX_LINK_PROMPT);
-  const isDisabled = (prefills: boolean) => needsPosting || (prefills && tooLongForLink);
-  const status = $derived(
-    needsPosting
-      ? "Paste the job post above first."
-      : copied === "Gemini"
-        ? "Prompt copied. Paste it into Gemini."
-        : tooLongForLink
-          ? "Too long for a link. Copy the prompt and paste it instead."
-          : `Includes ${givenName}'s portfolio.`,
+  // What was typed or pasted: the row Enter opens.
+  const own = $derived<Row | undefined>(
+    !typed
+      ? undefined
+      : fit
+        ? { id: "own", title: "Check the fit", text: typed, prompt: `${source} and ${fitQuestion?.ask}\n\nJob posting:\n${typed}` }
+        : { id: "own", title: `Ask “${short(typed)}”`, prompt: `${source}, then answer this about ${name}: ${typed}` },
   );
+  const linkable = (prompt: string) => !!provider?.prefills && prompt.length <= MAX_LINK_PROMPT;
+  const hrefFor = (prompt: string) =>
+    linkable(prompt) ? `${provider!.home}?q=${encodeURIComponent(prompt)}` : provider!.home;
 
   async function copy(id: string, value: string, ms = 1600) {
     try {
@@ -109,6 +95,12 @@
 
   // <site>/?ask opens it directly, for sharing.
   onMount(() => {
+    try {
+      const last = localStorage.getItem(REMEMBER);
+      if (last === "copy" || providers.some((p) => p.id === last)) target = last!;
+    } catch {
+      // Storage is blocked: Claude it is.
+    }
     if (new URLSearchParams(location.search).has("ask")) open();
     const vv = window.visualViewport;
     vv?.addEventListener("resize", measure);
@@ -122,42 +114,108 @@
 
   export function open(given = "") {
     text = given;
-    selected = given.length > POSTING ? "fit" : "summary";
+    fit = given.length > POSTING;
+    copied = null;
     measure();
     dialog.showModal();
     field.focus();
   }
 
   function back() {
+    if (fit) {
+      fit = false;
+      text = "";
+      field.focus();
+      return;
+    }
     dialog.close();
     onBack?.();
   }
 
-  async function pick(id: string) {
-    selected = id;
-    if (!fit && !own) return;
-    // A picked question replaces what was typed; "Fit for a role" waits for the posting.
-    if (typed.length <= POSTING) text = "";
-    await tick();
-    if (id === "fit") field.focus();
+  function aim(id: string) {
+    target = id;
+    copied = null;
+    try {
+      localStorage.setItem(REMEMBER, id);
+    } catch {
+      // Not remembered, still used.
+    }
+  }
+
+  function askForPosting() {
+    fit = true;
+    text = "";
+    field.focus();
   }
 
   function onInput() {
-    if (typed.length > POSTING) selected = "fit";
+    copied = null;
+    if (typed.length > POSTING) fit = true;
   }
 
+  // Enter opens what was typed; the arrows walk the rows.
   function onKey(e: KeyboardEvent) {
     if (e.isComposing) return;
+    const inField = e.target === field;
+    if (inField && e.key === "Enter" && !e.shiftKey) {
+      if (own) dialog.querySelector<HTMLElement>("[data-row='own']")?.click();
+      e.preventDefault();
+      return;
+    }
     const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-    if (step && !typed) {
-      const at = questions.findIndex((q) => q.id === selected);
-      selected = questions[(at + step + questions.length) % questions.length].id;
-    } else if (e.key === "Enter" && !e.shiftKey) {
-      if (!isDisabled(true)) first?.click();
-    } else return;
+    // Inside a pasted posting the arrows move through its lines.
+    if (!step || (inField && fit && typed)) return;
+    const rows = [...dialog.querySelectorAll<HTMLElement>("[data-row]")];
+    const at = rows.indexOf(document.activeElement as HTMLElement);
+    if (!inField && at < 0) return;
+    (rows[at + step] ?? (at + step < 0 ? field : rows[at]))?.focus();
     e.preventDefault();
   }
 </script>
+
+{#snippet row(item: Row)}
+  {@const done = copied === item.id}
+  {#snippet inside()}
+    <span class="ask-title">{item.title}</span>
+    {#if item.text}<span class="ask-text">{item.text}</span>{/if}
+    <span class="ask-end">
+      {#if done}
+        {provider ? `Copied, paste it in ${provider.name}` : "Copied"}
+        <Check size={15} aria-hidden="true" />
+      {:else if !item.prompt}
+        Paste job post
+        <ChevronRight size={15} aria-hidden="true" />
+      {:else if provider}
+        <span class="sr-only">, opens {provider.name} in a new tab</span>
+        <ArrowUpRight size={15} aria-hidden="true" />
+      {:else}
+        <span class="sr-only">, copies the prompt</span>
+        <Copy size={14} aria-hidden="true" />
+      {/if}
+    </span>
+  {/snippet}
+  {#if item.prompt && provider}
+    <a
+      class="ask-row"
+      class:on={item.id === "own"}
+      data-row={item.id}
+      href={hrefFor(item.prompt)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onclick={() => {
+        if (!linkable(item.prompt!)) copy(item.id, item.prompt!, 8000);
+      }}>{@render inside()}</a
+    >
+  {:else}
+    <button
+      type="button"
+      class="ask-row"
+      class:on={item.id === "own"}
+      data-row={item.id}
+      onclick={() => (item.prompt ? copy(item.id, item.prompt) : askForPosting())}>{@render inside()}</button
+    >
+  {/if}
+{/snippet}
 
 {#snippet copyButton(id: string, value: string, label: string)}
   <button type="button" class="ask-copy" onclick={() => copy(id, value)}>
@@ -172,11 +230,12 @@
   aria-label={`Ask an AI assistant about ${givenName}`}
   style:--room={room ? `${room}px` : undefined}
   onclick={(e) => e.target === dialog && dialog.close()}
+  onkeydown={onKey}
 >
   <div class="spot-panel">
     <div class="ask-field">
-      {#if onBack}
-        <button type="button" class="ask-back" aria-label="Back to search" onclick={back}>
+      {#if onBack || fit}
+        <button type="button" class="ask-back" aria-label={fit ? "Back to questions" : "Back to search"} onclick={back}>
           <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
       {:else}
@@ -186,7 +245,6 @@
         bind:this={field}
         bind:value={text}
         oninput={onInput}
-        onkeydown={onKey}
         rows="1"
         aria-label={fit ? "The job post" : `Your question about ${givenName}`}
         placeholder={fit ? "Paste the job post" : `Ask an AI anything about ${givenName}`}
@@ -199,24 +257,39 @@
     </div>
 
     <div class="ask-body">
-      <fieldset class:dim={own}>
-        <legend>{own ? "Or ask" : "Ready questions"}</legend>
-        {#each questions as q (q.id)}
-          <label class="ask-row" class:on={!own && selected === q.id}>
+      <fieldset class="ask-in">
+        <legend class="sr-only">Open in</legend>
+        <span aria-hidden="true">Open in</span>
+        {#each [...providers, { id: "copy", name: "Copy", path: "", color: "" }] as p (p.id)}
+          <label class:on={target === p.id}>
             <input
               class="sr-only"
               type="radio"
-              name="ask-ai-question"
-              value={q.id}
-              checked={!own && selected === q.id}
-              onchange={() => pick(q.id)}
-              onclick={() => pick(q.id)}
+              name="ask-ai-in"
+              value={p.id}
+              checked={target === p.id}
+              onchange={() => aim(p.id)}
             />
-            <span class="ask-title">{q.label}</span>
-            <span class="ask-text">{q.ask}</span>
+            {#if p.path}
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill={p.color} d={p.path}></path></svg>
+            {:else}
+              <Copy size={13} aria-hidden="true" />
+            {/if}
+            {p.name}
           </label>
         {/each}
       </fieldset>
+
+      {#if own}{@render row(own)}{/if}
+      {#if fit}
+        {#if !own}<p class="ask-hint">Paste the job post above, then press Enter to check the fit.</p>{/if}
+      {:else}
+        <p class="ask-label">{own ? "Or ask" : "Ready questions"}</p>
+        {#each ready as item (item.id)}{@render row(item)}{/each}
+      {/if}
+      <p class="sr-only" aria-live="polite">
+        {copied && copied !== "command" ? (provider ? `Prompt copied. Paste it in ${provider.name}.` : "Prompt copied.") : ""}
+      </p>
 
       {#if mcp}
         <details>
@@ -243,34 +316,6 @@
       {/if}
     </div>
 
-    <div class="ask-foot">
-      <p aria-live="polite">{status}</p>
-      <div class="ask-open">
-        {@render copyButton("prompt", prompt, "Copy prompt")}
-        {#each providers as provider, i (provider.name)}
-          {@const disabled = isDisabled(provider.prefills)}
-          <a
-            bind:this={() => (i ? undefined : first), (el) => i || (first = el ?? undefined)}
-            class="ask-go"
-            class:main={i === 0}
-            href={disabled ? undefined : provider.href(prompt)}
-            role={disabled ? "link" : undefined}
-            aria-disabled={disabled || undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            onclick={() => {
-              if (!provider.prefills && !disabled) copy(provider.name, prompt, 8000);
-            }}
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <path fill={i === 0 ? "currentColor" : provider.color} d={provider.path}></path>
-            </svg>
-            {provider.name}
-            {#if i === 0}<ArrowUpRight size={14} aria-hidden="true" />{/if}
-          </a>
-        {/each}
-      </div>
-    </div>
   </div>
 </dialog>
 
@@ -362,32 +407,78 @@
     overscroll-behavior: contain;
     padding: 0.5rem;
   }
-  legend {
+  .ask-in {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0.65rem 0.5rem;
+    color: var(--t2);
+    font-size: 0.75rem;
+  }
+  .ask-in > span {
+    margin-right: 0.5rem;
+  }
+  .ask-in label {
+    display: inline-flex;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    padding: 0 0.6rem;
+    border-radius: 0.4rem;
+  }
+  .ask-in label:hover {
+    color: var(--t1);
+  }
+  .ask-in label.on {
+    background: var(--on);
+    color: var(--t1);
+  }
+  .ask-label,
+  .ask-hint {
+    margin: 0;
     padding: 0.35rem 0.65rem 0.4rem;
     color: var(--t2);
     font-size: 0.75rem;
   }
+  .ask-hint {
+    padding-block: 0.9rem;
+    font-size: 0.8125rem;
+  }
   .ask-row {
-    display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
+    display: flex;
+    width: 100%;
     min-height: 2.6rem;
     align-items: center;
     gap: 0.75rem;
     cursor: pointer;
     padding: 0.4rem 0.65rem;
     border-radius: 0.5rem;
+    text-align: left;
   }
-  .ask-row:hover {
-    background: color-mix(in oklab, var(--on) 60%, transparent);
-  }
+  .ask-row:hover,
   .ask-row.on {
     background: var(--on);
   }
   .ask-title {
+    min-width: 7.5rem;
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
     font-size: 0.875rem;
     font-weight: 450;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ask-title:not(:has(+ .ask-text)) {
+    flex: 1;
+    min-width: 0;
   }
   .ask-text {
+    min-width: 0;
+    flex: 1;
     overflow: hidden;
     color: var(--t2);
     font-size: 0.8125rem;
@@ -396,6 +487,17 @@
   }
   .ask-text::first-letter {
     text-transform: uppercase;
+  }
+  .ask-end {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--t2);
+    font-size: 0.75rem;
+  }
+  .ask-row:is(:hover, :focus-visible, .on) .ask-end {
+    color: var(--t1);
   }
   details {
     margin-top: 0.4rem;
@@ -462,27 +564,6 @@
     border-radius: 0.5rem;
     background: var(--on);
   }
-  .ask-foot {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem 1rem;
-    padding: 0.65rem 0.75rem 0.65rem 1.15rem;
-    border-top: 1px solid var(--line);
-  }
-  .ask-foot p {
-    margin: 0;
-    color: var(--t2);
-    font-size: 0.75rem;
-  }
-  .ask-open {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .ask-go,
   .ask-copy {
     display: inline-flex;
     height: 2rem;
@@ -492,60 +573,47 @@
     cursor: pointer;
     padding: 0 0.7rem;
     border-radius: 0.5rem;
-    color: var(--t1);
+    color: var(--t2);
     font-size: 0.8125rem;
     font-weight: 500;
   }
-  .ask-copy {
-    color: var(--t2);
-  }
-  .ask-go {
+  .ask-copy:hover {
     background: var(--on);
-  }
-  .ask-go.main {
-    background: var(--t1);
-    color: var(--bg);
-  }
-  .ask-copy:hover,
-  .ask-go:not(.main, [aria-disabled]):hover {
-    background: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.13));
     color: var(--t1);
   }
-  .ask-go.main:not([aria-disabled]):hover {
-    background: color-mix(in oklab, var(--t1) 88%, var(--bg));
-  }
-  .ask-go[aria-disabled] {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
   :is(button, a, summary):focus-visible,
-  .ask-row:has(:focus-visible) {
+  .ask-in label:has(:focus-visible) {
     outline: 2px solid var(--accent-ink);
     outline-offset: 1px;
   }
-  .ask-row:has(:focus-visible),
+  .ask-row:focus-visible,
   summary:focus-visible {
     outline-offset: -2px;
   }
   @media (max-width: 40rem) {
-    .ask-row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
+    .ask-in {
+      padding-inline: 0.15rem;
     }
-    .ask-foot {
-      padding-left: 0.75rem;
+    .ask-in > span {
+      display: none;
     }
-    .ask-open {
-      width: 100%;
-    }
-    .ask-go {
+    .ask-in label {
+      height: 2.25rem;
       flex: 1;
       justify-content: center;
+      padding: 0 0.3rem;
     }
-    .ask-open .ask-copy {
-      order: 2;
-      width: 100%;
-      justify-content: center;
+    .ask-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 0.75rem;
+    }
+    .ask-text {
+      grid-row: 2;
+    }
+    .ask-end {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
   }
 </style>

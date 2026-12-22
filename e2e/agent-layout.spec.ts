@@ -99,15 +99,21 @@ for (const screen of screens) {
       await outside.click();
       const ask = page.locator("dialog.ask");
       await expect(ask.locator("textarea")).toHaveValue("zzyzx quux");
-      await expect(ask.getByRole("link", { name: "Claude" })).toHaveAttribute("href", /zzyzx/);
+      await expect(ask.getByRole("link", { name: /zzyzx.*opens Claude/ })).toHaveAttribute("href", /claude\.ai.*zzyzx/);
+      // Every ready question opens the chosen assistant in one click.
+      await ask.getByText("ChatGPT", { exact: true }).click();
+      await expect(ask.getByRole("link", { name: /Quick summary/ })).toHaveAttribute("href", /chatgpt\.com.*llms-full/);
       expect(await problems(page), "ask an assistant").toEqual([]);
       await axe(page, "dialog.ask", "ask an assistant");
       await ask.getByText("Fit for a role").click();
       await expect(ask.locator("textarea")).toHaveValue("");
-      await expect(ask.getByText("Claude", { exact: true })).toHaveAttribute("aria-disabled", "true");
+      await expect(ask.locator("textarea")).toBeFocused();
       await ask.locator("summary").click();
       expect(await problems(page), "fit for a role, developer notes open").toEqual([]);
       await axe(page, "dialog.ask", "fit for a role");
+      await ask.locator("textarea").fill("Senior engineer, remote");
+      await expect(ask.getByRole("link", { name: /Check the fit/ })).toHaveAttribute("href", /Senior%20engineer/);
+      await ask.getByRole("button", { name: "Back to questions" }).click();
       await ask.getByRole("button", { name: "Back to search" }).click();
       await expect(field(page)).toBeFocused();
     });
