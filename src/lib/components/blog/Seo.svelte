@@ -28,9 +28,9 @@
     jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   } = $props();
 
-  // Search results cut titles at about 60 characters, so the site name only
-  // goes on when it still fits.
-  const MAX_TITLE = 60;
+  // Search results cut titles at around 60 characters, so the site name only
+  // goes on when it roughly fits: it comes last, so a cut costs at most its end.
+  const MAX_TITLE = 65;
   const fullTitle = $derived(
     `${title} | ${site.name}`.length <= MAX_TITLE ? `${title} | ${site.name}` : title,
   );
