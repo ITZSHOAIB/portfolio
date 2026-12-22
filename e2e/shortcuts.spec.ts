@@ -113,6 +113,34 @@ test("J and K go through the posts, then from post to post", async ({ page }) =>
   await expect(page).toHaveURL(new RegExp(`${first}$`));
 });
 
+test("the keys are shown on what they do, until they are turned off", async ({ page }) => {
+  await open(page, "/");
+  const caps = page.locator(".panel .key kbd");
+  await expect(page.locator(".view:visible kbd")).toHaveText("C");
+  await expect(page.locator(".key").first()).toHaveCSS("opacity", "0");
+  await page.locator(".panel nav a").nth(1).hover();
+  await expect(page.locator(".key").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".count").first()).toHaveCSS("opacity", "0");
+  await expect(caps).toHaveText(["1", "2", "3", "4", "5"].slice(0, await caps.count()));
+  const { violations } = await new AxeBuilder({ page }).include(".panel").analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole("button", { name: "Press ? for shortcuts" }).click();
+  await page.getByRole("switch").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".panel kbd, .hint")).toHaveCount(0);
+  await page.locator(".panel nav a").nth(1).hover();
+  await expect(page.locator(".count").first()).toHaveCSS("opacity", "1");
+});
+
+test.describe("by touch", () => {
+  test.use({ viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true });
+  test("no keys are shown", async ({ page }) => {
+    await open(page, "/");
+    await expect(page.locator(".view:visible")).toHaveCount(1);
+    await expect(page.locator(".panel kbd:visible, .hint:visible")).toHaveCount(0);
+  });
+});
+
 test("typing is just typing", async ({ page }) => {
   await open(page, "/");
   await page.keyboard.press("/");

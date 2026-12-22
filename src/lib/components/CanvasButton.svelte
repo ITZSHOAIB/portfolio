@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Frame, ScrollText } from "@lucide/svelte";
+    import Key from "./Key.svelte";
 
     // Between the page and the same page as a canvas.
     let {
@@ -21,7 +22,7 @@
 
 <button type="button" class="view" class:icon aria-label={icon ? label : undefined} title={icon ? label : undefined} onclick={onToggle} onpointerenter={onNear} onfocus={onNear}>
     <Icon size={icon ? 16 : 13} strokeWidth={1.75} aria-hidden="true" />
-    {#if !icon}{label}{/if}
+    {#if !icon}{label}<Key of="C" />{/if}
 </button>
 
 <style>
@@ -31,7 +32,7 @@
         cursor: pointer;
         align-items: center;
         gap: 0.4rem;
-        padding: 0 0.55rem;
+        padding: 0 0.3rem 0 0.55rem;
         border: 1px solid var(--color-ink-9);
         border-radius: 0.375rem;
         color: var(--color-ink-16);
@@ -40,6 +41,15 @@
         transition:
             border-color 140ms,
             background-color 140ms;
+    }
+    /* No keycap to make room for. */
+    .view:not(:has(kbd)) {
+        padding-right: 0.55rem;
+    }
+    @media (hover: none) {
+        .view {
+            padding-right: 0.55rem;
+        }
     }
     .view:hover {
         border-color: var(--color-ink-11);
