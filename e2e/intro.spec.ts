@@ -35,7 +35,11 @@ test("the introduction opens the page, and the canvas leaves it out", async ({ p
   const intro = page.locator(".intro");
   test.skip((await intro.count()) === 0, "there is no introduction");
   await expect(intro).toBeInViewport({ ratio: 1 });
-  await expect(intro).not.toContainText("{name}");
+  await expect(intro).not.toContainText(/[{}*]/);
+  // Handwritten words are still words, and stay on the line.
+  await expect(intro.locator(".lead")).toHaveText(/^Hi, I'm \w/);
+  const heights = await intro.locator(".lead").evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).lineHeight)]);
+  expect(Math.abs(heights[0] / heights[1] - Math.round(heights[0] / heights[1]))).toBeLessThan(0.05);
   await expect(page.locator("#work h2")).toBeInViewport();
   const { violations } = await new AxeBuilder({ page }).include(".intro").analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
