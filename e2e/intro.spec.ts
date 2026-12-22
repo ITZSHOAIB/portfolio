@@ -149,7 +149,7 @@ for (const [width, height] of [[1280, 660], [1280, 720], [1024, 768], [1366, 768
       return [h.getBoundingClientRect().height, parseFloat(getComputedStyle(h).lineHeight), size(document.querySelector(".lead")) - size(h)];
     });
     expect(name).toBeLessThan(line * 1.5);
-    // The buttons and the links each fill one row, to the same right edge.
+    // The buttons and the links each keep to one row, inside the sidebar.
     const rows = await page.evaluate(() =>
       [".actions", ".links"].map((q) => {
         const row = document.querySelector(`.panel ${q}`)!;
@@ -159,7 +159,7 @@ for (const [width, height] of [[1280, 660], [1280, 720], [1024, 768], [1366, 768
     );
     for (const row of rows) {
       expect(row.lines).toBe(1);
-      expect(Math.abs(row.gap)).toBeLessThan(1);
+      expect(row.gap).toBeGreaterThanOrEqual(0);
     }
     expect(lead).toBeGreaterThan(0);
   });

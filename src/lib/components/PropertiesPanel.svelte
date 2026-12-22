@@ -87,7 +87,6 @@
                                 role="img"
                                 aria-label={logo.name}
                                 style:--src={`url("${logo.src}")`}
-                                style:flex={`${logo.width / logo.height} 1 0`}
                                 style:aspect-ratio={logo.width / logo.height}
                             ></span>
                         {/each}
@@ -114,14 +113,14 @@
         {/if}
         <div class={`${openToWorkText ? "mt-3" : "mt-5"} actions flex gap-1.5`}>
             <a
-                class="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-ink-17 px-2.5 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-ink-17 px-2.5 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
                 href={`mailto:${profile.email}`}
             >
                 <Mail class="size-4" />
                 Get in touch
             </a>
             <a
-                class="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -140,7 +139,7 @@
             </a>
             {#if hasBlog}
                 <a
-                    class="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                     href="/blog"
                 >
                     <BookOpen class="glyph size-4" />
@@ -148,10 +147,10 @@
                 </a>
             {/if}
         </div>
-        <div class="links mt-1.5 flex flex-wrap gap-1.5">
+        <div class="links -ml-2.5 mt-4 flex flex-wrap gap-0.5">
             {#each profile.links as link}
                 <a
-                    class="inline-flex h-9 min-w-9 flex-1 items-center justify-center rounded-md border border-ink-9 bg-control transition hover:border-ink-11 hover:bg-control-hover"
+                    class="inline-flex size-9 items-center justify-center rounded-md text-ink-14 transition hover:bg-control hover:text-ink-17"
                     href={link.href}
                     target={link.href.startsWith("http") ? "_blank" : undefined}
                     rel={link.href.startsWith("http") ? "me noopener noreferrer" : undefined}
@@ -207,22 +206,17 @@
         background: linear-gradient(transparent, var(--color-page));
         pointer-events: none;
     }
-    /* Everything here is sized by the sidebar's own width, and fills it. */
+    /* The photo and name are sized by the sidebar's own width. */
     .profile {
         container-type: inline-size;
-    }
-    .me,
-    .actions,
-    .links {
-        max-width: 32rem;
     }
     .me {
         display: flex;
         align-items: center;
-        gap: clamp(0.875rem, 5cqi, 1.5rem);
+        gap: clamp(1rem, 5cqi, 1.5rem);
     }
     .me img {
-        width: clamp(6rem, 35cqi, 11rem);
+        width: clamp(5.5rem, 29cqi, 8rem);
         flex: none;
         aspect-ratio: 1;
         border-radius: 0.75rem;
@@ -231,13 +225,13 @@
     .who {
         flex: 1;
         color: var(--color-ink-16);
-        font-size: clamp(0.875rem, 4.5cqi, 1.125rem);
-        line-height: 1.45;
+        font-size: 0.875rem;
+        line-height: 1.5;
     }
     .who h1 {
         margin-bottom: 0.2rem;
         color: var(--color-ink-17);
-        font-size: clamp(1.75rem, 11cqi, 3.25rem);
+        font-size: clamp(1.625rem, 9cqi, 2.5rem);
         font-weight: 600;
         line-height: 1.05;
         letter-spacing: -0.035em;
@@ -245,24 +239,22 @@
     /* The introduction is smaller on short screens, and the name stays below it. */
     @media (min-width: 1024px) and (max-height: 860px) {
         .who h1 {
-            font-size: clamp(1.75rem, 11cqi, 2.25rem);
+            font-size: clamp(1.625rem, 9cqi, 2.25rem);
         }
     }
     .company {
         font-weight: 600;
     }
-    /* The logos share the row by their proportions, so they come out equally tall. */
     .logos {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        max-width: 17rem;
-        margin: 0.4rem 0;
+        margin: 0.35rem 0;
     }
     /* A one-colour logo takes the text colour, so it suits both themes. */
     .logo {
-        min-width: 0;
-        background: var(--color-ink-17);
+        height: 0.8125rem;
+        background: var(--color-ink-15);
         mask: var(--src) center / contain no-repeat;
     }
     @media (forced-colors: active) {
@@ -276,7 +268,7 @@
     }
     .facts {
         color: var(--color-ink-13);
-        font-size: 0.9em;
+        font-size: 0.8125rem;
     }
     /* The narrowest sidebar and phones: the buttons keep to one row without their icons. */
     @container (max-width: 21.5rem) {
@@ -288,9 +280,9 @@
         display: flex;
         align-items: baseline;
         gap: 0.6rem;
-        margin: 1.25rem 0 0;
+        margin: 1.75rem 0 0;
         color: var(--color-ink-17);
-        font-size: 1rem;
+        font-size: 0.9375rem;
         font-weight: 600;
         line-height: 1.5;
         letter-spacing: -0.005em;
