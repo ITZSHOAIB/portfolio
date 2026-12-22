@@ -375,6 +375,7 @@
     >
         <PropertiesPanel
             profile={data.profile}
+            focus={!intro}
             experienceText={data.experienceText}
             onAskAi={headerAskAi}
             hasBlog={data.blog.enabled}

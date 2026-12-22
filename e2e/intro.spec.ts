@@ -135,3 +135,20 @@ test.describe("by touch", () => {
     await expect(page.locator(".peek")).toHaveCount(0);
   });
 });
+
+for (const [width, height] of [[1366, 768], [1440, 900]]) {
+  test(`everything in the sidebar shows without scrolling it (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const panel = page.locator(".panel");
+    expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+    // The name stays on one line, and is smaller than the introduction.
+    const [name, line, lead] = await page.evaluate(() => {
+      const h = document.querySelector("#intro-title")!;
+      const size = (el: Element | null) => (el ? parseFloat(getComputedStyle(el).fontSize) : Infinity);
+      return [h.getBoundingClientRect().height, parseFloat(getComputedStyle(h).lineHeight), size(document.querySelector(".lead")) - size(h)];
+    });
+    expect(name).toBeLessThan(line * 1.5);
+    expect(lead).toBeGreaterThan(0);
+  });
+}

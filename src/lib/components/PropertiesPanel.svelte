@@ -10,8 +10,7 @@
     import type { Profile } from "$lib/types/portfolio";
     import { site } from "$content/site";
 
-    // The sidebar as a design tool's properties panel: the person's properties as labelled
-    // rows, then actions and links, then the page's sections as layers (wide screens, where
+    // The sidebar as a design tool's properties panel: who this is in a few lines, then actions and links, then the page's sections as layers (wide screens, where
     // the panel stays on screen and so can be the page's navigation).
 
     let {
@@ -19,6 +18,7 @@
         experienceText,
         openToWorkText,
         hasBlog = false,
+        focus = false,
         onAskAi,
         layers = [],
         preview = null,
@@ -32,6 +32,8 @@
         /** The canvas button, beside the layers. */
         view?: Snippet;
         profile: Profile;
+        /** Show the one-line focus too, for a page with no introduction to say it. */
+        focus?: boolean;
         layers?: { id: string; label: string }[];
         onAskAi?: () => void;
         experienceText: string;
@@ -65,22 +67,25 @@
     </div>
 
     <section class="px-4 pt-10 pb-6 sm:px-6 lg:pt-8 xl:px-8 short:pt-6" aria-labelledby="intro-title">
+        <!-- Small on purpose: the introduction beside it is the page's one large statement. -->
         <div class="flex items-center gap-4">
             <img
-                class="size-16 rounded-lg object-cover xl:size-18"
+                class="size-22 shrink-0 rounded-xl object-cover"
                 src={site.profileImage.path}
                 alt={`Portrait of ${profile.name}`}
+                width="88"
+                height="88"
             />
-            <div class="min-w-0">
-                <h1
-                    id="intro-title"
-                    class="text-[2.5rem] font-semibold leading-[0.92] tracking-tight min-[360px]:text-5xl xl:text-6xl short:text-5xl"
-                >
-                    {profile.name}
-                </h1>
+            <div class="who min-w-0">
+                <h1 id="intro-title">{profile.name}</h1>
+                <p>{profile.role}</p>
+                <p class="company">{profile.company}</p>
+                <p class="facts">{[`${experienceText} years`, profile.location].filter(Boolean).join(" · ")}</p>
             </div>
         </div>
-        <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
+        {#if focus}
+            <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
+        {/if}
 
         {#if preview}
             {#key preview.title}
@@ -88,30 +93,20 @@
             {/key}
         {/if}
         <div hidden={!!preview}>
-        <h2 class="group-label">Profile</h2>
-        <dl class="rows">
-            <div><dt>role</dt><dd>{profile.role}</dd></div>
-            <div><dt>experience</dt><dd>{experienceText} years</dd></div>
-            <div><dt>company</dt><dd>{profile.company}</dd></div>
-            {#if profile.location}
-                <div><dt>location</dt><dd>{profile.location}</dd></div>
-            {/if}
-        </dl>
-
         <!-- The reason to press the button below it, so it sits right on top of it. -->
         {#if openToWorkText}
             <p class="status"><span class="dot" aria-hidden="true"></span>{openToWorkText.replace(/\.$/, "")}</p>
         {/if}
-        <div class={`${openToWorkText ? "mt-3" : "mt-5"} flex flex-wrap gap-2`}>
+        <div class={`${openToWorkText ? "mt-3" : "mt-5"} flex flex-wrap gap-1.5`}>
             <a
-                class="inline-flex items-center gap-2 rounded-md bg-ink-17 px-3 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
+                class="inline-flex items-center gap-1.5 rounded-md bg-ink-17 px-2.5 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
                 href={`mailto:${profile.email}`}
             >
                 <Mail class="size-4" />
                 Get in touch
             </a>
             <a
-                class="inline-flex items-center gap-2 rounded-md border border-ink-9 px-3 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                class="inline-flex items-center gap-1.5 rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -120,7 +115,7 @@
                 Resume
             </a>
             <a
-                class="inline-flex items-center justify-center rounded-md border border-ink-9 px-3 py-2 text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                class="inline-flex items-center justify-center rounded-md border border-ink-9 px-2.5 py-2 text-ink-16 transition hover:border-ink-11 hover:bg-control"
                 href="/resume.pdf"
                 download
                 aria-label="Download resume"
@@ -130,7 +125,7 @@
             </a>
             {#if hasBlog}
                 <a
-                    class="inline-flex items-center gap-2 rounded-md border border-ink-9 px-3 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                     href="/blog"
                 >
                     <BookOpen class="size-4" />
@@ -197,28 +192,25 @@
         background: linear-gradient(transparent, var(--color-page));
         pointer-events: none;
     }
-    .rows {
-        display: grid;
-        gap: 0.15rem;
-        margin: 0;
-    }
-    .rows > div {
-        display: grid;
-        grid-template-columns: 6.5rem minmax(0, 1fr);
-        gap: 0.75rem;
-        padding: 0.3rem 0;
-        font-size: 0.875rem;
-        line-height: 1.45;
-    }
-    .rows dt {
-        font-family: var(--mono);
-        font-size: 0.75rem;
-        line-height: 1.7;
-        color: var(--color-ink-13);
-    }
-    .rows dd {
-        margin: 0;
+    .who {
         color: var(--color-ink-16);
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    .who h1 {
+        margin-bottom: 0.2rem;
+        color: var(--color-ink-17);
+        font-size: 1.625rem;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+    }
+    .company {
+        font-weight: 600;
+    }
+    .facts {
+        color: var(--color-ink-13);
+        font-size: 0.8125rem;
     }
     .status {
         display: flex;
