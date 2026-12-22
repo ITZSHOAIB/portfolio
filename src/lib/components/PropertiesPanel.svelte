@@ -67,19 +67,33 @@
     </div>
 
     <section class="px-4 pt-10 pb-6 sm:px-6 lg:pt-8 xl:px-8 short:pt-6" aria-labelledby="intro-title">
-        <!-- Small on purpose: the introduction beside it is the page's one large statement. -->
-        <div class="flex items-center gap-4">
+        <!-- Smaller than the introduction beside it, which is the page's one large statement. -->
+        <div class="me">
             <img
-                class="size-22 shrink-0 rounded-xl object-cover"
                 src={site.profileImage.path}
                 alt={`Portrait of ${profile.name}`}
-                width="88"
-                height="88"
+                width="176"
+                height="176"
             />
             <div class="who min-w-0">
                 <h1 id="intro-title">{profile.name}</h1>
                 <p>{profile.role}</p>
-                <p class="company">{profile.company}</p>
+                {#if profile.logos?.length}
+                    <p class="logos">
+                        {#each profile.logos as logo, i (logo.name)}
+                            {#if i}<span class="slash" aria-hidden="true">/</span>{/if}
+                            <span
+                                class="logo"
+                                role="img"
+                                aria-label={logo.name}
+                                style:--src={`url("${logo.src}")`}
+                                style:aspect-ratio={logo.width / logo.height}
+                            ></span>
+                        {/each}
+                    </p>
+                {:else}
+                    <p class="company">{profile.company}</p>
+                {/if}
                 <p class="facts">{[`${experienceText} years`, profile.location].filter(Boolean).join(" · ")}</p>
             </div>
         </div>
@@ -158,7 +172,7 @@
     <!-- Pinned to the panel's foot: on a short laptop screen the profile scrolls under it,
          so the page's navigation never drops out of view. -->
     {#if layers.length}
-        <div class="layers-dock hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
+        <div class="layers-dock mt-auto hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
             <Layers {layers} control={view} bind:reading />
         </div>
     {/if}
@@ -192,6 +206,47 @@
         background: linear-gradient(transparent, var(--color-page));
         pointer-events: none;
     }
+    .me {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .me img {
+        width: 5.5rem;
+        height: 5.5rem;
+        flex: none;
+        border-radius: 0.75rem;
+        object-fit: cover;
+    }
+    .logos {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.3rem 0;
+    }
+    /* A one-colour logo takes the text colour, so it suits both themes. */
+    .logo {
+        height: 1.0625rem;
+        background: var(--color-ink-17);
+        mask: var(--src) center / contain no-repeat;
+    }
+    @media (forced-colors: active) {
+        .logo {
+            forced-color-adjust: none;
+            background: CanvasText;
+        }
+    }
+    @media (max-width: 359px) {
+        .logos {
+            gap: 0.35rem;
+        }
+        .logo {
+            height: 0.9375rem;
+        }
+    }
+    .slash {
+        color: var(--color-ink-11);
+    }
     .who {
         color: var(--color-ink-16);
         font-size: 0.875rem;
@@ -211,6 +266,42 @@
     .facts {
         color: var(--color-ink-13);
         font-size: 0.8125rem;
+    }
+    /* With the height for it, the portrait stands above the name and grows with the window.
+       On the canvas it stays beside it, leaving the room to the card being pointed at. The
+       narrower sidebar needs more height, as its buttons take two rows. */
+    @media (min-width: 1360px) and (min-height: 760px), (min-width: 1024px) and (min-height: 810px) {
+        :global(html:not(.boarding)) .me {
+            --rest: 48.5rem;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.1rem;
+        }
+        :global(html:not(.boarding)) .me img {
+            width: clamp(5.5rem, 100dvh - var(--rest), 13rem);
+            height: auto;
+            aspect-ratio: 1;
+        }
+        :global(html:not(.boarding)) .who {
+            font-size: 0.9375rem;
+        }
+        :global(html:not(.boarding)) .who h1 {
+            font-size: 2rem;
+        }
+        :global(html:not(.boarding)) .logos {
+            margin: 0.55rem 0 0.5rem;
+        }
+        :global(html:not(.boarding)) .logo {
+            height: 1.25rem;
+        }
+        :global(html:not(.boarding)) .facts {
+            font-size: 0.875rem;
+        }
+    }
+    @media (min-width: 1360px) {
+        :global(html:not(.boarding)) .me {
+            --rest: 45.5rem;
+        }
     }
     .status {
         display: flex;

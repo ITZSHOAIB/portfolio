@@ -136,7 +136,7 @@ test.describe("by touch", () => {
   });
 });
 
-for (const [width, height] of [[1366, 768], [1440, 900]]) {
+for (const [width, height] of [[1280, 660], [1280, 720], [1280, 810], [1359, 889], [1360, 760], [1366, 768], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 1080]]) {
   test(`everything in the sidebar shows without scrolling it (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");

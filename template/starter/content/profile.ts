@@ -11,6 +11,8 @@ export const profile: Profile = {
   domain: "alex-rivera.example",
   role: "Software Engineer",
   company: "Northwind Labs",
+  // Optional: `logos: [{ name, src, width, height }]` shows one-colour SVGs from content/public
+  // in place of the company's name in the sidebar.
   // Optional. Shown in the hero and the MCP summary; delete the line to hide it.
   location: "Lisbon, remote",
   email: "alex@alex-rivera.example",

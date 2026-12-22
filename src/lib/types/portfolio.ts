@@ -14,6 +14,8 @@ export type Profile = {
   domain: string;
   role: string;
   company: string;
+  /** Shown in place of `company` in the sidebar. One-colour SVGs, drawn in the text colour. */
+  logos?: { name: string; src: string; width: number; height: number }[];
   /** Shown in the hero and the MCP summary; leave out to hide it. */
   location?: string;
   email: string;
