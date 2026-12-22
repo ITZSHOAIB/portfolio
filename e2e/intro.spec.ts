@@ -35,7 +35,7 @@ test("the introduction opens the page, and the canvas leaves it out", async ({ p
   const intro = page.locator(".intro");
   test.skip((await intro.count()) === 0, "there is no introduction");
   await expect(intro).toBeInViewport({ ratio: 1 });
-  await expect(intro).not.toContainText(/[{}*]/);
+  await expect(intro).not.toContainText(/[{}*[\]]/);
   // Handwritten words are still words, and stay on the line.
   await expect(intro.locator(".lead")).toHaveText(/^Hi, I'm \w/);
   const heights = await intro.locator(".lead").evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).lineHeight)]);
@@ -46,4 +46,52 @@ test("the introduction opens the page, and the canvas leaves it out", async ({ p
 
   await page.getByRole("button", { name: /canvas/i }).locator("visible=true").first().click();
   await expect(intro).toHaveCSS("opacity", "0");
+});
+
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`the introduction's links peek at where they lead (${colorScheme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/");
+    const links = page.locator(".intro .more a");
+    test.skip((await links.count()) === 0, "it has no links");
+    const peek = page.locator(".peek");
+    for (const link of await links.all()) {
+      await link.hover();
+      await expect(peek).toBeVisible();
+      // Its pictures are there, and it stays inside the page while the pointer moves onto it.
+      for (const img of await peek.locator("img").all()) await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      const slip = (await peek.locator(".slip").boundingBox())!;
+      expect(slip.x + slip.width).toBeLessThanOrEqual(1280);
+      await page.mouse.move(slip.x + 20, slip.y + 10, { steps: 6 });
+      await page.waitForTimeout(250);
+      await expect(peek).toBeVisible();
+      await page.mouse.move(5, 5);
+      await expect(peek).toHaveCount(0);
+    }
+    // By keyboard: shown on focus, put away with Escape, followed with Enter.
+    await links.first().focus();
+    await page.keyboard.press("Tab");
+    await expect(peek).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).include(".intro").analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(peek).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  });
+}
+
+test.describe("by touch", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("a tap on an introduction link just goes there", async ({ page }) => {
+    await page.goto("/");
+    const link = page.locator(".intro .more a").first();
+    test.skip((await link.count()) === 0, "it has no links");
+    await link.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
+    await link.tap();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200);
+    await expect(page.locator(".peek")).toHaveCount(0);
+  });
 });

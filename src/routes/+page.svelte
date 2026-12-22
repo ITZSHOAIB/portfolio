@@ -9,6 +9,7 @@
     import CanvasButton from "$lib/components/CanvasButton.svelte";
     import Intro from "$lib/components/Intro.svelte";
     import { preview } from "$lib/content/connections";
+    import { linked } from "$lib/content/intro";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
     import PropertiesPanel from "$lib/components/PropertiesPanel.svelte";
     import ProjectsSection from "$lib/components/ProjectsSection.svelte";
@@ -402,7 +403,7 @@
             <div
                 class={`mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:pb-10 xl:px-14 ${data.site.features.agent ? "lg:pt-0" : "lg:pt-10"}`}
             >
-                {#if intro}<Intro lead={named(intro.lead)} more={intro.more && named(intro.more)} />{/if}
+                {#if intro}<Intro lead={named(intro.lead)} more={intro.more ? linked(named(intro.more), onPage) : []} />{/if}
                 <SelectedWorkSection work={data.selectedWork} />
                 <ExperienceSection experience={data.experience} />
                 <ProjectsSection projects={data.projects} />

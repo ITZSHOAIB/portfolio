@@ -6,10 +6,12 @@
 export const copy = {
   // Opens the page, in your own voice: `lead` says what you do, `more` adds a line or two about
   // you. {name} becomes your first name, and *words between stars* in `lead` are handwritten
-  // (one or two are plenty). Delete `more`, or the whole intro, to leave it out.
+  // (two or three are plenty). In `more`, [words](target) link down the page and show a peek of
+  // what is there: a target is projects, blog, work, experience, skills, or a company from
+  // experience.ts. Delete `more`, or the whole intro, to leave it out.
   intro: {
-    lead: "*Hi,* I'm {name}. I take AI agents from a *first idea* to software that customers use.",
-    more: "Before agents, I built enterprise blockchain products at EY. Outside my day job, I make open-source tools and write about what I learn shipping agents.",
+    lead: "*Hi,* I'm {name}. I take AI agents from a *first idea* to software that customers *use.*",
+    more: "Before agents, I built [enterprise blockchain products](Ernst & Young GDS) at EY. Outside my day job, I make [open-source tools](projects) and [write about what I learn](blog) shipping agents.",
   },
   selectedWork: {
     title: "AI products shipped to production.",
