@@ -93,15 +93,13 @@
             {#if profile.location}
                 <div><dt>location</dt><dd>{profile.location}</dd></div>
             {/if}
-            {#if openToWorkText}
-                <div>
-                    <dt>status</dt>
-                    <dd><span class="dot" aria-hidden="true"></span>{openToWorkText}</dd>
-                </div>
-            {/if}
         </dl>
 
-        <div class="mt-5 flex flex-wrap gap-2">
+        <!-- The reason to press the button below it, so it sits right on top of it. -->
+        {#if openToWorkText}
+            <p class="status"><span class="dot" aria-hidden="true"></span>{openToWorkText.replace(/\.$/, "")}</p>
+        {/if}
+        <div class={`${openToWorkText ? "mt-3" : "mt-5"} flex flex-wrap gap-2`}>
             <a
                 class="inline-flex items-center gap-2 rounded-md bg-ink-17 px-3 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
                 href={`mailto:${profile.email}`}
@@ -219,13 +217,23 @@
         margin: 0;
         color: var(--color-ink-16);
     }
+    .status {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        margin: 1.25rem 0 0;
+        color: var(--color-ink-17);
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: -0.005em;
+    }
     .dot {
-        display: inline-block;
         width: 0.5rem;
         height: 0.5rem;
-        margin-right: 0.45rem;
+        flex: none;
         border-radius: 50%;
         background: var(--color-ok);
-        vertical-align: 0.05rem;
+        translate: 0 -0.08rem;
     }
 </style>

@@ -102,7 +102,8 @@
             ? navigator.clipboard?.writeText(email).then(() => true, () => false) ?? Promise.resolve(false)
             : Promise.resolve(false);
         if (!link) return "";
-        await select(t, link, "select", clean(link.textContent));
+        // No label: the button says it already, and it would cover the line above.
+        await select(t, link, "select", clean(link.textContent), false, false);
         const ok = await copied;
         if (ok) {
             step("copy", email);
@@ -379,7 +380,7 @@
     // Fly to the element's top-left corner while the page scrolls to it, then draw the selection
     // out to the bottom-right one, with its name as a label. A nested selection keeps the outer
     // one, label and all, as a dimmer parent.
-    async function select(t: number, el: Element, verb: string, text: string, nested = false) {
+    async function select(t: number, el: Element, verb: string, text: string, nested = false, labelled = true) {
         if (nested && selEl) {
             parentSel = sel;
             parentEl = selEl;
@@ -417,7 +418,7 @@
         );
         check(t);
         selEl = el;
-        selLabel = text;
+        selLabel = labelled ? text : "";
         resync();
         if (!nested) await wait(60);
     }
