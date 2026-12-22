@@ -18,10 +18,10 @@ export const site = {
   accent: "#7cc3e3",
   image: {
     path: "/images/og-image.png",
-    width: 1668,
-    height: 1012,
+    width: 1200,
+    height: 630,
     type: "image/png",
-    alt: "Sohab Sk, Senior Software Engineer focused on AI agents and scalable software systems",
+    alt: "Hi, I'm Sohab Sk, Senior Software Engineer. I build AI agents and scalable software customers rely on.",
   },
   profileImage: {
     path: "/images/sohab-profile.jpg",
