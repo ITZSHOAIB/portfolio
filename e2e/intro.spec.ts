@@ -82,6 +82,32 @@ for (const colorScheme of ["dark", "light"] as const) {
   });
 }
 
+test("the peek opens under the pointer and leans after it, without chasing it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const link = page.locator(".intro .more a").first();
+  test.skip((await link.count()) === 0, "it has no links");
+  const at = (await link.boundingBox())!;
+  const card = page.locator(".peek .card");
+  const middle = async () => {
+    await page.waitForTimeout(700);
+    const b = (await card.boundingBox())!;
+    return b.x + b.width / 2;
+  };
+  const y = at.y + at.height / 2;
+  await page.mouse.move(at.x + at.width * 0.6, y - 60);
+  await page.mouse.move(at.x + at.width * 0.6, y);
+  const start = await middle();
+  expect(Math.abs(start - (at.x + at.width * 0.6))).toBeLessThan(20);
+  await page.mouse.move(at.x + at.width - 3, y, { steps: 8 });
+  const right = await middle();
+  await page.mouse.move(at.x + 3, y, { steps: 8 });
+  const left = await middle();
+  expect(right).toBeGreaterThan(start + 3);
+  expect(left).toBeLessThan(start - 3);
+  expect(right - left).toBeLessThan(40);
+});
+
 test.describe("by touch", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test("a tap on an introduction link just goes there", async ({ page }) => {

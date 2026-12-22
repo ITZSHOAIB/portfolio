@@ -21,23 +21,36 @@
     const WIDTH = 336;
     let open = $state<{ i: number; x: number; y: number } | null>(null);
     let text = $state<HTMLElement>();
+    // It opens under the pointer, then leans a little after it: the card, and its pictures more
+    // the nearer they are. It never chases it, so it can be read and reached.
+    const LEAN = 16;
+    let from = 0;
+    let lean = $state(0);
     let closing: ReturnType<typeof setTimeout> | undefined;
     const peek = $derived(open ? more[open.i]?.peek : undefined);
 
-    function show(i: number, link: HTMLElement) {
+    function show(i: number, link: HTMLElement, pointer?: number) {
         clearTimeout(closing);
         if (!text || open?.i === i) return;
         const host = text.getBoundingClientRect();
         const at = link.getClientRects()[0];
         const room = text.parentElement!.clientWidth - WIDTH;
-        open = { i, x: Math.max(0, Math.min(at.left - host.left - 12, room)), y: host.height };
+        const x = (pointer === undefined ? at.left - 12 : pointer - WIDTH / 2) - host.left;
+        open = { i, x: Math.max(0, Math.min(x, room)), y: host.height };
+        from = pointer ?? 0;
+        lean = 0;
+    }
+    function follow(e: PointerEvent, i: number) {
+        if (e.pointerType !== "mouse" || open?.i !== i || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        // Eases towards its limit, however long the link is.
+        lean = LEAN * Math.tanh((e.clientX - from) / 110);
     }
     // A moment to move from the link onto its peek.
     const leave = () => {
         clearTimeout(closing);
         closing = setTimeout(() => (open = null), 220);
     };
-    function follow(e: MouseEvent, piece: Piece) {
+    function go(e: MouseEvent, piece: Piece) {
         open = null;
         const card = piece.card && document.querySelector<HTMLElement>(`[data-card="${CSS.escape(piece.card)}"]`);
         if (!card || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -59,22 +72,23 @@
             <p class="more" bind:this={text}
                 >{#each more as piece, i}{#if piece.href}<a
                             href={piece.href}
-                            onpointerenter={(e) => e.pointerType === "mouse" && show(i, e.currentTarget)}
+                            onpointerenter={(e) => e.pointerType === "mouse" && show(i, e.currentTarget, e.clientX)}
+                            onpointermove={(e) => follow(e, i)}
                             onpointerleave={leave}
                             onfocus={(e) => e.currentTarget.matches(":focus-visible") && show(i, e.currentTarget)}
                             onblur={leave}
-                            onclick={(e) => follow(e, piece)}>{piece.text}</a
+                            onclick={(e) => go(e, piece)}>{piece.text}</a
                         >{:else}{piece.text}{/if}{/each}</p
             >
             {#if open && peek}
                 {#key open.i}
                     <!-- What the link leads to, already on the page: a picture of it for the eye only. -->
                     <!-- svelte-ignore a11y_no_static_element_interactions -->
-                    <div class="peek" aria-hidden="true" style:left={`${open.x}px`} style:top={`${open.y}px`} style:width={`${WIDTH}px`} onpointerenter={() => clearTimeout(closing)} onpointerleave={leave}>
+                    <div class="peek" aria-hidden="true" style:left={`${open.x}px`} style:top={`${open.y}px`} style:width={`${WIDTH}px`} style:--lean={`${lean.toFixed(1)}px`} onpointerenter={() => clearTimeout(closing)} onpointerleave={leave}>
                         <div class="card">
                         {#if peek.pictures.length}
                             <div class="fan">
-                                {#each peek.pictures as src, n (src)}<img {src} alt="" style:--n={n - (peek.pictures.length - 1) / 2} />{/each}
+                                {#each peek.pictures as src, n (src)}<img {src} alt="" style:--n={n - (peek.pictures.length - 1) / 2} style:--near={n} />{/each}
                             </div>
                         {/if}
                         <p class="slip">{peek.title}</p>
@@ -124,6 +138,8 @@
         position: absolute;
         z-index: 20;
         padding-top: 0.75rem;
+        translate: var(--lean) 0;
+        transition: translate 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
     }
     .fan {
         position: relative;
@@ -145,6 +161,8 @@
         background: var(--color-surface);
         box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.55);
         transform: translate(calc(var(--n) * 4.6rem), calc(var(--n) * var(--n) * 0.5rem)) rotate(calc(var(--n) * 8deg));
+        translate: calc(var(--lean) * var(--near) * 0.3) 0;
+        transition: translate 520ms cubic-bezier(0.2, 0.8, 0.3, 1);
         animation: fan 320ms cubic-bezier(0.2, 1.2, 0.35, 1) backwards;
     }
     @keyframes fan {
