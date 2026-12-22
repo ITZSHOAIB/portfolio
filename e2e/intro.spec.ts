@@ -136,7 +136,7 @@ test.describe("by touch", () => {
   });
 });
 
-for (const [width, height] of [[1280, 660], [1280, 720], [1280, 810], [1359, 889], [1360, 760], [1366, 768], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 1080]]) {
+for (const [width, height] of [[1280, 660], [1280, 720], [1024, 768], [1366, 768], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 860], [1920, 1080]]) {
   test(`everything in the sidebar shows without scrolling it (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -149,6 +149,18 @@ for (const [width, height] of [[1280, 660], [1280, 720], [1280, 810], [1359, 889
       return [h.getBoundingClientRect().height, parseFloat(getComputedStyle(h).lineHeight), size(document.querySelector(".lead")) - size(h)];
     });
     expect(name).toBeLessThan(line * 1.5);
+    // The buttons and the links each fill one row, to the same right edge.
+    const rows = await page.evaluate(() =>
+      [".actions", ".links"].map((q) => {
+        const row = document.querySelector(`.panel ${q}`)!;
+        const items = [...row.children].map((el) => el.getBoundingClientRect());
+        return { lines: new Set(items.map((i) => Math.round(i.top))).size, gap: row.getBoundingClientRect().right - items.at(-1)!.right };
+      }),
+    );
+    for (const row of rows) {
+      expect(row.lines).toBe(1);
+      expect(Math.abs(row.gap)).toBeLessThan(1);
+    }
     expect(lead).toBeGreaterThan(0);
   });
 }

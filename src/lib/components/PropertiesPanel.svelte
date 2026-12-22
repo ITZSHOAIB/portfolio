@@ -66,7 +66,7 @@
         </div>
     </div>
 
-    <section class="px-4 pt-10 pb-6 sm:px-6 lg:pt-8 xl:px-8 short:pt-6" aria-labelledby="intro-title">
+    <section class="profile px-4 pt-10 pb-6 sm:px-6 lg:pt-8 xl:px-8 short:pt-6" aria-labelledby="intro-title">
         <!-- Smaller than the introduction beside it, which is the page's one large statement. -->
         <div class="me">
             <img
@@ -87,6 +87,7 @@
                                 role="img"
                                 aria-label={logo.name}
                                 style:--src={`url("${logo.src}")`}
+                                style:flex={`${logo.width / logo.height} 1 0`}
                                 style:aspect-ratio={logo.width / logo.height}
                             ></span>
                         {/each}
@@ -111,21 +112,21 @@
         {#if openToWorkText}
             <p class="status"><span class="dot" aria-hidden="true"></span>{openToWorkText.replace(/\.$/, "")}</p>
         {/if}
-        <div class={`${openToWorkText ? "mt-3" : "mt-5"} flex flex-wrap gap-1.5`}>
+        <div class={`${openToWorkText ? "mt-3" : "mt-5"} actions flex gap-1.5`}>
             <a
-                class="inline-flex items-center gap-1.5 rounded-md bg-ink-17 px-2.5 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
+                class="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-ink-17 px-2.5 py-2 text-sm! font-bold text-ink-0 transition hover:bg-ink-16"
                 href={`mailto:${profile.email}`}
             >
                 <Mail class="size-4" />
                 Get in touch
             </a>
             <a
-                class="inline-flex items-center gap-1.5 rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                class="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
             >
-                <Eye class="size-4" />
+                <Eye class="glyph size-4" />
                 Resume
             </a>
             <a
@@ -139,18 +140,18 @@
             </a>
             {#if hasBlog}
                 <a
-                    class="inline-flex items-center gap-1.5 rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
+                    class="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-ink-9 px-2.5 py-2 text-sm! font-bold text-ink-16 transition hover:border-ink-11 hover:bg-control"
                     href="/blog"
                 >
-                    <BookOpen class="size-4" />
+                    <BookOpen class="glyph size-4" />
                     Blog
                 </a>
             {/if}
         </div>
-        <div class="mt-3 flex flex-wrap gap-1.5">
+        <div class="links mt-1.5 flex flex-wrap gap-1.5">
             {#each profile.links as link}
                 <a
-                    class="inline-flex size-9 items-center justify-center rounded-md border border-ink-9 bg-control transition hover:border-ink-11 hover:bg-control-hover"
+                    class="inline-flex h-9 min-w-9 flex-1 items-center justify-center rounded-md border border-ink-9 bg-control transition hover:border-ink-11 hover:bg-control-hover"
                     href={link.href}
                     target={link.href.startsWith("http") ? "_blank" : undefined}
                     rel={link.href.startsWith("http") ? "me noopener noreferrer" : undefined}
@@ -172,7 +173,7 @@
     <!-- Pinned to the panel's foot: on a short laptop screen the profile scrolls under it,
          so the page's navigation never drops out of view. -->
     {#if layers.length}
-        <div class="layers-dock mt-auto hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
+        <div class="layers-dock hidden bg-page px-6 pb-8 lg:sticky lg:bottom-0 lg:block xl:px-8 short:pb-4">
             <Layers {layers} control={view} bind:reading />
         </div>
     {/if}
@@ -206,27 +207,61 @@
         background: linear-gradient(transparent, var(--color-page));
         pointer-events: none;
     }
+    /* Everything here is sized by the sidebar's own width, and fills it. */
+    .profile {
+        container-type: inline-size;
+    }
+    .me,
+    .actions,
+    .links {
+        max-width: 32rem;
+    }
     .me {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: clamp(0.875rem, 5cqi, 1.5rem);
     }
     .me img {
-        width: 5.5rem;
-        height: 5.5rem;
+        width: clamp(6rem, 35cqi, 11rem);
         flex: none;
+        aspect-ratio: 1;
         border-radius: 0.75rem;
         object-fit: cover;
     }
+    .who {
+        flex: 1;
+        color: var(--color-ink-16);
+        font-size: clamp(0.875rem, 4.5cqi, 1.125rem);
+        line-height: 1.45;
+    }
+    .who h1 {
+        margin-bottom: 0.2rem;
+        color: var(--color-ink-17);
+        font-size: clamp(1.75rem, 11cqi, 3.25rem);
+        font-weight: 600;
+        line-height: 1.05;
+        letter-spacing: -0.035em;
+    }
+    /* The introduction is smaller on short screens, and the name stays below it. */
+    @media (min-width: 1024px) and (max-height: 860px) {
+        .who h1 {
+            font-size: clamp(1.75rem, 11cqi, 2.25rem);
+        }
+    }
+    .company {
+        font-weight: 600;
+    }
+    /* The logos share the row by their proportions, so they come out equally tall. */
     .logos {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        margin: 0.3rem 0;
+        max-width: 17rem;
+        margin: 0.4rem 0;
     }
     /* A one-colour logo takes the text colour, so it suits both themes. */
     .logo {
-        height: 1.0625rem;
+        min-width: 0;
         background: var(--color-ink-17);
         mask: var(--src) center / contain no-repeat;
     }
@@ -236,71 +271,17 @@
             background: CanvasText;
         }
     }
-    @media (max-width: 359px) {
-        .logos {
-            gap: 0.35rem;
-        }
-        .logo {
-            height: 0.9375rem;
-        }
-    }
     .slash {
         color: var(--color-ink-11);
     }
-    .who {
-        color: var(--color-ink-16);
-        font-size: 0.875rem;
-        line-height: 1.5;
-    }
-    .who h1 {
-        margin-bottom: 0.2rem;
-        color: var(--color-ink-17);
-        font-size: 1.625rem;
-        font-weight: 600;
-        line-height: 1.15;
-        letter-spacing: -0.025em;
-    }
-    .company {
-        font-weight: 600;
-    }
     .facts {
         color: var(--color-ink-13);
-        font-size: 0.8125rem;
+        font-size: 0.9em;
     }
-    /* With the height for it, the portrait stands above the name and grows with the window.
-       On the canvas it stays beside it, leaving the room to the card being pointed at. The
-       narrower sidebar needs more height, as its buttons take two rows. */
-    @media (min-width: 1360px) and (min-height: 760px), (min-width: 1024px) and (min-height: 810px) {
-        :global(html:not(.boarding)) .me {
-            --rest: 48.5rem;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 1.1rem;
-        }
-        :global(html:not(.boarding)) .me img {
-            width: clamp(5.5rem, 100dvh - var(--rest), 13rem);
-            height: auto;
-            aspect-ratio: 1;
-        }
-        :global(html:not(.boarding)) .who {
-            font-size: 0.9375rem;
-        }
-        :global(html:not(.boarding)) .who h1 {
-            font-size: 2rem;
-        }
-        :global(html:not(.boarding)) .logos {
-            margin: 0.55rem 0 0.5rem;
-        }
-        :global(html:not(.boarding)) .logo {
-            height: 1.25rem;
-        }
-        :global(html:not(.boarding)) .facts {
-            font-size: 0.875rem;
-        }
-    }
-    @media (min-width: 1360px) {
-        :global(html:not(.boarding)) .me {
-            --rest: 45.5rem;
+    /* The narrowest sidebar and phones: the buttons keep to one row without their icons. */
+    @container (max-width: 21.5rem) {
+        .actions :global(.glyph) {
+            display: none;
         }
     }
     .status {
