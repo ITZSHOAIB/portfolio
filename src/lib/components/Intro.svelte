@@ -1,4 +1,6 @@
 <script lang="ts">
+    import Doodle from "$lib/doodles/Doodle.svelte";
+    import { drawings, WIDE } from "$lib/doodles/peeks";
     import Handwritten from "$lib/doodles/Handwritten.svelte";
     import type { Piece } from "$lib/content/intro";
 
@@ -32,6 +34,16 @@
     const LEAN = 16;
     let from = 0;
     let lean = $state(0);
+    // Only a pointer that stops on a word opens its card, not one passing over it on the way down.
+    let opening: ReturnType<typeof setTimeout> | undefined;
+    let pointerX = 0;
+    function enter(e: PointerEvent, piece: Piece) {
+        if (e.pointerType !== "mouse") return;
+        const link = e.currentTarget as HTMLElement;
+        pointerX = e.clientX;
+        clearTimeout(opening);
+        opening = setTimeout(() => show(piece, link, pointerX), 110);
+    }
     let closing: ReturnType<typeof setTimeout> | undefined;
     const peek = $derived(open?.piece.peek);
 
@@ -47,16 +59,19 @@
         lean = 0;
     }
     function follow(e: PointerEvent, piece: Piece) {
+        pointerX = e.clientX;
         if (e.pointerType !== "mouse" || open?.piece !== piece || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         // Eases towards its limit, however long the link is.
         lean = LEAN * Math.tanh((e.clientX - from) / 110);
     }
     // A moment to move from the link onto its peek.
     const leave = () => {
+        clearTimeout(opening);
         clearTimeout(closing);
         closing = setTimeout(() => (open = null), 220);
     };
     function go(e: MouseEvent, piece: Piece) {
+        clearTimeout(opening);
         open = null;
         const card = piece.card && document.querySelector<HTMLElement>(`[data-card="${CSS.escape(piece.card)}"]`);
         if (!card || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -70,7 +85,7 @@
 
 {#snippet link(piece: Piece)}<a
         href={piece.href}
-        onpointerenter={(e) => e.pointerType === "mouse" && show(piece, e.currentTarget, e.clientX)}
+        onpointerenter={(e) => enter(e, piece)}
         onpointermove={(e) => follow(e, piece)}
         onpointerleave={leave}
         onfocus={(e) => e.currentTarget.matches(":focus-visible") && show(piece, e.currentTarget)}
@@ -92,6 +107,10 @@
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="peek" aria-hidden="true" style:left={`${open.x}px`} style:top={`${open.y}px`} style:width={`${WIDTH}px`} style:--lean={`${lean.toFixed(1)}px`} onpointerenter={() => clearTimeout(closing)} onpointerleave={leave}>
                 <div class="card">
+                {#if peek.drawing}
+                    {@const drawn = drawings[peek.drawing]}
+                    <Doodle strokes={drawn.strokes} width={WIDE} height={drawn.tall} pace={1500} boil class="drawing" />
+                {/if}
                 {#if peek.pictures.length}
                     <div class="fan">
                         {#each peek.pictures as src, n (src)}<img {src} alt="" style:--n={n - (peek.pictures.length - 1) / 2} style:--near={n} />{/each}
@@ -101,11 +120,7 @@
                     <dl class="slip figures">
                         {#each peek.figures as f (f.label)}<div><dt>{f.label}</dt><dd>{f.value}</dd></div>{/each}
                     </dl>
-                {:else if peek.list}
-                    <ul class="slip list">
-                        {#each peek.list as name (name)}<li>{name}</li>{/each}
-                    </ul>
-                {:else}<p class="slip">{peek.title}</p>{/if}
+                {:else if peek.title}<p class="slip">{peek.title}</p>{/if}
                 {#if peek.text}<p class="about-it">{peek.text}</p>{/if}
                 </div>
             </div>
@@ -201,19 +216,17 @@
         box-shadow: 0 22px 44px -16px rgb(0 0 0 / 0.55);
         animation: slip 180ms ease-out backwards;
     }
+    .card :global(.drawing) {
+        --doodle-ink: var(--color-ink-15);
+        display: block;
+        width: 100%;
+        margin-bottom: 0.7rem;
+    }
     .slip {
         color: var(--color-ink-17);
         font-size: 0.8125rem;
         font-weight: 550;
         line-height: 1.45;
-    }
-    .list {
-        display: grid;
-        gap: 0.4rem;
-    }
-    .list li {
-        padding-left: 0.9rem;
-        background: radial-gradient(circle at 0.2rem 0.62rem, var(--accent-ink) 0.16rem, transparent 0.19rem) no-repeat;
     }
     .figures {
         display: grid;

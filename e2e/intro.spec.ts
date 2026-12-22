@@ -61,7 +61,7 @@ for (const colorScheme of ["dark", "light"] as const) {
       await expect(peek).toBeVisible();
       // Its pictures are there, and it stays inside the page while the pointer moves onto it.
       for (const img of await peek.locator("img").all()) await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-      const slip = (await peek.locator(".slip").boundingBox())!;
+      const slip = (await peek.locator(".card").boundingBox())!;
       expect(slip.x + slip.width).toBeLessThanOrEqual(1280);
       await page.mouse.move(slip.x + 20, slip.y + 10, { steps: 6 });
       await page.waitForTimeout(250);
@@ -83,6 +83,18 @@ for (const colorScheme of ["dark", "light"] as const) {
     await expect.poll(() => page.evaluate((id) => Math.abs(document.querySelector(id)!.getBoundingClientRect().top), target)).toBeLessThan(120);
   });
 }
+
+test("passing over a headline word on the way down opens nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const word = page.locator(".intro .lead a").last();
+  test.skip((await word.count()) === 0, "the headline has no links");
+  const at = (await word.boundingBox())!;
+  await page.mouse.move(at.x + 40, at.y - 40);
+  await page.mouse.move(at.x + 40, at.y + at.height + 60, { steps: 4 });
+  await page.waitForTimeout(400);
+  await expect(page.locator(".intro .peek .figures")).toHaveCount(0);
+});
 
 test("the peek opens under the pointer and leans after it, without chasing it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

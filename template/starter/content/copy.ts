@@ -9,7 +9,7 @@ export const copy = {
   // (two or three are plenty). [Words](target) link down the page and show a peek of
   // what is there: a target is projects, blog, work, scale (your
   // work's figures), experience, skills, or a company from
-  // experience.ts. Delete `more`, or the whole intro, to leave it out.
+  // experience.ts (add `| blocks` for a drawing of linked blocks). Delete `more`, or the whole intro, to leave it out.
   intro: {
     lead: "*Hi,* I'm {name}. Say what you do in one sentence.",
     more: "Add a line or two about you: what you did before, or [what you make](projects) outside work.",

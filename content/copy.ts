@@ -9,10 +9,10 @@ export const copy = {
   // (two or three are plenty). [Words](target) link down the page and show a peek of
   // what is there: a target is projects, blog, work, scale (your
   // work's figures), experience, skills, or a company from
-  // experience.ts. Delete `more`, or the whole intro, to leave it out.
+  // experience.ts (add `| blocks` for a drawing of linked blocks). Delete `more`, or the whole intro, to leave it out.
   intro: {
-    lead: "*Hi,* I'm {name}. I take [AI agents](work) from a *first idea* to software that [customers](scale) *use.*",
-    more: "Before agents, I built [enterprise blockchain products](Ernst & Young GDS) at EY. Outside my day job, I make [open-source tools](projects) and [write about what I learn](blog) shipping agents.",
+    lead: "*Hi,* I'm {name}. I build [AI agents](work) and *scalable* software that [customers](scale) *rely on.*",
+    more: "Before agents, I built [enterprise blockchain products](Ernst & Young GDS | blocks) at EY. Outside my day job, I make [open-source tools](projects) and [write about what I learn](blog) shipping agents.",
   },
   selectedWork: {
     title: "AI products shipped to production.",
