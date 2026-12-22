@@ -2,6 +2,7 @@
     import { Sparkles } from "@lucide/svelte";
     import { agent } from "$content/agent";
     import { copy } from "$content/copy";
+    import AgentLaunch from "$lib/components/AgentLaunch.svelte";
     import AgentCursor from "$lib/components/AgentCursor.svelte";
     import AskAiDialog from "$lib/components/AskAiDialog.svelte";
     import ExperienceSection from "$lib/components/ExperienceSection.svelte";
@@ -14,13 +15,15 @@
     import Landing from "$lib/doodles/Landing.svelte";
     import MarginNote from "$lib/doodles/MarginNote.svelte";
     import Highlight from "$lib/doodles/Highlight.svelte";
+    import { LATEST_POSTS } from "$lib/content/home";
     import type { PageData } from "./$types";
 
     let { data }: { data: PageData } = $props();
     let askAi = $state<AskAiDialog>();
-    // With the agent on, it is the page's one way in to AI (its menu opens the dialog), so
+    let agentCursor = $state<AgentCursor>();
+    // With the agent on, it is the page's one way in to AI (its command bar opens the dialog), so
     // the header buttons step aside.
-    const openAskAi = $derived(data.site.features.askAi ? () => askAi?.open() : undefined);
+    const openAskAi = $derived(data.site.features.askAi ? (text?: string) => askAi?.open(text) : undefined);
     const headerAskAi = $derived(data.site.features.agent ? undefined : openAskAi);
     const openToWorkText = $derived(data.site.features.openToWork ? data.site.openToWorkText : undefined);
 
@@ -277,6 +280,7 @@
 <div class="home min-h-screen bg-page text-ink-17">
     <header
         class="sticky top-0 z-40 border-b border-ink-9 bg-page/88 backdrop-blur-xl lg:hidden"
+        data-page-bar
     >
         <div
             class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4"
@@ -287,12 +291,7 @@
             <div class="flex items-center gap-3">
                 <ThemeMenu />
                 {#if data.site.features.agent}
-                    <!-- Room for the agent's dock, which sits here on narrow screens: an
-                         invisible copy of it, so the space always matches. -->
-                    <span
-                        class="invisible inline-flex h-8 items-center gap-[0.45rem] rounded-md border px-[0.7rem] text-sm font-[550]"
-                        aria-hidden="true"><span class="w-3"></span>Ask the agent</span
-                    >
+                    <AgentLaunch label="Ask the agent" onOpen={() => agentCursor?.open()} />
                 {/if}
                 {#if headerAskAi}
                     <button
@@ -323,8 +322,21 @@
         />
 
         <section class="canvas min-w-0">
+            {#if data.site.features.agent}
+                <!-- On wide screens the agent's search field stays at the top of the canvas,
+                     level with the panel's own header. -->
+                <div class="sticky top-0 z-35 hidden border-b border-ink-9 bg-page/88 backdrop-blur-xl lg:block" data-page-bar>
+                    <div class="mx-auto flex h-16 max-w-5xl items-center px-10 xl:px-14 short:h-12">
+                        <AgentLaunch
+                            field
+                            label={agent.placeholder.replaceAll("{name}", data.profile.givenName)}
+                            onOpen={() => agentCursor?.open()}
+                        />
+                    </div>
+                </div>
+            {/if}
             <div
-                class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10 xl:px-14"
+                class={`mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:pb-10 xl:px-14 ${data.site.features.agent ? "lg:pt-0" : "lg:pt-10"}`}
             >
                 <SelectedWorkSection work={data.selectedWork} />
                 <ExperienceSection experience={data.experience} />
@@ -346,6 +358,8 @@
             name={data.profile.name}
             handle={data.site.handle}
             mcp={data.site.features.mcp}
+            givenName={data.profile.givenName}
+            onBack={data.site.features.agent ? () => agentCursor?.open() : undefined}
         />
     {/if}
 
@@ -356,7 +370,21 @@
         <MarginNote section={note.id} text={note.text} arrow={note.id === "experience"} />
     {/each}
     {#if data.site.features.agent}
-        <AgentCursor content={agent} name={data.profile.givenName} {openToWorkText} onAskAi={openAskAi} />
+        <AgentCursor
+            bind:this={agentCursor}
+            content={agent}
+            page={{
+                work: data.selectedWork,
+                experience: data.experience,
+                projects: data.projects,
+                skillGroups: data.skillSummary.groups,
+                posts: data.blog.posts,
+                postsOnPage: LATEST_POSTS,
+            }}
+            name={data.profile.givenName}
+            {openToWorkText}
+            onAskAi={openAskAi}
+        />
     {/if}
 </div>
 

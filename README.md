@@ -139,7 +139,8 @@ Most portfolio content is centralized in a small set of files:
 | `content/selected-work.ts`, `content/github-projects.ts` | The selected work and project cards. |
 | `content/experience.ts`, `content/skills.ts` | Experience timeline and skill groups. |
 | `content/copy.ts` | Section headlines and descriptions, the highlighted claim in each headline (`mark`) and margin notes (`note`), the `/blog` blurb, and the prompts in the Ask AI dialog. |
-| `content/agent.ts` | The site's agent: its greeting, the questions it answers (each points at a card by name), and the one-line notes it says per section. |
+| `content/agent.ts` | The site's agent: the search field's words, the questions it suggests (each points at a card by name), and `aliases`, other words people type for things on your page. |
+| `content/agent-checks.ts` | Optional: questions the agent's search must answer correctly, run by `pnpm test`. |
 | `content/figures/` | Interactive figures for posts: each component, its caption and its text description. |
 | `content/posts/*.md` | Blog posts, one markdown file each. |
 | `content/projects/*.md` | Project pages linked from the project cards. |

@@ -1,12 +1,11 @@
 <script lang="ts">
   import PostCard from "$lib/components/blog/PostCard.svelte";
+  import { LATEST_POSTS } from "$lib/content/home";
   import type { BlogPost } from "$lib/types/portfolio";
 
   // The latest few, in the same card as the blog page; the rest are one click away.
-  const LATEST = 3;
-
   let { posts }: { posts: BlogPost[] } = $props();
-  const latest = $derived(posts.slice(0, LATEST));
+  const latest = $derived(posts.slice(0, LATEST_POSTS));
 </script>
 
 <section

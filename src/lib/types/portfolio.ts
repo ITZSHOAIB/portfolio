@@ -102,10 +102,10 @@ export type SkillSummary = {
   total: number;
 };
 
-// The site's agent: a second cursor that answers a few fixed questions by showing the
-// answer on the page. In every string, {name} becomes your given name.
+// The site's agent: a second cursor that finds what the reader asks for and shows it on
+// the page. In every string, {name} becomes your given name.
 export type AgentQuestion = {
-  /** The chip the reader taps. */
+  /** A suggested question in the command bar. */
   ask: string;
   /** What it points at: a selected-work card or a project card (by its name, or part of
    * it), or your email link, which it also copies. */
@@ -121,8 +121,9 @@ export type AgentQuestion = {
 };
 
 export type AgentContent = {
-  greeting: string;
+  /** The words in the empty search field. */
+  placeholder: string;
   questions: AgentQuestion[];
-  /** One line said the first time a section is reached, by section id. */
-  notes: Partial<Record<"work" | "experience" | "projects" | "skills" | "blog", string>>;
+  /** Other words people type for things on your page, as { typed: "words on the page" }. */
+  aliases?: Record<string, string>;
 };

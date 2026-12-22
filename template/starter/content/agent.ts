@@ -1,10 +1,12 @@
 import type { AgentContent } from "$lib/types/portfolio";
 
-// The site's agent: a cursor that rests on the "Ask the agent" button and answers a few
-// fixed questions by pointing at the answer on the page. {name} becomes your given name.
+// The site's agent: a search field whose cursor flies to the answer on the page. It
+// searches everything on the home page by itself; `questions` are the suggestions it
+// offers first, and `aliases` teach it other words for the same thing. {name} becomes
+// your given name.
 // Each question points at a card by its name, so update them when you change your cards.
 export const agent: AgentContent = {
-  greeting: "Hi, I'm {name}'s agent. Ask me where anything is.",
+  placeholder: "Ask about {name}'s work",
   questions: [
     {
       ask: "Biggest thing {name} has shipped?",
@@ -29,8 +31,8 @@ export const agent: AgentContent = {
       fallback: "Email is quickest: {email}.",
     },
   ],
-  notes: {
-    experience: "Newest role first. Open a role for the details.",
-    projects: "Things {name} has built in the open.",
+  aliases: {
+    users: "customers",
+    scale: "requests",
   },
 };

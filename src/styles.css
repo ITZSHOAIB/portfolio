@@ -269,3 +269,65 @@ section:hover .frame-label::before {
   color: var(--accent-ink);
 }
 
+
+/* The command bar, the Ask AI bar and the agent's answers: one neutral graphite surface with
+   three clear text levels, apart from the page's warm greys. The accent is left for matches. */
+.spot {
+  --bg: light-dark(#ffffff, #1b1b1d);
+  --edge: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+  --line: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.07));
+  --on: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+  --t1: light-dark(#111113, #f5f5f7);
+  --t2: light-dark(#5c5c63, #a5a5ad);
+  --t3: light-dark(#6a6a72, #8f8f98);
+}
+dialog.spot {
+  width: min(42rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: none;
+  margin: min(16vh, 9rem) auto 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--t1);
+}
+dialog.spot::backdrop {
+  background: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.55));
+}
+dialog.spot[open] {
+  animation: spot-in 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spot-panel {
+  display: flex;
+  max-height: min(34rem, calc(var(--room, 100dvh) - min(16vh, 9rem) - 1rem));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 0.875rem;
+  background: var(--bg);
+  box-shadow:
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.06)),
+    0 2px 6px rgb(0 0 0 / 0.12),
+    0 32px 80px -20px rgb(0 0 0 / 0.55);
+}
+/* Phones: at the very top, so the keyboard leaves room for the rest. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  dialog.spot {
+    margin-top: 0.75rem;
+  }
+  .spot-panel {
+    max-height: calc(var(--room, 100dvh) - 1.5rem);
+  }
+}
+@keyframes spot-in {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.spot[open] {
+    animation: none;
+  }
+}
