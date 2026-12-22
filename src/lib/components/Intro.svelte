@@ -13,7 +13,7 @@
     const HANDS = [
         { scale: 1.75, tilt: -9 },
         { scale: 1.5, tilt: -6 },
-        { scale: 1.6, tilt: 5 },
+        { scale: 1.6, tilt: -6 },
     ];
     const headline = $derived.by(() => {
         let n = 0;
