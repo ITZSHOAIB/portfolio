@@ -11,15 +11,7 @@
 </script>
 
 {#snippet tags(stack: string[])}
-  <div class="flex flex-wrap gap-2">
-    {#each stack as tag}
-      <span
-        class="inline-flex min-h-7 items-center rounded-md border border-ink-9 bg-control px-2.5 text-xs font-medium text-ink-15"
-      >
-        {tag}
-      </span>
-    {/each}
-  </div>
+  <p class="font-mono text-xs leading-5 text-ink-12">{stack.join(" · ")}</p>
 {/snippet}
 
 {#snippet link(item: SelectedWork)}
@@ -50,6 +42,7 @@
     {#if featured}
       <article
         class="grid overflow-hidden rounded-lg border border-ink-9 bg-surface lg:grid-cols-[minmax(0,1fr)_15rem]"
+        data-card={`work:${featured.name}`}
       >
         <div class="flex flex-col gap-5 p-5 sm:p-7">
           <div>
@@ -88,6 +81,7 @@
       {#each rest as item}
         <article
           class="grid gap-4 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6 sm:p-6"
+          data-card={`work:${item.name}`}
         >
           <dl>
             {#each item.metrics as metric}

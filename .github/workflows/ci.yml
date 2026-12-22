@@ -18,7 +18,7 @@ jobs:
   checks:
     name: Check and build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -40,3 +40,18 @@ jobs:
 
       - name: Verify
         run: pnpm verify
+
+      - name: Install the e2e browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Runs against the build from Verify: the agent's UI stays on screen on phones.
+      - name: End-to-end
+        run: pnpm e2e
+
+      - name: Upload e2e failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: test-results/
+          retention-days: 7

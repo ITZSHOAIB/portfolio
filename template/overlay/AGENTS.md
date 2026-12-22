@@ -44,7 +44,8 @@ Each file starts with comments saying what every field does. Edit values, keep t
 | --- | --- |
 | Name, URL, title, descriptions, feature flags | `content/site.ts` |
 | Bio, links, email, company, focus | `content/profile.ts` |
-| Section titles and intro text | `content/copy.ts` |
+| The opening introduction, section titles and descriptions, the highlighted claim and margin notes | `content/copy.ts` |
+| The site's agent: greeting, questions, section notes (turn off with `features.agent`) | `content/agent.ts` |
 | Work history | `content/experience.ts` |
 | Skills | `content/skills.ts` |
 | Selected work cards | `content/selected-work.ts` |
@@ -65,6 +66,7 @@ pnpm new:post "Title" --description "..." --tags a,b --publish
 pnpm new:project "Name" --repo <url> --description "..."
 pnpm dev                       # preview at http://localhost:5173
 pnpm verify                    # type checks, tests, content check, production build
+pnpm e2e                       # browser tests on phone to desktop sizes (once: pnpm exec playwright install chromium)
 ```
 
 Loop: edit, run `pnpm check-content`, read each problem (it names the file and the field), fix, repeat. Then run `pnpm verify`.

@@ -28,6 +28,7 @@ const FILES = [
   "content/skills.ts",
   "content/selected-work.ts",
   "content/github-projects.ts",
+  "content/agent.ts",
   "content/posts/hello-world.md",
   "content/projects/sample-project.md",
   "content/public/images/profile.png",

@@ -90,6 +90,18 @@
 .blog-page .prose-post tbody tr { transition: background-color 150ms; }
 .blog-page .prose-post tbody tr:hover { background: var(--color-surface-hover); }
 
+/* Pages of cards share the home page's dot grid and its selection outline on hover. */
+.blog-list {
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+.blog-list article {
+  outline: 1.5px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 160ms, border-color 160ms, background-color 160ms;
+}
+.blog-list article:hover { outline-color: var(--accent); }
+
 /* Entrance */
 @keyframes blog-reveal-up {
   from { opacity: 0; transform: translateY(10px); }

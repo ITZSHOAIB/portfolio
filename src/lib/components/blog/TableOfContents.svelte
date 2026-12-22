@@ -51,7 +51,7 @@
     </details>
   {:else}
     <nav aria-label="On this page">
-      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-14">
+      <p class="frame-label mb-3">
         On this page
       </p>
       {@render list()}

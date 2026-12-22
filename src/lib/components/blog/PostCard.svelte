@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowUpRight } from "@lucide/svelte";
   import CoverMedia from "$lib/components/blog/CoverMedia.svelte";
-  import { tagSlug } from "$lib/content/tag-slug";
+  import TagLine from "$lib/components/blog/TagLine.svelte";
   import type { BlogPost } from "$lib/types/portfolio";
   import { formatDate } from "$lib/utils/date";
 
@@ -13,6 +13,7 @@
 </script>
 
 <article
+  data-card={`post:${post.slug}`}
   class={`post-card group relative flex flex-col gap-4 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 ${stacked ? "post-card--stacked" : "sm:flex-row sm:items-center sm:gap-8"}`}
 >
   {#if post.cover}
@@ -40,17 +41,6 @@
       />
     </div>
     <p class="mt-3 max-w-2xl text-sm leading-7 text-ink-14">{post.description}</p>
-    {#if post.tags.length}
-      <ul class="relative mt-4 flex flex-wrap gap-2">
-        {#each post.tags as tag}
-          <li>
-            <a
-              class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
-              href={`/tags/${tagSlug(tag)}`}>{tag}</a
-            >
-          </li>
-        {/each}
-      </ul>
-    {/if}
+    <TagLine tags={post.tags} class="mt-3" />
   </div>
 </article>

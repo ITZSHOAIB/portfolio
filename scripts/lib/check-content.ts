@@ -118,6 +118,21 @@ function checkProjectPages(root: string, problems: Problem[]) {
   }
 }
 
+// Each agent question points at a card by (part of) its name; a renamed card would leave
+// the agent pointing at nothing.
+function checkAgent(agent: Record<string, any>, work: { name: string }[], cards: Card[], problems: Problem[]) {
+  const file = "content/agent.ts";
+  (agent.questions ?? []).forEach((q: Record<string, any>, i: number) => {
+    const show = q.show ?? {};
+    if (typeof show.work === "string" && !work.some((w) => w.name.includes(show.work))) {
+      problems.push({ file, field: `questions.${i}.show.work`, message: `no selected-work card is named like "${show.work}". Use (part of) a name from content/selected-work.ts.` });
+    }
+    if (typeof show.project === "string" && !cards.some((c) => c.name.includes(show.project))) {
+      problems.push({ file, field: `questions.${i}.show.project`, message: `no project card is named like "${show.project}". Use (part of) a name from content/github-projects.ts.` });
+    }
+  });
+}
+
 export async function checkContent(root: string, { ignoreStarter = false, allowPlaceholders = false } = {}): Promise<Problem[]> {
   const problems: Problem[] = [];
   const site = await load(root, "site", problems);
@@ -133,6 +148,11 @@ export async function checkContent(root: string, { ignoreStarter = false, allowP
   checkCards(root, cards, problems);
   checkPosts(root, cards, problems);
   checkProjectPages(root, problems);
+  if (existsSync(join(root, "content/agent.ts"))) {
+    const agent = await load(root, "agent", problems);
+    const work = existsSync(join(root, "content/selected-work.ts")) ? await load(root, "selected-work", problems) : undefined;
+    if (agent) checkAgent(agent.agent, work?.selectedWork ?? [], cards, problems);
+  }
 
   return ignoreStarter ? problems : [...problems, ...(await checkStarter(root, { allowPlaceholders }))];
 }

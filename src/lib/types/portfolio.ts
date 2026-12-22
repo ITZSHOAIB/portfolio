@@ -14,6 +14,8 @@ export type Profile = {
   domain: string;
   role: string;
   company: string;
+  /** Shown in place of `company` in the sidebar. One-colour SVGs, drawn in the text colour. */
+  logos?: { name: string; src: string; width: number; height: number }[];
   /** Shown in the hero and the MCP summary; leave out to hide it. */
   location?: string;
   email: string;
@@ -96,7 +98,34 @@ export type BlogPost = {
 };
 
 export type SkillSummary = {
+  groups: SkillGroup[];
   primary: string[];
   secondary: string[];
   total: number;
+};
+
+// The site's agent: a second cursor that finds what the reader asks for and shows it on
+// the page. In every string, {name} becomes your given name.
+export type AgentQuestion = {
+  /** A suggested question in the command bar. */
+  ask: string;
+  /** What it points at: a selected-work card or a project card (by its name, or part of
+   * it), or your email link, which it also copies. */
+  show:
+    | { work: string; label?: string; detail?: string }
+    | { project: string; label?: string; detail?: string }
+    | { email: true };
+  /** What it says. {detail} becomes the figure it read off the card (the text after
+   * `detail`), {email} your address. */
+  answer: string;
+  /** Said instead when the figure is missing or the clipboard is blocked. */
+  fallback?: string;
+};
+
+export type AgentContent = {
+  /** The words in the empty search field. */
+  placeholder: string;
+  questions: AgentQuestion[];
+  /** Other words people type for things on your page, as { typed: "words on the page" }. */
+  aliases?: Record<string, string>;
 };

@@ -12,8 +12,8 @@
   import ReadingProgress from "$lib/components/blog/ReadingProgress.svelte";
   import Seo from "$lib/components/blog/Seo.svelte";
   import TableOfContents from "$lib/components/blog/TableOfContents.svelte";
+  import TagLine from "$lib/components/blog/TagLine.svelte";
   import { socialImagePath } from "$lib/content/social-image";
-  import { tagSlug } from "$lib/content/tag-slug";
   import { copyText } from "$lib/utils/clipboard";
   import { formatDate } from "$lib/utils/date";
   import { profile } from "$content/profile";
@@ -125,19 +125,6 @@
         {data.post.title}
       </h1>
       <p class="mt-4 text-lg leading-8 text-ink-14">{data.post.description}</p>
-      {#if data.post.tags.length}
-        <ul class="mt-5 flex flex-wrap gap-2">
-          {#each data.post.tags as tag}
-            <li>
-              <a
-                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
-                href={`/tags/${tagSlug(tag)}`}>{tag}</a
-              >
-            </li>
-          {/each}
-        </ul>
-      {/if}
-
       <div class="mt-6"><PostActions title={data.post.title} markdownPath={`${path}.md`} markdownUrl={data.markdownUrl} /></div>
 
       <div class="mt-8 xl:hidden"><TableOfContents items={data.toc} variant="inline" /></div>
@@ -152,6 +139,8 @@
           {/if}
         {/each}
       </div>
+
+      <TagLine tags={data.post.tags} class="mt-12" />
 
       {#if data.projects.length}
         <BuiltWith projects={data.projects} />
@@ -188,7 +177,7 @@
 
       {#if data.related.length}
         <section class="mt-14">
-          <h2 class="mb-4 text-lg font-semibold">Related posts</h2>
+          <h2 class="frame-label mb-4">Related posts</h2>
           <div class="grid gap-4">
             {#each data.related as post}
               <PostCard {post} level={3} />

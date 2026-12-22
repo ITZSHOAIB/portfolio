@@ -10,6 +10,11 @@ export const profile: Profile = {
   domain: "sohab.dev",
   role: "Senior Software Engineer",
   company: "Skillsoft / Codecademy",
+  // The companies' own logos, from support.skillsoft.com and codecademy.com.
+  logos: [
+    { name: "Skillsoft", src: "/images/logos/skillsoft.svg", width: 822, height: 162 },
+    { name: "Codecademy", src: "/images/logos/codecademy.svg", width: 102, height: 21.705 },
+  ],
   location: "India, remote",
   email: "sksohablocal@gmail.com",
   focus: "Reliable AI Agents & scalable software systems.",

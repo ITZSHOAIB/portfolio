@@ -126,6 +126,7 @@ pnpm preview
 | `pnpm build` | Create a production build. |
 | `pnpm preview` | Preview the production build locally. |
 | `pnpm verify` | Run checks and build together. |
+| `pnpm e2e` | Build, serve and run the browser tests in `e2e/` (Playwright; run `pnpm exec playwright install chromium` once). They check the agent's bubbles stay on screen from a 320px phone to desktop. |
 
 ## Customizing Content
 
@@ -133,11 +134,13 @@ Most portfolio content is centralized in a small set of files:
 
 | File | Purpose |
 | --- | --- |
-| `content/site.ts` | Site URL, title, description, Open Graph image metadata, keywords, the `accent` highlight colour (a 6-digit hex; active filters, reading progress, focus rings, the Important callout), and feature flags (`blog`, `askAi`, `mcp`, `openToWork`). |
+| `content/site.ts` | Site URL, title, description, Open Graph image metadata, keywords, the `accent` highlight colour (a 6-digit hex; active filters, reading progress, focus rings, the Important callout), and feature flags (`blog`, `askAi`, `mcp`, `openToWork`, `agent`). |
 | `content/profile.ts` | Name, role, location, email, social links, and career start date. |
 | `content/selected-work.ts`, `content/github-projects.ts` | The selected work and project cards. |
 | `content/experience.ts`, `content/skills.ts` | Experience timeline and skill groups. |
-| `content/copy.ts` | Section headlines and descriptions, the `/blog` blurb, and the prompts in the Ask AI dialog. |
+| `content/copy.ts` | The opening introduction (`intro`), section headlines and descriptions, the highlighted claim in each headline (`mark`) and margin notes (`note`), the `/blog` blurb, and the prompts in the Ask AI dialog. |
+| `content/agent.ts` | The site's agent: the search field's words, the questions it suggests (each points at a card by name), and `aliases`, other words people type for things on your page. |
+| `content/agent-checks.ts` | Optional: questions the agent's search must answer correctly, run by `pnpm test`. |
 | `content/figures/` | Interactive figures for posts: each component, its caption and its text description. |
 | `content/posts/*.md` | Blog posts, one markdown file each. |
 | `content/projects/*.md` | Project pages linked from the project cards. |
@@ -229,6 +232,7 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full deployment checklist, includin
 
 - Type checking with `svelte-check`.
 - Production build validation through `pnpm verify`.
+- Browser tests (`pnpm e2e`) on phone, tablet and desktop sizes after the build.
 - GitHub Actions workflow on `main`, pull requests, and manual dispatch.
 - Cloudflare Pages build also runs `pnpm verify` so invalid builds are not published.
 

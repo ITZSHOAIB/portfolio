@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import BlogFilters from "$lib/components/blog/BlogFilters.svelte";
   import BlogShell from "$lib/components/blog/BlogShell.svelte";
-  import FeedLinks from "$lib/components/blog/FeedLinks.svelte";
   import FeaturedPost from "$lib/components/blog/FeaturedPost.svelte";
   import PostCard from "$lib/components/blog/PostCard.svelte";
   import Seo from "$lib/components/blog/Seo.svelte";
@@ -14,11 +13,14 @@
     isFiltering,
     type PostFilter,
   } from "$lib/content/blog-filter";
+  import Handwritten from "$lib/doodles/Handwritten.svelte";
   import { copy } from "$content/copy";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
 
+  // *Words between stars* are handwritten, as in the introduction on the home page.
+  const heading = (copy as { blogHeading?: string }).blogHeading ?? "Blog";
   const description = $derived(`${copy.blogDescription} by ${data.site.name}.`);
   const jsonLd = $derived({
     "@context": "https://schema.org",
@@ -75,34 +77,25 @@
   {jsonLd}
 />
 
-<BlogShell page="blog" width="max-w-4xl">
-  <section class="blog-reveal">
-    <h1 class="blog-title text-3xl font-semibold tracking-tight sm:text-5xl">Blog</h1>
-    <p class="mt-4 max-w-3xl text-lg leading-8 text-ink-14">{description}</p>
-    <FeedLinks origin={data.site.url} />
+<BlogShell page="blog" width="max-w-5xl" list>
+  <div class="blog-reveal">
+    <p class="frame-label">Blog</p>
+    <h1 class="blog-title mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl lg:leading-tight">
+      {#each heading.split("*") as part, i}{#if i % 2}<Handwritten text={part} scale={1.5} tilt={-6} />{:else}{part}{/if}{/each}
+    </h1>
+    <p class="mt-6 max-w-3xl text-lg leading-8 text-ink-14">{description}</p>
 
-    {#if ready && data.posts.length > 1}
-      <BlogFilters bind:filter tags={data.tags} {projects} shown={matches.length} total={data.posts.length} />
-    {:else if data.tags.length}
-      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Topics">
-        {#each data.tags as { tag, slug, count }}
-          <li>
-            <a
-              class="rounded-md border border-ink-9 bg-control px-2.5 py-1 text-xs font-semibold text-ink-15 transition hover:border-ink-11"
-              href={`/tags/${slug}`}>{tag} <span class="text-ink-13">{count}</span></a
-            >
-          </li>
-        {/each}
-      </ul>
+    {#if data.posts.length > 1}
+      <BlogFilters bind:filter tags={data.tags} {projects} {ready} shown={matches.length} total={data.posts.length} />
     {/if}
 
-    <div class="mt-10 grid gap-10">
+    <div class="mt-8 grid gap-10">
       {#if featured}
         <FeaturedPost post={featured} />
       {/if}
       {#each groups as group}
         <section aria-labelledby={`year-${group.year}`}>
-          <h2 id={`year-${group.year}`} class="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-ink-13">
+          <h2 id={`year-${group.year}`} class="frame-label mb-4">
             {group.year}
           </h2>
           <div class="grid gap-4 md:grid-cols-2">
@@ -122,5 +115,5 @@
         </div>
       {/each}
     </div>
-  </section>
+  </div>
 </BlogShell>

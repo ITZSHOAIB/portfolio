@@ -150,3 +150,24 @@ test("--json prints problems as data", () => {
 function validSite(url: string) {
   return `export const site = { url: "${url}", name: "A", title: "T", description: "d", image: { path: "/images/og.png" }, profileImage: { path: "/images/me.jpg" } };`;
 }
+
+const agentFiles = (work: string, project: string) => ({
+  "content/selected-work.ts": `export const selectedWork = [{ name: "Payments API rewrite" }];\n`,
+  "content/agent.ts": `export const agent = { questions: [
+    { ask: "a", show: { work: ${JSON.stringify(work)} }, answer: "x" },
+    { ask: "b", show: { project: ${JSON.stringify(project)} }, answer: "y" },
+    { ask: "c", show: { email: true }, answer: "z" },
+  ] };\n`,
+});
+
+test("agent questions that point at real cards pass", () => {
+  const { code, out } = check(makeRoot(agentFiles("Payments API", "Tool")));
+  assert.equal(code, 0, out);
+});
+
+test("an agent question pointing at a renamed card names the question", () => {
+  const { code, out } = check(makeRoot(agentFiles("Old project", "Gone")));
+  assert.equal(code, 1);
+  assert.match(out, /content\/agent\.ts: questions\.0\.show\.work no selected-work card is named like "Old project"/);
+  assert.match(out, /questions\.1\.show\.project no project card is named like "Gone"/);
+});

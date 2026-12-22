@@ -37,6 +37,7 @@
         {#if featuredProject}
             <a
                 class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
+                data-card={`project:${featuredProject.name}`}
                 href={cardHref(featuredProject)}
                 target={isInternal(featuredProject) ? undefined : "_blank"}
                 rel={isInternal(featuredProject) ? undefined : "noopener noreferrer"}
@@ -46,7 +47,7 @@
                         class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
+                            class="w-full overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${featuredProject.image.width} / ${featuredProject.image.height};`}
                         >
                             <img
@@ -73,13 +74,13 @@
                                 </h3>
                                 {#if featuredProject.language}
                                 <span
-                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                    class="font-mono text-xs text-ink-13"
                                 >
                                     {featuredProject.language}
                                 </span>
                                 {/if}
                                 <span
-                                    class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-[light-dark(#166534,#22c55e)]"
+                                    class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-13 before:size-1.5 before:rounded-full before:bg-[light-dark(#166534,#22c55e)] before:content-['']"
                                 >
                                     Active
                                 </span>
@@ -101,15 +102,7 @@
                     <div
                         class="mt-auto flex flex-wrap items-end justify-between gap-4 pt-4"
                     >
-                        <div class="flex flex-wrap gap-2">
-                            {#each featuredProject.topics as topic}
-                                <span
-                                    class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
-                                >
-                                    {topic}
-                                </span>
-                            {/each}
-                        </div>
+                        <p class="font-mono text-xs leading-5 text-ink-12">{featuredProject.topics.join(" · ")}</p>
 
                         {#if featuredProject.metrics}
                             <div
@@ -139,6 +132,7 @@
             {#if project.image}
                 <a
                     class="group grid overflow-hidden rounded-lg border border-ink-9 bg-surface transition hover:border-ink-11 hover:bg-surface-hover lg:grid-cols-[16rem_minmax(0,1fr)]"
+                    data-card={`project:${project.name}`}
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -147,7 +141,7 @@
                         class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="overflow-hidden rounded-md border border-ink-9 bg-inset"
+                            class="w-full overflow-hidden rounded-md border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${project.image.width} / ${project.image.height};`}
                         >
                             <img
@@ -173,14 +167,14 @@
                                     </h3>
                                     {#if project.language}
                                     <span
-                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                        class="font-mono text-xs text-ink-13"
                                     >
                                         {project.language}
                                     </span>
                                     {/if}
                                     {#if project.updated}
                                     <span
-                                        class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                        class="font-mono text-xs text-ink-13"
                                     >
                                         {project.updated}
                                     </span>
@@ -203,15 +197,7 @@
                         <div
                             class="mt-auto flex flex-wrap items-end justify-between gap-4 pt-4"
                         >
-                            <div class="flex flex-wrap gap-2">
-                                {#each project.topics as topic}
-                                    <span
-                                        class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
-                                    >
-                                        {topic}
-                                    </span>
-                                {/each}
-                            </div>
+                            <p class="font-mono text-xs leading-5 text-ink-12">{project.topics.join(" · ")}</p>
 
                             {#if project.metrics}
                                 <div
@@ -240,6 +226,7 @@
             {:else}
                 <a
                     class="group grid gap-5 rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem]"
+                    data-card={`project:${project.name}`}
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -253,7 +240,7 @@
                             </h3>
                             {#if project.language}
                             <span
-                                class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                                class="font-mono text-xs text-ink-13"
                             >
                                 {project.language}
                             </span>
@@ -264,15 +251,7 @@
                         >
                             {project.description}
                         </p>
-                        <div class="mt-4 flex flex-wrap gap-2">
-                            {#each project.topics as topic}
-                                <span
-                                    class="rounded-md border border-ink-9 px-2.5 py-1 text-xs font-semibold text-ink-14"
-                                >
-                                    {topic}
-                                </span>
-                            {/each}
-                        </div>
+                        <p class="mt-4 font-mono text-xs leading-5 text-ink-12">{project.topics.join(" · ")}</p>
                     </div>
                     <div
                         class="flex items-start justify-between gap-4 lg:block lg:text-right"
@@ -317,6 +296,7 @@
             {#each secondaryProjects as project}
                 <a
                     class="group rounded-lg border border-ink-9 bg-surface p-5 transition hover:border-ink-11 hover:bg-surface-hover"
+                    data-card={`project:${project.name}`}
                     href={cardHref(project)}
                     target={isInternal(project) ? undefined : "_blank"}
                     rel={isInternal(project) ? undefined : "noopener noreferrer"}
@@ -343,7 +323,7 @@
                     >
                         {#if project.language}
                         <span
-                            class="rounded-md border border-ink-9 bg-control px-2 py-1 text-xs font-semibold text-ink-15"
+                            class="font-mono text-xs text-ink-13"
                         >
                             {project.language}
                         </span>
