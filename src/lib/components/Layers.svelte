@@ -91,8 +91,8 @@
         padding: 0;
         list-style: none;
     }
-    /* Very short screens: two columns, so the list takes three rows instead of five. */
-    @media (min-width: 1024px) and (max-height: 700px) {
+    /* Short laptop screens: two columns, so the list takes three rows instead of five. */
+    @media (min-width: 1024px) and (max-height: 767px) {
         ul {
             grid-template-columns: 1fr 1fr;
             column-gap: 1.5rem;
@@ -164,7 +164,7 @@
         outline: 2px solid var(--accent-ink);
         outline-offset: 2px;
     }
-    @media (min-height: 701px) {
+    @media (min-height: 768px) {
         .hint {
             margin-top: 0.4rem;
         }

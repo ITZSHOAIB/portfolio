@@ -136,7 +136,7 @@ test.describe("by touch", () => {
   });
 });
 
-for (const [width, height] of [[1280, 660], [1280, 720], [1024, 768], [1366, 768], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 860], [1920, 1080]]) {
+for (const [width, height] of [[1280, 660], [1280, 701], [1280, 720], [1366, 767], [1024, 768], [1366, 768], [1440, 860], [1440, 861], [1367, 889], [1440, 900], [1920, 860], [1920, 1080]]) {
   test(`everything in the sidebar shows without scrolling it (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -150,6 +150,7 @@ for (const [width, height] of [[1280, 660], [1280, 720], [1024, 768], [1366, 768
     });
     expect(name).toBeLessThan(line * 1.5);
     // The buttons and the links each keep to one row, inside the sidebar.
+    await expect(panel.locator("dl dd").first()).toBeVisible();
     const rows = await page.evaluate(() =>
       [".actions", ".links"].map((q) => {
         const row = document.querySelector(`.panel ${q}`)!;

@@ -75,27 +75,7 @@
                 width="176"
                 height="176"
             />
-            <div class="who min-w-0">
-                <h1 id="intro-title">{profile.name}</h1>
-                <p>{profile.role}</p>
-                {#if profile.logos?.length}
-                    <p class="logos">
-                        {#each profile.logos as logo, i (logo.name)}
-                            {#if i}<span class="slash" aria-hidden="true">/</span>{/if}
-                            <span
-                                class="logo"
-                                role="img"
-                                aria-label={logo.name}
-                                style:--src={`url("${logo.src}")`}
-                                style:aspect-ratio={logo.width / logo.height}
-                            ></span>
-                        {/each}
-                    </p>
-                {:else}
-                    <p class="company">{profile.company}</p>
-                {/if}
-                <p class="facts">{[`${experienceText} years`, profile.location].filter(Boolean).join(" · ")}</p>
-            </div>
+            <h1 id="intro-title">{profile.name}</h1>
         </div>
         {#if focus}
             <p class="mt-5 text-lg font-semibold leading-7 tracking-tight text-ink-17">{profile.focus}</p>
@@ -107,6 +87,33 @@
             {/key}
         {/if}
         <div hidden={!!preview}>
+        <dl class="rows">
+            <div><dt>role</dt><dd>{profile.role}</dd></div>
+            <div><dt>experience</dt><dd>{experienceText} years</dd></div>
+            <div>
+                <dt>company</dt>
+                {#if profile.logos?.length}
+                    <dd class="logos">
+                        {#each profile.logos as logo, i (logo.name)}
+                            {#if i}<span class="slash" aria-hidden="true">/</span>{/if}
+                            <span
+                                class="logo"
+                                role="img"
+                                aria-label={logo.name}
+                                style:--src={`url("${logo.src}")`}
+                                style:aspect-ratio={logo.width / logo.height}
+                            ></span>
+                        {/each}
+                    </dd>
+                {:else}
+                    <dd>{profile.company}</dd>
+                {/if}
+            </div>
+            {#if profile.location}
+                <div><dt>location</dt><dd>{profile.location}</dd></div>
+            {/if}
+        </dl>
+
         <!-- The reason to press the button below it, so it sits right on top of it. -->
         {#if openToWorkText}
             <p class="status"><span class="dot" aria-hidden="true"></span>{openToWorkText.replace(/\.$/, "")}</p>
@@ -216,40 +223,53 @@
         gap: clamp(1rem, 5cqi, 1.5rem);
     }
     .me img {
-        width: clamp(5.5rem, 29cqi, 8rem);
+        width: clamp(5rem, 25cqi, 6.5rem);
         flex: none;
         aspect-ratio: 1;
         border-radius: 0.75rem;
         object-fit: cover;
     }
-    .who {
-        flex: 1;
-        color: var(--color-ink-16);
-        font-size: 0.875rem;
-        line-height: 1.5;
-    }
-    .who h1 {
-        margin-bottom: 0.2rem;
+    h1 {
+        min-width: 0;
         color: var(--color-ink-17);
-        font-size: clamp(1.625rem, 9cqi, 2.5rem);
+        font-size: clamp(1.75rem, 10.5cqi, 2.75rem);
         font-weight: 600;
         line-height: 1.05;
         letter-spacing: -0.035em;
     }
     /* The introduction is smaller on short screens, and the name stays below it. */
     @media (min-width: 1024px) and (max-height: 860px) {
-        .who h1 {
-            font-size: clamp(1.625rem, 9cqi, 2.25rem);
+        h1 {
+            font-size: clamp(1.75rem, 10.5cqi, 2.25rem);
         }
     }
-    .company {
-        font-weight: 600;
+    .rows {
+        display: grid;
+        gap: 0.15rem;
+        margin: 1.5rem 0 0;
+    }
+    .rows > div {
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        gap: 0.75rem;
+        align-items: center;
+        padding: 0.3rem 0;
+        font-size: 0.875rem;
+        line-height: 1.45;
+    }
+    .rows dt {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--color-ink-13);
+    }
+    .rows dd {
+        margin: 0;
+        color: var(--color-ink-16);
     }
     .logos {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        margin: 0.35rem 0;
     }
     /* A one-colour logo takes the text colour, so it suits both themes. */
     .logo {
@@ -265,10 +285,6 @@
     }
     .slash {
         color: var(--color-ink-11);
-    }
-    .facts {
-        color: var(--color-ink-13);
-        font-size: 0.8125rem;
     }
     /* The narrowest sidebar and phones: the buttons keep to one row without their icons. */
     @container (max-width: 21.5rem) {
@@ -294,5 +310,21 @@
         border-radius: 50%;
         background: var(--color-ok);
         translate: 0 -0.08rem;
+    }
+    /* Very short screens: closer together, so nothing slips under the layers. */
+    @media (min-width: 1024px) and (max-height: 700px) {
+        .me img {
+            width: 4rem;
+        }
+        .rows {
+            gap: 0;
+            margin-top: 1rem;
+        }
+        .rows > div {
+            padding: 0.15rem 0;
+        }
+        .status {
+            margin-top: 1.25rem;
+        }
     }
 </style>

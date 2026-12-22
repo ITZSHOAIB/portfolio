@@ -25,8 +25,8 @@ export const site = {
   },
   profileImage: {
     path: "/images/sohab-profile.jpg",
-    width: 1082,
-    height: 1082,
+    width: 960,
+    height: 960,
     type: "image/jpeg",
     alt: "Portrait of Sohab Sk",
   },
