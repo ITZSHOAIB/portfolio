@@ -57,7 +57,7 @@ export const site = {
     // the answer on the page. Its questions live in content/agent.ts.
     agent: true,
   },
-  openToWorkText: "Open to senior AI engineering roles. Remote.",
+  openToWorkText: "Open to interesting work.",
   // Paste the Cloudflare Web Analytics beacon token to enable cookie-free analytics.
   analyticsToken: "",
 };
