@@ -7,27 +7,23 @@
         Building2,
         CornerDownLeft,
         FileText,
+        Frame,
+        Hash,
+        Keyboard,
         Newspaper,
         Search,
         Sparkles,
         Wrench,
         X,
     } from "@lucide/svelte";
+    import type { Command } from "$lib/agent/commands";
+    import { keys } from "$lib/shortcuts.svelte";
     import { quotable, snippet, type createFinder, type Hit, type Target } from "$lib/agent/find";
 
     // The agent's command bar: type, and see where the page answers it. Picking a result
     // closes the bar and sends the cursor there. A combobox: focus stays in the field and
     // the arrow keys move through the list.
 
-    export type Command = {
-        id: string;
-        label: string;
-        /** Extra words that bring it up while typing. */
-        words?: string;
-        meta?: string;
-        icon?: "file" | "ai";
-        run: () => void;
-    };
     type Point = { x: number; y: number };
 
     let {
@@ -37,7 +33,10 @@
         actions,
         onHit,
         onAsk,
+        where = "this page",
     }: {
+        /** What is searched, as the reader would say it. */
+        where?: string;
         placeholder: string;
         finder: ReturnType<typeof createFinder>;
         questions: Command[];
@@ -72,7 +71,7 @@
         });
     };
 
-    const ICONS: Record<Target["kind"] | "ask" | "file" | "ai", Component> = {
+    const ICONS: Record<Target["kind"] | "ask" | NonNullable<Command["icon"]>, Component> = {
         work: BriefcaseBusiness,
         role: Building2,
         highlight: Building2,
@@ -83,16 +82,19 @@
         ask: Search,
         file: FileText,
         ai: Sparkles,
+        section: Hash,
+        canvas: Frame,
+        keys: Keyboard,
     };
 
-    type Row = { id: string; label: string; icon: Component; hit?: Hit; meta?: string; away?: boolean; run: () => void };
+    type Row = { id: string; label: string; icon: Component; hit?: Hit; meta?: string; keys?: string; away?: boolean; run: () => void };
     /** A group without a label is just the results: the first one is the best. */
     type Group = { label?: string; rows: Row[] };
 
     const groups: Group[] = $derived.by(() => {
-        const asRow = (c: Command): Row => ({ id: c.id, label: c.label, icon: ICONS[c.icon ?? "ask"], meta: c.meta, run: c.run });
+        const asRow = (c: Command): Row => ({ id: c.id, label: c.label, icon: ICONS[c.icon ?? "ask"], meta: c.meta, keys: c.keys, run: c.run });
         if (!query) {
-            return [{ label: "Suggestions", rows: [...questions, ...actions].map(asRow) }];
+            return [{ label: "Suggestions", rows: [...questions, ...actions].filter((c) => !c.quiet).map(asRow) }];
         }
         if (isPosting) {
             return onAsk
@@ -128,18 +130,18 @@
         !query || isPosting
             ? ""
             : found.missing.length
-              ? `Nothing on this page mentions ${quote(found.missing)}.`
+              ? `Nothing on ${where} mentions ${quote(found.missing)}.`
               : !rows.some((r) => r.hit) && !matching([...questions, ...actions]).length
-                ? "I can't find that on this page."
+                ? `I can't find that on ${where}.`
                 : "",
     );
     const status = $derived(
         !query ? "" : [note, found.hits.length ? `${found.hits.length} ${found.hits.length === 1 ? "result" : "results"}.` : ""].join(" ").trim(),
     );
 
-    export function open() {
+    export function open(typed = "") {
         if (dialog.open) return;
-        text = "";
+        text = typed;
         active = 0;
         from = null;
         dialog.showModal();
@@ -257,6 +259,7 @@
                                 {/if}
                             </span>
                             {#if row.meta}<span class="bar-meta">{row.meta}</span>{/if}
+                            {#if row.keys && keys.on}<kbd aria-hidden="true">{row.keys}</kbd>{/if}
                             <span class="bar-go" aria-hidden="true">
                                 {#if row.away}<ArrowUpRight size={14} />{:else}<CornerDownLeft size={14} />{/if}
                             </span>
@@ -407,6 +410,19 @@
         color: var(--t2);
         font-size: 0.75rem;
     }
+    kbd {
+        display: grid;
+        min-width: 1.35rem;
+        height: 1.35rem;
+        flex: none;
+        place-items: center;
+        border: 1px solid var(--edge);
+        border-radius: 0.3rem;
+        color: var(--t2);
+        font-family: inherit;
+        font-size: 0.75rem;
+        line-height: 1;
+    }
     .bar-go {
         width: 0.875rem;
         flex: none;
@@ -417,6 +433,7 @@
         opacity: 1;
     }
     @media (hover: none) {
+        kbd,
         .bar-close .keyed,
         .bar-go {
             display: none;

@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
-    import { goto } from "$app/navigation";
-    import CommandBar, { type Command } from "$lib/components/CommandBar.svelte";
+    import { afterNavigate, goto } from "$app/navigation";
+    import CommandBar from "$lib/components/CommandBar.svelte";
+    import { fill as fillIn, linkCommands, pickUp, questionCommands, type Command } from "$lib/agent/commands";
     import { createFinder, marksIn, passagesOf, type Content, type Hit } from "$lib/agent/find";
     import type { AgentContent, AgentQuestion } from "$lib/types/portfolio";
 
@@ -16,7 +17,10 @@
         openToWorkText,
         onAskAi,
         approach,
+        commands = [],
     }: {
+        /** What else the page can do from the bar. */
+        commands?: Command[];
         /** Brings an element to the reader first, when the page is zoomed out. */
         approach?: (el: Element) => Promise<void> | undefined;
         content: AgentContent;
@@ -33,6 +37,9 @@
     let bar = $state<CommandBar>();
     export function open() {
         bar?.open();
+    }
+    export function toggle() {
+        bar?.toggle();
     }
     /** Puts any answer away. */
     export function rest() {
@@ -53,9 +60,8 @@
         [...(scope?.querySelectorAll(selector) ?? [])].find((el) => el.textContent?.includes(text)) ?? null;
 
     // Questions come from content/agent.ts: each names what to show, and this turns it
-    // into steps on the page. {name} is the owner's given name everywhere.
-    const fill = (text: string, values: Record<string, string> = {}) =>
-        text.replace(/\{(\w+)\}/g, (all, key: string) => (key === "name" ? name : (values[key] ?? all)));
+    // into steps on the page.
+    const fill = (text: string, values?: Record<string, string>) => fillIn(text, name, values);
 
     // The card a question points at, by (part of) its title.
     function findCard(show: { work: string } | { project: string }) {
@@ -193,27 +199,17 @@
         );
     }
 
-    const questions: Command[] = $derived(
-        content.questions.map((q, i) => ({
-            id: `q${i}`,
-            label: fill(q.ask),
-            words: "email" in q.show ? "contact email mail hire hiring reach message touch available copy" : "",
-            run: () => answer((t) => ("email" in q.show ? showEmail(t, q) : showCard(t, q, q.show))),
-        })),
-    );
-    const actions: Command[] = $derived([
-        {
-            id: "resume",
-            label: "Open the resume",
-            words: "cv pdf download",
-            meta: "PDF",
-            icon: "file" as const,
-            run: () => window.open("/resume.pdf", "_blank", "noopener"),
-        },
-        ...(onAskAi
-            ? [{ id: "ai", label: `Ask Claude or ChatGPT about ${name}`, words: "ai gemini", icon: "ai" as const, run: () => onAskAi() }]
-            : []),
-    ]);
+    const ask = (q: AgentQuestion) => answer((t) => ("email" in q.show ? showEmail(t, q) : showCard(t, q, q.show)));
+    const questions = $derived(questionCommands(content, name, ask));
+    const actions = $derived([...linkCommands(name, onAskAi && (() => onAskAi())), ...commands]);
+
+    // Asked on another page: show it now that this one is open and scrolled into place.
+    afterNavigate(() => {
+        const errand = pickUp();
+        if (!errand) return;
+        if ("question" in errand) void ask(content.questions[errand.question]);
+        else showHit(errand.hits, errand.index, errand.asked);
+    });
 
     // Cursor tip in page coordinates, so it scrolls with the content it points at.
     let x = $state(0);
@@ -568,12 +564,7 @@
         };
 
         const onKey = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
-                // Leave it alone while another dialog is open.
-                if (document.querySelector("dialog[open]:not(.bar)")) return;
-                e.preventDefault();
-                bar?.toggle();
-            } else if (e.key === "Escape" && !document.querySelector("dialog[open]") && (caption || steps.length)) close();
+            if (e.key === "Escape" && !document.querySelector("dialog[open]") && (caption || steps.length)) close();
         };
 
         // A picture that loads late can push the answer away: follow it, and for a moment after

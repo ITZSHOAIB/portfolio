@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { Minus, Plus } from "@lucide/svelte";
-    import { layOut } from "$lib/content/board";
+    import { CANVAS_ROOM, layOut } from "$lib/content/board";
+    import { keys } from "$lib/shortcuts.svelte";
 
     // The page as a canvas: its sections laid out as one board you can drag and zoom. They are
     // the live sections, not pictures of them; they keep their place in the document and only
@@ -104,11 +105,10 @@
 
     function measure() {
         const canvas = document.querySelector<HTMLElement>(".canvas")!.getBoundingClientRect();
-        const small = innerWidth < 640;
-        const edge = small ? 10 : 28;
+        const edge = 28;
         const top = barBottom();
         area = { x: canvas.left, y: top, w: canvas.width, h: innerHeight - top };
-        padding = small ? 14 : 40;
+        padding = 40;
         // Only behind the canvas, never the sidebar.
         document.querySelector<HTMLElement>(".board-dots")?.style.setProperty("left", `${area.x}px`);
         const measured = sections.flatMap((s) => {
@@ -120,8 +120,8 @@
         // The controls keep a strip at the bottom.
         const { scale: k, tiles } = layOut(
             measured.map((m) => ({ w: m.page.w + padding * 2, h: m.page.h })),
-            { w: area.w - edge * 2, h: area.h - edge / 2 - (innerHeight < 480 ? 52 : 68) },
-            { gap: small ? 8 : 24, label: 28, max: 0.62 },
+            { w: area.w - edge * 2, h: area.h - edge / 2 - 68 },
+            { gap: 24, label: 28, max: 0.62 },
         );
         pieces = measured.map((m, i) => ({
             ...m,
@@ -335,7 +335,7 @@
     };
 
     export async function zoomOut() {
-        if (phase !== "page") return;
+        if (phase !== "page" || !matchMedia(CANVAS_ROOM).matches) return;
         prepare();
         clearTimeout(unready);
         onLeavePage?.();
@@ -462,6 +462,7 @@
         if (phase === "page" || document.querySelector("dialog[open]")) return;
         if (e.key === "Escape") void back();
         else if (e.ctrlKey || e.metaKey || e.altKey) return;
+        else if (!keys.on && !e.key.startsWith("Arrow")) return;
         else if (e.key === "+" || e.key === "=") step(1.4);
         else if (e.key === "-") step(1 / 1.4);
         else if (e.key === "0") fit();
@@ -731,26 +732,6 @@
         .controls button {
             min-width: 2.5rem;
             height: 2.5rem;
-        }
-    }
-    @media (max-height: 30rem) {
-        .hud {
-            bottom: 0.35rem;
-        }
-        .controls button {
-            height: 2.25rem;
-        }
-    }
-    @media (max-width: 40rem) {
-        .hud {
-            right: 0.6rem;
-            left: 0.6rem;
-        }
-        .name {
-            font-size: 0.6875rem;
-        }
-        .n {
-            display: none;
         }
     }
 

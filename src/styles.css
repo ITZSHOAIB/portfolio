@@ -333,3 +333,9 @@ dialog.spot[open] {
     animation: none;
   }
 }
+
+/* A section takes focus when a shortcut goes to it, so Tab carries on from there. The jump
+   itself shows where; an outline round the whole section would say nothing more. */
+section[id][tabindex="-1"]:focus {
+  outline: none;
+}

@@ -57,4 +57,10 @@
         padding: 0;
         border: 0;
     }
+    /* CANVAS_ROOM in board.ts, the other way round. */
+    @media (max-width: 47.99rem), (max-height: 29.99rem) {
+        .view {
+            display: none;
+        }
+    }
 </style>

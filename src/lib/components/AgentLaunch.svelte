@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { Search } from "@lucide/svelte";
+    import { isMac } from "$lib/shortcuts.svelte";
 
     // What opens the agent's command bar: a search field at the top of the canvas on wide
     // screens, a button in the header on narrow ones. The agent's cursor leaves from its icon.
@@ -8,7 +9,7 @@
 
     let mac = $state(false);
     onMount(() => {
-        mac = /mac|iphone|ipad/i.test(navigator.platform);
+        mac = isMac();
     });
 </script>
 

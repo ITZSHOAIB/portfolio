@@ -1,43 +1,24 @@
 // Where each section goes when the page is laid out as a canvas: columns of two in reading
-// order, each stacked at its own heights, like a magazine. A tall narrow screen would make
-// that tiny, so there the columns are split wherever everything shows largest.
+// order, each stacked at its own heights, like a magazine.
 
 export type Size = { w: number; h: number };
 export type Tile = { x: number; y: number; w: number; h: number };
-type Options = { gap: number; label: number; max: number };
+
+/** Tablets and up. On a phone everything would be too small to make out, and scrolling the
+ * page is already the natural way through it. CanvasButton.svelte's styles use it too. */
+export const CANVAS_ROOM = "(min-width: 48rem) and (min-height: 30rem)";
 
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 
-/** Every way to cut the sections into columns, keeping their order. */
-function* splits(count: number) {
-  for (let cuts = 0; cuts < 1 << Math.max(0, count - 1); cuts++) {
-    const cols: number[][] = [[]];
-    for (let i = 0; i < count; i++) {
-      cols.at(-1)!.push(i);
-      if (i < count - 1 && cuts & (1 << i)) cols.push([]);
-    }
-    yield cols;
-  }
-}
-
-export function layOut(sizes: Size[], room: Size, { gap, label, max }: Options): { scale: number; tiles: Tile[]; pairs: boolean } {
-  const widest = (col: number[]) => Math.max(...col.map((i) => sizes[i].w));
-  const fit = (cols: number[][]) =>
-    Math.min(
-      max,
-      (room.w - gap * (cols.length - 1)) / sum(cols.map(widest)),
-      ...cols.map((c) => (room.h - c.length * label - (c.length - 1) * gap) / sum(c.map((i) => sizes[i].h))),
-    );
-
-  let cols: number[][] = [];
+export function layOut(sizes: Size[], room: Size, { gap, label, max }: { gap: number; label: number; max: number }): { scale: number; tiles: Tile[] } {
+  const cols: number[][] = [];
   for (let i = 0; i < sizes.length; i += 2) cols.push(i + 1 < sizes.length ? [i, i + 1] : [i]);
-  let scale = fit(cols);
-  let pairs = true;
-  for (const split of splits(sizes.length)) {
-    const k = fit(split);
-    // Only when it makes a real difference.
-    if (k > (pairs ? scale / 0.75 : scale)) [scale, cols, pairs] = [k, split, false];
-  }
+  const widest = (col: number[]) => Math.max(...col.map((i) => sizes[i].w));
+  const scale = Math.min(
+    max,
+    (room.w - gap * (cols.length - 1)) / sum(cols.map(widest)),
+    ...cols.map((c) => (room.h - c.length * label - (c.length - 1) * gap) / sum(c.map((i) => sizes[i].h))),
+  );
 
   const tall = (c: number[]) => sum(c.map((i) => label + sizes[i].h * scale)) + gap * (c.length - 1);
   const top = Math.max(0, (room.h - Math.max(...cols.map(tall))) / 2);
@@ -51,5 +32,5 @@ export function layOut(sizes: Size[], room: Size, { gap, label, max }: Options):
     }
     x += widest(col) * scale + gap;
   }
-  return { scale, tiles, pairs };
+  return { scale, tiles };
 }

@@ -36,9 +36,6 @@ const leftovers = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".canvas section[id]")].filter((el) => el.style.transform || el.inert || el.getAnimations().length).map((el) => el.id));
 
 for (const s of [
-  { name: "small phone", width: 320, height: 568 },
-  { name: "phone", width: 390, height: 844 },
-  { name: "phone landscape", width: 667, height: 375 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "laptop", width: 1280, height: 720 },
   { name: "desktop", width: 1440, height: 900 },
@@ -143,7 +140,7 @@ test("zooming keeps the point under the pointer where it is", async ({ page }) =
 });
 
 test.describe("by touch", () => {
-  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test.use({ viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true });
   test("pinching zooms, one finger moves, a tap opens", async ({ page }) => {
     await openBoard(page);
     const cdp = await page.context().newCDPSession(page);
@@ -161,11 +158,33 @@ test.describe("by touch", () => {
     await touch("touchEnd", []);
     expect((await place(page, "projects")).x - zoomed.x).toBeCloseTo(60, -1);
     await expect(board(page)).toBeVisible();
-    await page.touchscreen.tap(200, 400);
+    // The middle of what can be seen of some section.
+    const at = await page.evaluate(() => {
+      const top = document.querySelector(".board")!.getBoundingClientRect().top;
+      const seen = [...document.querySelectorAll(".tile")].map((t) => {
+        const r = t.getBoundingClientRect();
+        const [l, t0, right, b] = [Math.max(r.left, 0), Math.max(r.top, top), Math.min(r.right, innerWidth), Math.min(r.bottom, innerHeight - 80)];
+        return { x: (l + right) / 2, y: (t0 + b) / 2, size: Math.max(0, right - l) * Math.max(0, b - t0) };
+      });
+      return seen.sort((a, b) => b.size - a.size)[0];
+    });
+    await page.touchscreen.tap(at.x, at.y);
     await settled(page);
     expect(await leftovers(page)).toEqual([]);
   });
 });
+
+for (const [width, height] of [[390, 844], [844, 390]]) {
+  test(`phones keep to the page (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?board");
+    await page.waitForLoadState("load");
+    await page.keyboard.press("c");
+    await page.waitForTimeout(400);
+    await expect(page.locator(".view:visible, .board")).toHaveCount(0);
+    await expect(page.locator("html.boarding")).toHaveCount(0);
+  });
+}
 
 test("a ?board link opens on the canvas", async ({ page }) => {
   await page.goto("/?board");

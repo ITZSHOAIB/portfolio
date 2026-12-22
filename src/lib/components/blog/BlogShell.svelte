@@ -2,7 +2,9 @@
   import { ArrowLeft, Rss } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { site } from "$content/site";
+  import SearchButton from "$lib/components/SearchButton.svelte";
   import ThemeMenu from "$lib/components/ThemeMenu.svelte";
+  import { keys } from "$lib/shortcuts.svelte";
   import "$lib/styles/blog.css";
 
   let {
@@ -24,6 +26,7 @@
         {site.name}
       </a>
       <nav class="flex items-center gap-5 text-sm font-medium text-ink-14" aria-label="Blog">
+        {#if site.features.agent}<SearchButton />{/if}
         <a class="transition hover:text-ink-17" href="/blog" aria-current={page === "blog" ? "page" : undefined}>Blog</a>
         <a
           class="inline-flex items-center gap-1.5 transition hover:text-ink-17"
@@ -47,6 +50,7 @@
     >
       <span>© {new Date().getFullYear()} {site.name}</span>
       <span class="flex gap-4">
+        <button type="button" class="cursor-pointer transition hover:text-ink-17 [@media(hover:none)]:hidden" onclick={() => (keys.help = true)}>Keyboard shortcuts</button>
         <a class="transition hover:text-ink-17" href="/rss.xml">RSS</a>
         <a class="transition hover:text-ink-17" href="/feed.json">JSON Feed</a>
       </span>

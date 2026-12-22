@@ -18,7 +18,11 @@
     import Landing from "$lib/doodles/Landing.svelte";
     import MarginNote from "$lib/doodles/MarginNote.svelte";
     import Highlight from "$lib/doodles/Highlight.svelte";
-    import { LATEST_POSTS } from "$lib/content/home";
+    import { onMount } from "svelte";
+    import { CANVAS_ROOM } from "$lib/content/board";
+    import { helpCommand, sectionCommands, type Command } from "$lib/agent/commands";
+    import { LATEST_POSTS, SECTIONS } from "$lib/content/home";
+    import { keys, provide } from "$lib/shortcuts.svelte";
     import type { PageData } from "./$types";
 
     let { data }: { data: PageData } = $props();
@@ -45,12 +49,15 @@
         return text ? [{ id, text }] : [];
     });
     // The sections as layers in the panel, each with how much it holds.
+    const counts = $derived({
+        work: data.selectedWork.length,
+        experience: data.experience.length,
+        projects: data.projects.length,
+        skills: data.skillSummary.total,
+        blog: data.blog.posts.length,
+    });
     const layers = $derived([
-        { id: "work", label: "Selected work", count: data.selectedWork.length },
-        { id: "experience", label: "Experience", count: data.experience.length },
-        { id: "projects", label: "Projects", count: data.projects.length },
-        { id: "skills", label: "Skills", count: data.skillSummary.total },
-        ...(data.blog.enabled ? [{ id: "blog", label: "Blog", count: data.blog.posts.length }] : []),
+        ...SECTIONS.filter((s) => s.id !== "blog" || data.blog.enabled).map((s) => ({ ...s, count: counts[s.id] })),
     ]);
 
     // What the search and the sidebar draw on.
@@ -67,6 +74,26 @@
     // The card under the pointer there.
     let over = $state<string | null>(null);
     const overCard = $derived(over ? preview(over, onPage) : null);
+    // From the keyboard: to a section, on the page or flying in from the canvas.
+    async function goTo(id: string) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (zoomedOut) await board?.flyTo(id);
+        else el.scrollIntoView();
+        // Tab carries on from there.
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+    }
+    let commands = $state.raw<Command[]>([]);
+    onMount(() => {
+        const canvas = () => board?.toggle();
+        commands = [
+            { id: "canvas", label: "Page or canvas view", words: "board zoom map", icon: "canvas", keys: "C", quiet: !matchMedia(CANVAS_ROOM).matches, run: canvas },
+            ...sectionCommands(layers, goTo),
+            helpCommand(() => (keys.help = true)),
+        ];
+        return provide({ search: data.site.features.agent ? () => agentCursor?.toggle() : undefined, canvas, section: goTo });
+    });
     // From the board, a section's link flies there.
     function onPanelClick(e: MouseEvent) {
         const id = (e.target as Element).closest?.('a[href^="#"]')?.getAttribute("href")?.slice(1);
@@ -411,6 +438,7 @@
     {#if data.site.features.agent}
         <AgentCursor
             bind:this={agentCursor}
+            {commands}
             content={agent}
             page={onPage}
             approach={(el) => (zoomedOut ? board?.flyToElement(el) : undefined)}

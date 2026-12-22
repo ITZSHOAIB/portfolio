@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowLeft, ArrowUpRight } from "@lucide/svelte";
+  import SearchButton from "$lib/components/SearchButton.svelte";
   import ThemeMenu from "$lib/components/ThemeMenu.svelte";
   import type { PageData } from "./$types";
 
@@ -49,6 +50,7 @@
         {data.site.name}
       </a>
       <div class="flex items-center gap-4">
+        {#if data.site.features.agent}<SearchButton />{/if}
         <ThemeMenu class="-mx-1.5" />
         <a
           class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-14 transition hover:text-ink-17"
