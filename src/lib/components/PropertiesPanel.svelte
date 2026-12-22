@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ArrowDownToLine, BookOpen, Eye, Mail, Sparkles } from "@lucide/svelte";
+    import { ArrowDownToLine, BookOpen, Eye, Globe, Mail, Sparkles } from "@lucide/svelte";
     import IconMark from "$lib/components/IconMark.svelte";
     import Inspector from "$lib/components/Inspector.svelte";
     import Layers from "$lib/components/Layers.svelte";
@@ -164,12 +164,16 @@
                     aria-label={`${link.label}: ${link.username}`}
                     title={`${link.label}: ${link.username}`}
                 >
-                    <IconMark
-                        icon={socialIcons[link.label]}
-                        label={link.label}
-                        fallback={link.label === "LinkedIn" ? "in" : undefined}
-                        class="size-4"
-                    />
+                    {#if link.label in socialIcons}
+                        <IconMark
+                            icon={socialIcons[link.label]}
+                            label={link.label}
+                            fallback={link.label === "LinkedIn" ? "in" : undefined}
+                            class="size-4"
+                        />
+                    {:else}
+                        <Globe class="size-4" />
+                    {/if}
                 </a>
             {/each}
         </div>

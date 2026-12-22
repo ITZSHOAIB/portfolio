@@ -45,6 +45,11 @@ export const profile: Profile = {
       href: "https://www.youtube.com/4techloverz",
     },
     {
+      label: "Tech site",
+      username: "4techloverz.com",
+      href: "https://4techloverz.com/",
+    },
+    {
       label: "Email",
       username: "sksohablocal@gmail.com",
       href: "mailto:sksohablocal@gmail.com",
