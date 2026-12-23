@@ -1,10 +1,11 @@
 # Post illustrations
 
-Diagrams and animations drawn as HTML pages, rendered to WebP for a post. How they look is in [DESIGN.md](DESIGN.md).
+Diagrams and animations drawn as HTML pages, rendered to WebP for a post. How figures look is in [DESIGN.md](DESIGN.md); how to design a post cover is in [COVERS.md](COVERS.md).
 
 ```
 content/illustrations/
   DESIGN.md          the pattern: our drawing layer around a believable UI layer
+  COVERS.md          how to design a post cover, from the idea to the files
   kit/tokens.css     both layers as CSS, drawn light
   kit/kit.js         the frame, corner marks, notes, arrows, and timeline helpers for animations (typing, eased moves, the pointer)
   kit/render.mjs     renders a folder of pages to content/public/images/blog/<folder>/
