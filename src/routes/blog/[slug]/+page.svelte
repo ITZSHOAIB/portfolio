@@ -124,7 +124,7 @@
       >
         {data.post.title}
       </h1>
-      <p class="mt-4 text-lg leading-8 text-ink-14">{data.post.description}</p>
+      <p class="mt-4 max-w-[38rem] text-lg leading-8 text-prose-quiet">{data.post.description}</p>
       <div class="mt-6"><PostActions title={data.post.title} markdownPath={`${path}.md`} markdownUrl={data.markdownUrl} /></div>
 
       <div class="mt-8 xl:hidden"><TableOfContents items={data.toc} variant="inline" /></div>

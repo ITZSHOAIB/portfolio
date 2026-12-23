@@ -130,9 +130,9 @@
 }
 .blog-page .prose-post .callout > * + * { margin-top: 0.5rem; }
 .blog-page .prose-post .callout-title {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--callout, var(--color-ink-13));
+  color: var(--callout, var(--color-prose-quiet));
 }
 .callout-warning { --callout: light-dark(#b45309, #fcd34d); }
 .callout-caution { --callout: light-dark(#dc2626, #f87171); }
@@ -179,6 +179,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  font-family: inherit;
   white-space: pre-wrap;
   font-size: 0.875rem;
 }
@@ -196,9 +197,9 @@
 .blog-page .prose-post .blog-figure figcaption,
 .blog-page .prose-post .media-figure figcaption {
   margin-top: 1rem;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
-  color: var(--color-ink-13);
+  color: var(--color-prose-quiet);
 }
 .blog-page .prose-post .blog-figure figcaption { padding-right: 2.75rem; }
 .blog-page .prose-post .blog-figure { position: relative; scroll-margin-top: 5rem; }
