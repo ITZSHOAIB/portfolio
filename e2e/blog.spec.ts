@@ -93,3 +93,21 @@ test("animated covers wait for the page, and reduced motion never downloads them
   await page.waitForTimeout(1000);
   expect(motion).toEqual([]);
 });
+
+test("posts read in Atkinson Hyperlegible, and other pages don't download it", async ({ page }) => {
+  const fonts: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "font") fonts.push(request.url());
+  });
+  await page.goto("/blog");
+  const post = page.locator("article a[href^='/blog/']").first();
+  test.skip(!(await post.count()), "no posts on this site");
+  expect(fonts).toEqual([]);
+
+  await page.goto((await post.getAttribute("href"))!);
+  await expect
+    .poll(() => page.evaluate(() => document.fonts.check('18px "Atkinson Hyperlegible Next Variable"')))
+    .toBe(true);
+  expect(fonts.some((url) => url.includes("atkinson"))).toBe(true);
+  await expect(page.locator(".prose-post > p").first()).toHaveCSS("font-family", /^"Atkinson Hyperlegible/);
+});

@@ -2,6 +2,8 @@
 
 .blog-page { background: var(--color-page); }
 .blog-page ::selection { background: color-mix(in srgb, var(--accent-ink) 28%, transparent); color: var(--color-ink-18); }
+/* Posts read in Atkinson Hyperlegible, drawn to keep letters apart. The site's own font shows until it loads. */
+.reading-font { font-family: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .blog-title { text-wrap: balance; letter-spacing: -0.02em; }
 .blog-page .prose-post p,
 .blog-page .prose-post li { text-wrap: pretty; }

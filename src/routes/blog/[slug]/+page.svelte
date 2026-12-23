@@ -2,6 +2,9 @@
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
   import { initCodeGroups } from "rehype-code-group/client";
   import "rehype-code-group/styles.css";
+  import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+  import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
+  import readingFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
   import AskSelection from "$lib/components/blog/AskSelection.svelte";
   import AuthorNote from "$lib/components/blog/AuthorNote.svelte";
   import BlogFigure from "$lib/components/blog/BlogFigure.svelte";
@@ -102,6 +105,7 @@
 />
 
 <svelte:head>
+  <link rel="preload" href={readingFont} as="font" type="font/woff2" crossorigin="anonymous" />
   <link rel="alternate" type="text/markdown" href={`${path}.md`} title="This post as markdown" />
 </svelte:head>
 
@@ -110,7 +114,7 @@
 <AskSelection root={article} post={{ title: data.post.title, url: data.url }} />
 
 <BlogShell width="max-w-5xl">
-  <div class="xl:grid xl:grid-cols-[minmax(0,48rem)_14rem] xl:gap-14">
+  <div class="reading-font xl:grid xl:grid-cols-[minmax(0,48rem)_14rem] xl:gap-14">
     <article class="blog-reveal min-w-0">
       <p class="text-sm text-ink-14">
         <time datetime={data.post.published}>{formatDate(data.post.published)}</time>
