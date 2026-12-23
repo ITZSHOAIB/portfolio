@@ -26,6 +26,8 @@
   --color-ink-16: light-dark(#27272a, #e8e5e2);
   --color-ink-17: light-dark(#09090b, #faf9f7);
   --color-ink-18: light-dark(#000000, #ffffff);
+  /* Text read in full but quieter than the body: a post's intro line, captions, quotes. */
+  --color-prose-quiet: light-dark(#52525b, #bdb8b3);
   --color-ok: light-dark(#059669, #34d399);
   --color-scrim: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.75));
 
@@ -125,21 +127,23 @@ img {
 
 .prose-post {
   color: var(--color-ink-15);
-  font-size: 1.0625rem;
-  line-height: 1.85;
+  font-size: 1.125rem;
+  line-height: 1.7;
 }
+/* About 74 characters a line. Only running text: images, code, tables and callouts keep the full column. */
+.prose-post > :is(p, ul, ol, blockquote, h2, h3) { max-width: 38rem; }
 .prose-post > * + * { margin-top: 1.25rem; }
-.prose-post h2 { margin-top: 2.5rem; font-size: 1.6rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--color-ink-17); }
-.prose-post h3 { margin-top: 2rem; font-size: 1.25rem; font-weight: 600; color: var(--color-ink-17); }
-.prose-post strong { font-weight: 650; color: var(--color-ink-17); }
+.prose-post h2 { margin-top: 3rem; font-size: 1.6rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--color-ink-16); }
+.prose-post h3 { margin-top: 2rem; font-size: 1.25rem; font-weight: 600; line-height: 1.35; color: var(--color-ink-16); }
+.prose-post strong { font-weight: 600; color: var(--color-ink-16); }
 .prose-post em { font-style: italic; color: var(--color-ink-16); }
-.prose-post a { color: var(--color-ink-17); text-decoration: underline; text-decoration-color: var(--color-ink-11); text-underline-offset: 4px; }
-.prose-post a:hover { text-decoration-color: var(--color-ink-14); }
+.prose-post a { color: var(--color-ink-16); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent-ink) 70%, transparent); text-underline-offset: 4px; }
+.prose-post a:hover { text-decoration-color: var(--accent-ink); }
 .prose-post ul, .prose-post ol { padding-left: 1.4rem; }
 .prose-post ul { list-style: disc; }
 .prose-post ol { list-style: decimal; }
-.prose-post li + li { margin-top: 0.4rem; }
-.prose-post blockquote { border-left: 2px solid var(--color-ink-10); padding-left: 1rem; color: var(--color-ink-14); }
+.prose-post li + li { margin-top: 0.6rem; }
+.prose-post blockquote { border-left: 2px solid var(--color-ink-10); padding-left: 1rem; color: var(--color-prose-quiet); }
 .prose-post code { border-radius: var(--radius-md); background: var(--color-control); border: 1px solid var(--color-ink-9); padding: 0.1rem 0.35rem; font-size: 0.9em; }
 .prose-post pre { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-ink-9); background: var(--color-surface); padding: 1rem; font-size: 0.9rem; line-height: 1.7; }
 .prose-post pre code { border: 0; background: transparent; padding: 0; }
