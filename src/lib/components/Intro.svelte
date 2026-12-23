@@ -166,7 +166,7 @@
         text-underline-offset: 5px;
     }
     .intro a:focus-visible {
-        border-radius: 0.2rem;
+        border-radius: var(--radius-sm);
         outline: 2px solid var(--accent-ink);
         outline-offset: 3px;
     }
@@ -192,7 +192,7 @@
         width: 9.5rem;
         height: 6.35rem;
         border: 1px solid var(--color-ink-10);
-        border-radius: 0.6rem;
+        border-radius: var(--radius-lg);
         object-fit: cover;
         object-position: top;
         background: var(--color-surface);
@@ -211,7 +211,7 @@
     .card {
         padding: 0.7rem 0.9rem 0.75rem;
         border: 1px solid var(--color-ink-10);
-        border-radius: 0.75rem;
+        border-radius: var(--radius-lg);
         background: var(--color-surface);
         box-shadow: 0 22px 44px -16px rgb(0 0 0 / 0.55);
         animation: slip 180ms ease-out backwards;

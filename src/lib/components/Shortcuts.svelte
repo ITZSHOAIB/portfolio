@@ -201,7 +201,7 @@
         height: 1.5rem;
         cursor: pointer;
         padding: 0 0.45rem;
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         background: var(--on);
         color: var(--t2);
         font-size: 0.75rem;
@@ -258,7 +258,7 @@
         place-items: center;
         padding: 0 0.4rem;
         border: 1px solid var(--edge);
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         background: var(--on);
         color: var(--t1);
         font-family: inherit;

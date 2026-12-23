@@ -22,7 +22,7 @@
         cursor: pointer;
         padding: 0 0.7rem;
         border: 1px solid var(--color-ink-9);
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         color: var(--color-ink-17);
         font-size: 0.875rem;
         font-weight: 550;

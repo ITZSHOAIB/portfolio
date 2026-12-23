@@ -47,7 +47,7 @@
                         class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="w-full overflow-hidden rounded-md border border-ink-9 bg-inset"
+                            class="w-full overflow-hidden rounded-lg border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${featuredProject.image.width} / ${featuredProject.image.height};`}
                         >
                             <img
@@ -141,7 +141,7 @@
                         class="flex items-center border-b border-ink-9 bg-inset p-2.5 sm:p-3 lg:border-r lg:border-b-0"
                     >
                         <div
-                            class="w-full overflow-hidden rounded-md border border-ink-9 bg-inset"
+                            class="w-full overflow-hidden rounded-lg border border-ink-9 bg-inset"
                             style={`aspect-ratio: ${project.image.width} / ${project.image.height};`}
                         >
                             <img

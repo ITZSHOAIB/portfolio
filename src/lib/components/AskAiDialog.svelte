@@ -341,7 +341,7 @@
     place-items: center;
     cursor: pointer;
     margin: 0.875rem -0.3125rem 0;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md);
     color: var(--t2);
   }
   .ask-back:hover {
@@ -374,7 +374,7 @@
     cursor: pointer;
     margin-top: 1rem;
     padding: 0 0.4rem;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md);
     background: var(--on);
     color: var(--t2);
     font-size: 0.75rem;
@@ -427,7 +427,7 @@
     gap: 0.35rem;
     cursor: pointer;
     padding: 0 0.6rem;
-    border-radius: 0.4rem;
+    border-radius: var(--radius-md);
   }
   .ask-in label:hover {
     color: var(--t1);
@@ -455,7 +455,7 @@
     gap: 0.75rem;
     cursor: pointer;
     padding: 0.4rem 0.65rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     text-align: left;
   }
   .ask-row:hover,
@@ -512,7 +512,7 @@
     cursor: pointer;
     list-style: none;
     padding: 0.4rem 0.65rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     font-size: 0.875rem;
   }
   summary::-webkit-details-marker {
@@ -561,7 +561,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.4rem 0.4rem 0.4rem 0.75rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     background: var(--on);
   }
   .ask-copy {
@@ -572,7 +572,7 @@
     gap: 0.4rem;
     cursor: pointer;
     padding: 0 0.7rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     color: var(--t2);
     font-size: 0.8125rem;
     font-weight: 500;

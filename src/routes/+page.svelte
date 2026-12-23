@@ -478,7 +478,7 @@
     .canvas :global(#experience summary),
     .canvas :global(#work .divide-y > article) {
         outline-offset: -4px;
-        border-radius: 0.6rem;
+        border-radius: var(--radius-lg);
     }
     .canvas :global(:is(a, article).rounded-lg:hover),
     .canvas :global(#work article:hover),

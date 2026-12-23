@@ -311,7 +311,7 @@
         place-items: center;
         cursor: pointer;
         padding: 0 0.4rem;
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         background: var(--on);
         color: var(--t2);
         font-size: 0.75rem;
@@ -359,7 +359,7 @@
         gap: 0.75rem;
         cursor: pointer;
         padding: 0.4rem 0.65rem;
-        border-radius: 0.5rem;
+        border-radius: var(--radius-lg);
         color: var(--t1);
         scroll-margin: 0.5rem 0;
     }
@@ -417,7 +417,7 @@
         flex: none;
         place-items: center;
         border: 1px solid var(--edge);
-        border-radius: 0.3rem;
+        border-radius: var(--radius-sm);
         color: var(--t2);
         font-family: inherit;
         font-size: 0.75rem;

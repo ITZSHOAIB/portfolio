@@ -600,7 +600,7 @@
         left: 0;
         cursor: pointer;
         touch-action: none;
-        border-radius: 0.5rem;
+        border-radius: var(--radius-lg);
         text-align: left;
         outline: 1.5px solid transparent;
         transition: outline-color 140ms;
@@ -633,7 +633,7 @@
         top: 0;
         left: 0;
         border: 1.5px solid var(--accent-ink);
-        border-radius: 0.3rem;
+        border-radius: var(--radius-sm);
         background: color-mix(in oklab, var(--accent) 8%, transparent);
         pointer-events: none;
     }
@@ -645,7 +645,7 @@
         overflow: hidden;
         padding: 0.15rem 0.45rem;
         border: 1px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         background: light-dark(#fff, #1b1b1d);
         color: var(--accent-ink);
         font-size: 0.75rem;
@@ -667,7 +667,7 @@
     .hud p {
         margin: 0;
         padding: 0.2rem 0.5rem;
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         background: color-mix(in oklab, var(--color-page) 82%, transparent);
         color: var(--color-ink-14);
         font-size: 0.75rem;
@@ -683,7 +683,7 @@
         gap: 0.125rem;
         padding: 0.25rem;
         border: 1px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
-        border-radius: 0.625rem;
+        border-radius: var(--radius-lg);
         background: light-dark(#fff, #1b1b1d);
         box-shadow:
             inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.06)),
@@ -698,7 +698,7 @@
         height: 2rem;
         cursor: pointer;
         place-items: center;
-        border-radius: 0.4rem;
+        border-radius: var(--radius-md);
     }
     .controls button:hover {
         background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));

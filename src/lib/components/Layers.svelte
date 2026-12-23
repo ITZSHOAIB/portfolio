@@ -109,7 +109,7 @@
         min-height: 1.75rem;
         padding: 0 0.3rem 0 0.6rem;
         margin: 0 -0.6rem;
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         font-size: 0.875rem;
         color: var(--color-ink-14);
         transition:
@@ -151,7 +151,7 @@
         cursor: pointer;
         align-items: center;
         gap: 0.35rem;
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         color: var(--color-ink-13);
         font-size: 0.75rem;
         white-space: nowrap;
