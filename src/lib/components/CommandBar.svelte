@@ -5,12 +5,15 @@
         BriefcaseBusiness,
         Box,
         Building2,
-        CornerDownLeft,
         FileText,
         Frame,
+        Gauge,
+        GitBranch,
         Hash,
         Keyboard,
+        Mail,
         Newspaper,
+        Rocket,
         Search,
         Sparkles,
         Wrench,
@@ -85,20 +88,34 @@
         section: Hash,
         canvas: Frame,
         keys: Keyboard,
+        shipped: Rocket,
+        scale: Gauge,
+        code: GitBranch,
+        contact: Mail,
+    };
+    // What a result is, in one word at the end of its row.
+    const TYPES: Record<Target["kind"], string> = {
+        work: "work",
+        role: "role",
+        highlight: "role",
+        project: "project",
+        skill: "skill",
+        group: "skill",
+        post: "blog",
     };
 
-    type Row = { id: string; label: string; icon: Component; hit?: Hit; meta?: string; keys?: string; away?: boolean; run: () => void };
-    /** A group without a label is just the results: the first one is the best. */
-    type Group = { label?: string; rows: Row[] };
+    type Row = { id: string; label: string; icon: Component; hit?: Hit; meta?: string; keys?: string; away?: boolean; does: string; run: () => void };
+    type Group = { label: string; rows: Row[] };
 
     const groups: Group[] = $derived.by(() => {
-        const asRow = (c: Command): Row => ({ id: c.id, label: c.label, icon: ICONS[c.icon ?? "ask"], meta: c.meta, keys: c.keys, run: c.run });
+        const asRow = (c: Command, does = "open"): Row => ({ id: c.id, label: c.label, icon: ICONS[c.icon ?? "ask"], meta: c.meta, keys: c.keys, does, run: c.run });
+        const asks = (from: Command[]) => ({ label: "Ask", rows: from.map((c) => asRow(c, "ask")) });
         if (!query) {
-            return [{ label: "Suggestions", rows: [...questions, ...actions].filter((c) => !c.quiet).map(asRow) }];
+            return [asks(questions), { label: "Actions", rows: actions.filter((c) => !c.quiet).map((c) => asRow(c)) }];
         }
         if (isPosting) {
             return onAsk
-                ? [{ label: "Looks like a job posting", rows: [{ id: "posting", label: "Compare it in Claude or ChatGPT", icon: ICONS.ai, run: () => onAsk(query) }] }]
+                ? [{ label: "Looks like a job posting", rows: [{ id: "posting", label: "Compare it in Claude or ChatGPT", icon: ICONS.ai, does: "ask", run: () => onAsk(query) }] }]
                 : [];
         }
         const { hits, missing } = found;
@@ -107,31 +124,39 @@
             label: hit.passage.title,
             icon: ICONS[hit.passage.target.kind],
             hit,
-            meta: hit.passage.section,
+            meta: TYPES[hit.passage.target.kind],
             away: hit.passage.target.kind === "post" && !hit.passage.target.onPage,
+            does: hit.passage.target.kind === "post" && !hit.passage.target.onPage ? "open" : "show",
             run: () => onHit(hits, i, { question: query, missing }),
         });
-        const commands = matching([...questions, ...actions.filter((a) => a.icon !== "ai")]).map(asRow);
+        const asked = matching(questions);
+        const places = matching(actions.filter((a) => a.icon === "section"));
+        const others = matching(actions.filter((a) => a.icon !== "section" && a.icon !== "ai"));
+        const commands = asked.length + places.length + others.length;
         // Always the last word: the same question, put to an assistant that can reason about it.
         const outside: Row[] = onAsk
-            ? [{ id: "outside", label: `Ask Claude or ChatGPT “${query.length > 36 ? `${query.slice(0, 35)}…` : query}”`, icon: ICONS.ai, run: () => onAsk(query) }]
+            ? [{ id: "outside", label: `Ask Claude or ChatGPT “${query.length > 36 ? `${query.slice(0, 35)}…` : query}”`, icon: ICONS.ai, does: "ask", run: () => onAsk(query) }]
             : [];
-        const out: Group[] = [{ rows: [...commands, ...hits.map(hitRow)] }];
-        if (!commands.length && !hits.length) {
-            out.push({ label: "Try instead", rows: questions.slice(0, 3).map(asRow) });
-        }
-        out.push({ label: hits.length || commands.length ? undefined : "Or", rows: outside });
+        const out: Group[] = [
+            asks(asked),
+            { label: "Go to", rows: places.map((c) => asRow(c, "go")) },
+            { label: "Actions", rows: others.map((c) => asRow(c)) },
+            { label: "Results", rows: hits.map(hitRow) },
+        ];
+        if (!commands && !hits.length) out.push({ ...asks(questions.slice(0, 3)), label: "Try instead" });
+        out.push({ label: "Elsewhere", rows: outside });
         return out.filter((g) => g.rows.length);
     });
     const rows = $derived(groups.flatMap((g) => g.rows));
     const current = $derived(rows[Math.min(active, rows.length - 1)]);
     const quote = (words: string[]) => words.slice(0, 3).map((w) => `“${w.slice(0, 24)}”`).join(" or ");
+    // A command that matches answers every word typed, so nothing is missing then.
     const note = $derived(
-        !query || isPosting
+        !query || isPosting || matching([...questions, ...actions]).length
             ? ""
             : found.missing.length
               ? `Nothing on ${where} mentions ${quote(found.missing)}.`
-              : !rows.some((r) => r.hit) && !matching([...questions, ...actions]).length
+              : !rows.some((r) => r.hit)
                 ? `I can't find that on ${where}.`
                 : "",
     );
@@ -232,9 +257,9 @@
 
         <!-- Focus stays in the field, which owns the keyboard; the rows only take the pointer. -->
         <div bind:this={list} class="bar-list" id="bar-list" role="listbox" aria-label="Results">
-            {#each groups as group, g (g)}
-                <div class="bar-section" role="group" aria-label={group.label ?? (g ? "Elsewhere" : "Results")}>
-                    {#if group.label}<p class="bar-group" aria-hidden="true">{group.label}</p>{/if}
+            {#each groups as group (group.label)}
+                <div class="bar-section" role="group" aria-label={group.label}>
+                    <p class="bar-group" aria-hidden="true">{group.label}</p>
                     {#each group.rows as row (row.id)}
                         {@const Icon = row.icon}
                         <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -260,13 +285,18 @@
                             </span>
                             {#if row.meta}<span class="bar-meta">{row.meta}</span>{/if}
                             {#if row.keys && keys.on}<kbd aria-hidden="true">{row.keys}</kbd>{/if}
-                            <span class="bar-go" aria-hidden="true">
-                                {#if row.away}<ArrowUpRight size={14} />{:else}<CornerDownLeft size={14} />{/if}
-                            </span>
+                            {#if row.away}<ArrowUpRight class="bar-away" size={14} aria-hidden="true" />{/if}
                         </div>
                     {/each}
                 </div>
             {/each}
+        </div>
+
+        <!-- For the eye: a combobox already tells a screen reader all of this. -->
+        <div class="bar-foot" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+            <span><kbd>↵</kbd> {current?.does ?? "open"}</span>
+            {#if found.hits.length}<span class="bar-count">{found.hits.length} {found.hits.length === 1 ? "result" : "results"}</span>{/if}
         </div>
 
         <p class="sr-only" aria-live="polite">{status}</p>
@@ -279,7 +309,7 @@
         flex: none;
         align-items: center;
         gap: 0.8rem;
-        padding: 0 0.8rem 0 1.15rem;
+        padding: 0 0.9rem 0 1.05rem;
         color: var(--t3);
     }
     .bar-field > :global(svg) {
@@ -289,13 +319,13 @@
     .bar-field input {
         min-width: 0;
         flex: 1;
-        height: 3.5rem;
+        height: 3.25rem;
         border: 0;
         outline: none;
         background: transparent;
         color: var(--t1);
         caret-color: var(--accent-ink);
-        font-size: 1.125rem;
+        font-size: 1.0625rem;
         font-weight: 400;
         letter-spacing: -0.005em;
     }
@@ -311,10 +341,11 @@
         place-items: center;
         cursor: pointer;
         padding: 0 0.4rem;
-        border-radius: var(--radius-md);
-        background: var(--on);
+        border: 1px solid var(--edge);
+        border-radius: var(--radius-sm);
         color: var(--t2);
-        font-size: 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
     }
     .bar-close:hover {
         color: var(--t1);
@@ -329,7 +360,7 @@
     .bar-note {
         flex: none;
         margin: 0;
-        padding: 0 1.15rem 0.85rem 3.05rem;
+        padding: 0 1.05rem 0.8rem 2.95rem;
         color: var(--t2);
         font-size: 0.8125rem;
     }
@@ -338,33 +369,36 @@
         flex: 1;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0.5rem;
+        padding: 0.35rem 0;
         border-top: 1px solid var(--line);
     }
     .bar-section + .bar-section {
-        margin-top: 0.4rem;
-        padding-top: 0.4rem;
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
         border-top: 1px solid var(--line);
     }
     .bar-group {
         margin: 0;
-        padding: 0.35rem 0.65rem 0.4rem;
-        color: var(--t2);
-        font-size: 0.75rem;
+        padding: 0.4rem 1.05rem 0.3rem;
+        color: var(--t3);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.4;
     }
+    /* Rows run edge to edge; an accent line at the edge marks the chosen one. */
     .bar-row {
         display: flex;
-        min-height: 2.75rem;
+        min-height: 2.25rem;
         align-items: center;
         gap: 0.75rem;
         cursor: pointer;
-        padding: 0.4rem 0.65rem;
-        border-radius: var(--radius-lg);
-        color: var(--t1);
+        padding: 0.35rem 1.05rem;
+        color: var(--t2);
         scroll-margin: 0.5rem 0;
     }
     .bar-row[aria-selected="true"] {
-        background: var(--on);
+        background: var(--pick);
+        box-shadow: inset 2px 0 0 var(--accent-ink);
         color: var(--t1);
     }
     .bar-icon {
@@ -375,7 +409,7 @@
         color: var(--t3);
     }
     .bar-row[aria-selected="true"] .bar-icon {
-        color: var(--t1);
+        color: var(--accent-ink);
     }
     .bar-words {
         display: grid;
@@ -390,6 +424,7 @@
         white-space: nowrap;
     }
     .bar-title {
+        color: var(--t1);
         font-size: 0.875rem;
         font-weight: 450;
         line-height: 1.4;
@@ -399,44 +434,64 @@
         font-size: 0.8125rem;
         line-height: 1.4;
     }
-    /* Quiet emphasis, as Spotlight does it: the matched words are simply brighter. */
+    /* Matches are underlined in the accent, like a search in a code editor. */
     .bar-text mark {
         background: none;
         color: var(--t1);
-        font-weight: 500;
+        text-decoration: underline 1px var(--accent-ink);
+        text-underline-offset: 3px;
     }
     .bar-meta {
         flex: none;
-        color: var(--t2);
-        font-size: 0.75rem;
+        color: var(--t3);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
     }
     kbd {
         display: grid;
-        min-width: 1.35rem;
-        height: 1.35rem;
+        min-width: 1.25rem;
+        height: 1.25rem;
         flex: none;
         place-items: center;
         border: 1px solid var(--edge);
         border-radius: var(--radius-sm);
         color: var(--t2);
-        font-family: inherit;
-        font-size: 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
         line-height: 1;
     }
-    .bar-go {
-        width: 0.875rem;
+    .bar-row :global(.bar-away) {
         flex: none;
-        color: var(--t2);
-        opacity: 0;
+        color: var(--t3);
     }
-    .bar-row[aria-selected="true"] .bar-go {
-        opacity: 1;
+    .bar-foot {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 1.1rem;
+        padding: 0.5rem 1.05rem;
+        border-top: 1px solid var(--line);
+        color: var(--t3);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+    }
+    .bar-foot span {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .bar-foot .bar-count {
+        margin-left: auto;
     }
     @media (hover: none) {
         kbd,
         .bar-close .keyed,
-        .bar-go {
+        .bar-foot {
             display: none;
+        }
+        /* Room for a thumb. */
+        .bar-row {
+            min-height: 2.75rem;
         }
         .bar-close :global(.touched) {
             display: block;
@@ -449,7 +504,7 @@
     /* Phones: at the very top, so the keyboard leaves room for results. */
     @media (max-width: 40rem), (max-height: 30rem) {
         .bar-note {
-            padding-left: 1.15rem;
+            padding-left: 1.05rem;
         }
     }
 </style>

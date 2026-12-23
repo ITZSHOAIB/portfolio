@@ -183,3 +183,17 @@ test("a post's header fits a small phone", async ({ page }) => {
   await expect(page.locator(".site-search")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("the search says what Enter will do, and never denies a place it found", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".agent.docked").waitFor({ state: "attached" });
+  await page.keyboard.press("ControlOrMeta+k");
+  const field = page.getByRole("combobox");
+  await expect(page.locator(".bar-foot")).toContainText("ask");
+  await field.fill("skills");
+  await expect(page.getByRole("group", { name: "Go to" }).getByRole("option")).toContainText("Skills");
+  await expect(page.locator(".bar-note")).toHaveCount(0);
+  await field.fill("typescript");
+  await expect(page.getByRole("group", { name: "Results" }).getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".bar-count")).toContainText("result");
+});

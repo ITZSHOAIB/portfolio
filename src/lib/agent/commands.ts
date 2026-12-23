@@ -9,7 +9,7 @@ export type Command = {
   /** Extra words that bring it up while typing. */
   words?: string;
   meta?: string;
-  icon?: "file" | "ai" | "section" | "canvas" | "keys";
+  icon?: "file" | "ai" | "section" | "canvas" | "keys" | NonNullable<AgentQuestion["icon"]>;
   /** The single key that does the same. */
   keys?: string;
   /** Only brought up by typing, not suggested. */
@@ -25,6 +25,7 @@ export const questionCommands = (content: AgentContent, name: string, run: (q: A
   content.questions.map((q, i) => ({
     id: `q${i}`,
     label: fill(q.ask, name),
+    icon: q.icon,
     words: "email" in q.show ? "contact email mail hire hiring reach message touch available copy" : "",
     run: () => run(q, i),
   }));
@@ -34,7 +35,7 @@ export const linkCommands = (name: string, onAskAi?: () => void): Command[] => [
     id: "resume",
     label: "Open the resume",
     words: "cv pdf download",
-    meta: "PDF",
+    meta: "pdf",
     icon: "file",
     run: () => window.open("/resume.pdf", "_blank", "noopener"),
   },
@@ -46,7 +47,7 @@ export const sectionCommands = (sections: { id: string; label: string }[], go: (
     id: `go-${id}`,
     label,
     words: id,
-    meta: "Section",
+    meta: "section",
     icon: "section",
     keys: String(i + 1),
     quiet: true,
