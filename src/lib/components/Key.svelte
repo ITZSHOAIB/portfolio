@@ -27,7 +27,7 @@
         place-items: center;
         padding: 0 0.2rem;
         border: 1px solid var(--color-ink-9);
-        border-radius: 0.25rem;
+        border-radius: var(--radius-sm);
         color: var(--color-ink-14);
         font-family: var(--font-sans, inherit);
         font-size: 0.6875rem;

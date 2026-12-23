@@ -119,22 +119,6 @@
   .blog-reveal .prose-post > * { animation: none; }
 }
 
-/* Thumbnail on the blog list card only. Full width above the text on phones,
-   a fixed column beside it from the sm breakpoint up. */
-.post-card-cover {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1200 / 630;
-  object-fit: cover;
-  border: 1px solid var(--color-ink-9);
-  border-radius: var(--radius-lg);
-  background: var(--color-inset);
-}
-@media (min-width: 640px) {
-  .post-card:not(.post-card--stacked) .post-card-cover { width: 100%; }
-  .post-card--stacked .post-card-cover { width: 100%; align-self: auto; }
-}
-
 /* Callouts: GitHub-style `> [!TIP]` alerts, a quiet panel with a small label.
    Only warnings colour their label, because there the colour carries meaning. */
 .blog-page .prose-post .callout {

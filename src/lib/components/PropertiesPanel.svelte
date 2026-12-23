@@ -230,7 +230,7 @@
         width: clamp(5rem, 25cqi, 6.5rem);
         flex: none;
         aspect-ratio: 1;
-        border-radius: 0.75rem;
+        border-radius: var(--radius-lg);
         object-fit: cover;
     }
     h1 {

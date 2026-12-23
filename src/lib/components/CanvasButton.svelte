@@ -34,7 +34,7 @@
         gap: 0.4rem;
         padding: 0 0.3rem 0 0.55rem;
         border: 1px solid var(--color-ink-9);
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         color: var(--color-ink-16);
         font-family: var(--font-sans, inherit);
         font-size: 0.75rem;

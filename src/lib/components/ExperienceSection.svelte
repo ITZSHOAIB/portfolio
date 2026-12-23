@@ -105,6 +105,6 @@
   .shipped summary:focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 </style>

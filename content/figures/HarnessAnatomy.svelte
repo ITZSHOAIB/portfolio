@@ -124,7 +124,7 @@
     display: grid;
     padding: 2.4rem 0.75rem 1rem;
     border: 1px solid var(--color-ink-8);
-    border-radius: 0.875rem;
+    border-radius: var(--radius-lg);
     background: var(--color-ink-1);
   }
   .anatomy-frame-label {
@@ -148,7 +148,7 @@
     align-items: center;
     gap: 0.35rem;
     border: 1px solid var(--color-ink-9);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     background: var(--color-ink-3);
     padding: 0.65rem 0.25rem;
     font-size: 0.8rem;

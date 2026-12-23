@@ -21,7 +21,7 @@
         align-items: center;
         justify-content: center;
         gap: 0.4rem;
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         color: var(--color-ink-14);
         transition: color 150ms;
     }

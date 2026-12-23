@@ -87,7 +87,7 @@
   }
   .layout-panel {
     border: 1px solid var(--color-ink-8);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-lg);
     background: var(--color-ink-1);
     padding: 0.9rem 0.9rem 0.75rem;
   }
@@ -109,7 +109,7 @@
   }
   .layout-file {
     margin: 0.1rem 0 0 0.9rem !important;
-    border-radius: 0.3rem;
+    border-radius: var(--radius-sm);
     padding: 0.05rem 0.4rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.72rem;

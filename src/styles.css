@@ -36,10 +36,16 @@
   --color-surface-hover: var(--color-ink-4);
   --color-control: var(--color-ink-5); /* chips, tags, badges, small buttons */
   --color-control-hover: var(--color-ink-7);
+}
 
-  /* Two radii: md for controls, lg for containers. */
+/* Four radii: sm for key hints and small marks, md for controls, lg for containers and images,
+   xl only for the search panel, which floats above the page. Pills and circles are the exception.
+   Static, so components' own styles can use them even when no utility class does. */
+@theme static {
+  --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
 }
 
 /* Desktop screens too short for the full sidebar, e.g. 1366x768 laptops. */
@@ -139,6 +145,17 @@ img {
 .prose-post pre code { border: 0; background: transparent; padding: 0; }
 .prose-post img { max-width: 100%; border-radius: var(--radius-lg); }
 .prose-post hr { border-color: var(--color-ink-9); }
+
+/* A post card's cover, on the home page and the blog. PostCard sets its column width. */
+.post-card-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border: 1px solid var(--color-ink-9);
+  border-radius: var(--radius-lg);
+  background: var(--color-inset);
+}
 
 /* "Ask AI" trigger: an accent light travels the border at an uneven pace (a quick lap,
    a slow drift, a near pause), so it reads as alive rather than mechanical. */
@@ -306,7 +323,7 @@ dialog.spot[open] {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--edge);
-  border-radius: 0.875rem;
+  border-radius: var(--radius-xl);
   background: var(--bg);
   box-shadow:
     inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.06)),

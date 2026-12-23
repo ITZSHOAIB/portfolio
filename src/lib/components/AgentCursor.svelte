@@ -835,7 +835,7 @@
         margin: 0.35rem 0 0;
         padding: 0.7rem 0.85rem;
         border: 1px solid var(--edge);
-        border-radius: 0.75rem;
+        border-radius: var(--radius-lg);
         text-align: left;
         background: var(--bg);
         color: var(--t1);
@@ -918,7 +918,7 @@
         height: 1.6rem;
         cursor: pointer;
         border: 0;
-        border-radius: 0.35rem;
+        border-radius: var(--radius-md);
         background: transparent;
         color: var(--t2);
         transition:
@@ -976,7 +976,7 @@
         cursor: pointer;
         height: 1.6rem;
         padding: 0 0.45rem;
-        border-radius: 0.35rem;
+        border-radius: var(--radius-md);
         color: var(--accent-ink);
         font-size: 0.75rem;
         font-weight: 600;
@@ -996,7 +996,7 @@
         top: 0;
         left: 0;
         border: 1px solid color-mix(in oklab, var(--accent-ink) 80%, transparent);
-        border-radius: 0.6rem;
+        border-radius: var(--radius-lg);
         background: color-mix(in oklab, var(--accent) 6%, transparent);
         box-shadow: 0 0 36px -10px color-mix(in oklab, var(--accent-glow) 45%, transparent);
         will-change: transform, width, height;
@@ -1010,7 +1010,7 @@
         overflow: hidden;
         padding: 0.1rem 0.45rem;
         border: 1px solid var(--edge);
-        border-radius: 0.375rem;
+        border-radius: var(--radius-md);
         background: var(--bg);
         color: var(--accent-ink);
         font-size: 0.75rem;
