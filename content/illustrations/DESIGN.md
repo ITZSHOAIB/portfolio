@@ -1,6 +1,6 @@
 # Illustration design pattern
 
-How the figures inside posts on sohab.dev look. Post covers use the colourful style in section 9, louder than the figures. The older dark covers are in `content/covers`.
+How the figures inside posts on sohab.dev look. Post covers are louder and have their own guide, [COVERS.md](COVERS.md). The older dark covers are in `content/covers`.
 
 ## 0. Two layers
 
@@ -106,47 +106,3 @@ Tokens are in `tokens.css` under "the UI". Classes start with `ui-` (the host, w
 - Keep example data plausible and small: three tasks, not twelve.
 
 Specimen: `content/illustrations/specimen/pattern.html`. Render it with `OUT_DIR=<somewhere> node content/illustrations/kit/render.mjs content/illustrations/specimen`, so it isn't published with the site.
-
-## 9. Covers: a design language, not a template
-
-Post covers are louder than the figures. A cover is what a reader sees before they click: on the homepage, in the blog list, and when it's shared. So it should be bright, bold and alive. The site around it stays calm (dark zinc, one accent), so a bright cover reads as deliberate.
-
-**Every cover is its own design.** There is no cover template and no shared cover kit. Each post gets a concept drawn from its own idea, with its own composition, its own stage and its own motion. Two covers side by side should look like siblings, never like the same layout with new words. Not the same structure either: if one cover is a central card with things around it, the next must not be. What they share is the language below.
-
-The first one is the MCP Apps cover (`mcp-apps/cover.html`): an example of the language, not a starting point to copy.
-
-### Start from the post's idea
-
-Before drawing, write the post's idea as one visual sentence, then draw that.
-
-- MCP Apps: "your product's pieces show up inside the chat" → product cards fly into an AI chat, one question at a time. (This first cover keeps its title column, subtitle and host chips; it predates the one-scene rule and the user chose to keep it.)
-- A post on subagents might be a manager handing a sealed task to a worker. A post on evals might be a wall of pass/fail cards with one turning red. Find the picture only this post could have.
-
-The concept decides the layout, and the cover is **one scene, not a layout**. Never split it into a text column and a picture column, or a text row and a picture row. The title lives inside the scene as part of the idea: typed into a composer, written as a tool call's argument, printed on a ticket, stamped on a box. Everything else on the cover acts the idea out around it.
-
-**Only the title.** No subtitle, no `sohab.dev / blog` mark, no tag chips. One animated idea and the title, nothing else.
-
-Example: "Your subagent is a tool call" (`your-subagent-is-a-tool-call/cover.html`). The title is the `task` argument of a big `delegate_researcher({ task: "…" })` card in the centre. While it runs, the subagent's whole loop (its task, searches, tickets, steps, `finish`) bursts out across the frame, then folds back into the card, and one result drops out below.
-
-### What every cover shares
-
-- **Warm, lit backgrounds**, never the site's dark zinc. Paper, sand, a soft pastel, or a bold flat colour, with a quiet texture (contour lines, a grid, grain or dots) chosen for the post.
-- **Bold, flat colour.** Saturated colours used as large flat shapes, a few per cover, and at least one dark ink for contrast. No gradients on surfaces, no glows, no neon.
-- **Big confident type.** Inter at 700–800, tight tracking, short lines. One emphasis device for the punch (a label, a highlight, a strike, a colour), different per cover.
-- **Real-looking things.** When the cover shows software, it looks like a believable product with plausible content (names, amounts, counts, buttons), never lorem ipsum and never a real company's product.
-- **Depth through tilt and shadow.** Objects sit at slight angles (2–18°) with soft drop shadows, so the cover feels physical rather than diagrammatic.
-- **Friendly shapes.** Generous radii and pills are fine on covers, unlike in the figures.
-- **Motion that tells the idea.** An animated cover loops in 5–10 seconds, and its motion *is* the concept (cards flying in, a switch flipping, a test going red then green). Ease everything; a small overshoot on landing. The still is the most alive frame, mid-action.
-
-### Files
-
-- `<post>/cover.html` renders with `kit/render.mjs` to `images/blog/<post>/cover.webp` (animated) and `cover.still.webp`. Set `still` in `window.FIGURE`.
-- Make the 1200x630 JPEG from the still: `ffmpeg -i cover.still.webp -vf scale=1200:630:flags=lanczos -q:v 3 content/public/images/blog/<slug>.jpg`.
-- In frontmatter, `cover:` is the JPEG (link previews, reduced motion, the video's poster) and `coverAnimated:` the WebP or MP4 (the cards play it). A cover may be still only.
-- Render at about 20 fps, quality 80, under 800 KB.
-- **Lots of motion goes to MP4.** When most of the frame moves (every row of a wall, a rail, a scroll), WebP pays for every changed pixel on every frame, and video doesn't (the software-factory cover with all four rows moving: 2.8 MB as WebP, 648 KB as MP4 at 24 fps). Set `video: true` (and optionally `crf`, default 26) in `window.FIGURE` to render `cover.mp4`. Start the loop on the still's state so playback begins without a jump from the poster.
-
-### Writing on a cover
-
-- The title is the post's title, or its claim in under 40 characters. It is the only sentence on the cover; any other words belong to the scene (a tool name, a ticket, a button).
-- Hold frames still between moves: constant drifting or bobbing bloats a WebP (3 MB versus 600 KB). If the idea needs constant motion, render MP4 instead (see Files).
