@@ -67,3 +67,29 @@ test("a post keeps its topics at the end", async ({ page }) => {
   const body = (await page.locator(".prose-post").boundingBox())!;
   expect((await tags.boundingBox())!.y).toBeGreaterThanOrEqual(body.y + body.height);
 });
+
+test("animated covers wait for the page, and reduced motion never downloads them", async ({ page }) => {
+  let loaded = false;
+  const early: string[] = [];
+  const motion: string[] = [];
+  page.on("load", () => (loaded = true));
+  page.on("request", (r) => {
+    if (!/\/cover\.(webp|mp4|webm)$/.test(r.url())) return;
+    motion.push(r.url());
+    if (!loaded) early.push(r.url());
+  });
+  await page.goto("/blog");
+  const covers = page.locator(".cover");
+  test.skip((await covers.count()) === 0, "no covers");
+  await page.waitForTimeout(1500);
+  test.skip(motion.length === 0, "no animated covers near the top");
+  expect(early).toEqual([]);
+  await expect(page.locator(".cover-motion.is-ready").first()).toBeVisible();
+
+  motion.length = 0;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await covers.last().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1000);
+  expect(motion).toEqual([]);
+});

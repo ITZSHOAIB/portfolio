@@ -18,6 +18,8 @@ The post decides the direction. Not the last cover, and not a house style.
 | Your subagent is a tool call | A subagent is one call that runs its own loop | A call card bursts into its subagents' work, then folds back into one result |
 | My Light Software Factory | Agents do the work, I decide twice | A moving wall of pull requests that stops for me at two kinds of tile |
 | Eval-driven development | "A single pass tells you very little." | The same shot five times: four bullseyes, and one miss that fails the case |
+| Package by feature | "In a layered tree they sit in five folders." In a feature tree, one | Matching files leave the layer folders and gather in one `checkout` folder, which carries the title |
+| Harness engineering | Each fix "tightens the harness a notch, and it doesn't slip back" | A climber slips, its harness catches it, and the hold that broke is replaced for good |
 | Intent routing isn't multi-agent | "It looks like a team. It isn't one." | An office cut open: agents sealed in separate rooms, one guess lights one of them |
 
 Use the post's own example too. The intent-routing cover's two notes, "Plan my move" and "Get me into Jira", are the message the post opens its argument with.
@@ -85,7 +87,7 @@ Show it before polishing the last details. A wrong direction is cheap to drop at
    ffmpeg -i cover.still.webp -vf scale=1200:630:flags=lanczos -q:v 3 content/public/images/blog/<slug>.jpg
    ```
 
-4. In the post, `cover:` is the JPEG (link previews, reduced motion, a video's poster) and `coverAnimated:` is the WebP or MP4. A cover may be still only.
+4. In the post, `cover:` is the JPEG (link previews) and `coverAnimated:` is the WebP or MP4. A cover may be still only. `coverCard:` is a 960px copy for the cards: `ffmpeg -i <slug>.jpg -vf scale=960:504:flags=lanczos -c:v libwebp -quality 78 cover.card.webp`. Cards show that first and fade the animation in once the page has loaded and the card is near the screen, so a heavy animation doesn't slow the page.
 5. Build, then look at the card on `/blog`. Restart `pnpm preview` after every new render: it remembers file sizes from when it started, so a changed image shows as broken.
 
 **Size.** About 20 fps at quality 80, under 800 KB. A simple scene is far smaller: intent routing is 148 KB. If most of the frame moves, set `video: true` (and optionally `crf`, default 26) to render `cover.mp4`: the software-factory wall was 2.8 MB as WebP and 648 KB as MP4. Start a video's loop on the still, so playback begins without a jump from the poster.

@@ -100,6 +100,7 @@ function checkPosts(root: string, cards: Card[], problems: Problem[]) {
     }
     if (data.cover) checkImage(root, file, "cover", data.cover, problems);
     if (data.coverAnimated) checkImage(root, file, "coverAnimated", data.coverAnimated, problems);
+    if (data.coverCard) checkImage(root, file, "coverCard", data.coverCard, problems);
     for (const project of parseList(data.projects)) {
       if (!cards.some((card) => card.name === project)) {
         problems.push({ file, field: "projects", message: `project "${project}" is not in content/github-projects.ts. Fix the name or add the card.` });

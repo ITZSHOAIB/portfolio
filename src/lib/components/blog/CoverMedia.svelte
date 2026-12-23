@@ -1,66 +1,86 @@
 <script lang="ts">
+  import { prefersReducedMotion } from "svelte/motion";
   import type { BlogPost } from "$lib/types/portfolio";
 
-  // A post's cover on a card. `coverAnimated` may be an animated image or an MP4/WebM
-  // video; `cover` is the still, used for reduced motion and as the video's poster.
+  // A post's cover on a card. The page loads a still, `coverCard` or the full `cover`. `coverAnimated`, an
+  // animated image or an MP4/WebM video, comes later: once the page has loaded and the card is
+  // near the screen, it fades in over the still. With reduced motion it is never downloaded.
   let {
     post,
     class: className = "",
     eager = false,
-  }: { post: Pick<BlogPost, "cover" | "coverAnimated">; class?: string; eager?: boolean } = $props();
+  }: { post: Pick<BlogPost, "cover" | "coverAnimated" | "coverCard">; class?: string; eager?: boolean } = $props();
 
   const isVideo = $derived(/\.(mp4|webm)$/i.test(post.coverAnimated ?? ""));
+  let near = $state(false);
+  // The animation that is ready to show, so a card given another post starts from its still.
+  let ready = $state<string>();
+  const motion = $derived(near && !prefersReducedMotion.current ? post.coverAnimated : undefined);
+  const motionClass = $derived(`cover-motion ${className} ${ready === motion ? "is-ready" : ""}`);
+
+  function whenNear(node: Element) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near = true;
+        observer.disconnect();
+      },
+      { rootMargin: "150px" },
+    );
+    const start = () => observer.observe(node);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      observer.disconnect();
+    };
+  }
 </script>
 
-{#if isVideo}
-  <video
-    class={`cover-motion ${className}`}
-    src={post.coverAnimated}
-    poster={post.cover}
-    width="1200"
-    height="630"
-    autoplay
-    muted
-    loop
-    playsinline
-    disablepictureinpicture
-    preload={eager ? "auto" : "metadata"}
-    aria-hidden="true"
-  ></video>
+<div class="cover" {@attach whenNear}>
   <img
-    class={`cover-still ${className}`}
-    src={post.cover}
+    class={className}
+    src={post.coverCard ?? post.cover}
     alt=""
     width="1200"
     height="630"
     loading={eager ? undefined : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
   />
-{:else}
-  <picture class="contents">
-    {#if post.coverAnimated}<source media="(prefers-reduced-motion: reduce)" srcset={post.cover} />{/if}
-    <img
-      class={className}
-      src={post.coverAnimated ?? post.cover}
-      alt=""
-      width="1200"
-      height="630"
-      loading={eager ? undefined : "lazy"}
-      fetchpriority={eager ? "high" : undefined}
-    />
-  </picture>
-{/if}
+  {#key motion}
+    {#if motion && isVideo}
+      <video
+        class={motionClass}
+        src={motion}
+        width="1200"
+        height="630"
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        aria-hidden="true"
+        onplaying={() => (ready = motion)}
+      ></video>
+    {:else if motion}
+      <img class={motionClass} src={motion} alt="" width="1200" height="630" onload={() => (ready = motion)} />
+    {/if}
+  {/key}
+</div>
 
 <style>
-  /* The video plays unless the reader prefers reduced motion; then the still shows. */
-  .cover-still {
-    display: none;
+  .cover {
+    position: relative;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .cover-motion {
-      display: none;
-    }
-    .cover-still {
-      display: block;
-    }
+  /* Clicks go through to the card's link. */
+  .cover-motion {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .cover-motion.is-ready {
+    opacity: 1;
   }
 </style>

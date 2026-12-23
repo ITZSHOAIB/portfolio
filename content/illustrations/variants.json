@@ -2,6 +2,9 @@
   "/images/blog/eval-driven-development/cover.webp": {
     "still": "/images/blog/eval-driven-development/cover.still.webp"
   },
+  "/images/blog/harness-engineering/cover.webp": {
+    "still": "/images/blog/harness-engineering/cover.still.webp"
+  },
   "/images/blog/intent-routing/cover.webp": {
     "still": "/images/blog/intent-routing/cover.still.webp"
   },
@@ -13,6 +16,9 @@
   },
   "/images/blog/mcp-apps/hero.webp": {
     "still": "/images/blog/mcp-apps/hero.still.webp"
+  },
+  "/images/blog/package-by-feature/cover.webp": {
+    "still": "/images/blog/package-by-feature/cover.still.webp"
   },
   "/images/blog/software-factory/cover.mp4": {
     "still": "/images/blog/software-factory/cover.still.webp"

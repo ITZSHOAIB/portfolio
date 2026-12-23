@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=block" />
+<style>
+  /* Cover for "Harness engineering: the part of an agent that isn't the model" (COVERS.md).
+     The model climbs, a hold breaks, the harness catches it. The broken hold is replaced by one
+     that stays, and the next climb goes past it: the ratchet.
+     Three reads: the title, the climber hanging in its harness, the hold that broke. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0b6a6c; }
+  svg { display: block; } text { font-family: "Inter", system-ui, sans-serif; font-weight: 800; }
+</style>
+<div id="fig"><svg id="s" width="1200" height="630" viewBox="0 0 1200 630"></svg></div>
+<script>window.READY = false;</script>
+<script type="module">
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const prog = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const back = (v) => { const c = 1.7; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  // yellow is the harness, and nothing else
+  const INK = "#08262a", CREAM = "#fff4e0", YELLOW = "#ffd02e", BODY = "#ff7b5c", LIMB = "#e65a3b", HOLD = "#3f9796";
+  const X = 905, S = 1.18; // the climber's size
+  const L = [[790, 420], [790, 262], [796, 104]], R = [[1022, 500], [1022, 342], [1016, 184]];
+  const BAD = R[2]; // the hold that breaks
+  const hold = ([x, y], fill, id = "") => `<g ${id && `id="${id}"`} transform="translate(${x} ${y})"><path d="M-40-4C-38-24-12-30 8-26S44-14 40 6 12 26-10 24-42 14-40-4Z" fill="${fill}"/></g>`;
+
+  document.getElementById("s").innerHTML = `
+    <g>${[...L, ...R.slice(0, 2), [800, 580], [1010, 26]].map((h) => hold(h, HOLD)).join("")}${[[150, 120], [398, 236], [596, 92]].map((h) => hold(h, "#1f7d7e")).join("")}</g>
+    ${hold(BAD, HOLD, "bad")}
+    <g id="stub" transform="translate(${BAD})"><path d="M40 6C36 24 12 26-10 24-30 19-39 8-40-4L-24 6-10-6 6 9 20-3Z" fill="${HOLD}"/></g>
+    ${hold(BAD, YELLOW, "good")}
+    <g font-size="112" letter-spacing="-5.2" fill="${CREAM}"><text x="56" y="462" fill="${YELLOW}">Harness</text><text x="56" y="566">engineering</text></g>
+    <path id="rope" fill="none" stroke="${YELLOW}" stroke-width="10" stroke-linecap="round"/>
+    <g id="limbs" fill="none" stroke="${LIMB}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><path id="ll"/><path id="lr"/><path id="al"/><path id="ar"/></g>
+    <g id="body">
+      <rect x="-66" y="-78" width="132" height="146" rx="46" fill="${BODY}"/>
+      <g id="eyes" fill="${INK}"><rect x="-29" y="-48" width="16" height="32" rx="8"/><rect x="13" y="-48" width="16" height="32" rx="8"/></g>
+      <g id="shock" fill="${INK}"><circle cx="-22" cy="-32" r="12"/><circle cx="22" cy="-32" r="12"/><ellipse cx="0" cy="-6" rx="8" ry="10"/></g>
+      <path id="joy" d="M-34-28q12-18 24 0M10-28q12-18 24 0" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-60 32C-84-30-60-96 0-128C60-96 84-30 60 32" fill="none" stroke="${YELLOW}" stroke-width="12" stroke-linecap="round"/>
+      <circle cy="-130" r="13" fill="#0b6a6c" stroke="${YELLOW}" stroke-width="9"/>
+      <path d="M-66 24Q0 42 66 24V44Q0 62-66 44Z" fill="${YELLOW}"/>
+      <path d="M-46 50Q-50 72-26 68M46 50Q50 72 26 68" fill="none" stroke="${YELLOW}" stroke-width="13"/>
+      <circle cy="32" r="15" fill="${BODY}" stroke="${YELLOW}" stroke-width="10"/>
+    </g>`;
+  const $ = (id) => document.getElementById(id);
+
+  // Each pose: when, how high the body is, and where the hands are (a hold, or relative to the body).
+  const SLIP = 1900, FIX = 4000, DOWN = 7000, D = 8800;
+  const rel = (x, y) => ({ x, y, rel: true }), at = ([x, y]) => ({ x, y });
+  const HANG = [rel(-128, 34), rel(122, 48)];
+  const poses = [
+    [0, 442, at(L[0]), at(R[1])], [400, 442, at(L[0]), at(R[1])],
+    [850, 370, at(L[1]), at(R[1])], [1050, 370, at(L[1]), at(R[1])],
+    [1500, 300, at(L[1]), at(BAD)], [SLIP, 300, at(L[1]), at(BAD)],
+    [SLIP + 300, 420, rel(-104, -120), rel(108, -124)], [SLIP + 900, 392, ...HANG], [FIX + 500, 392, ...HANG],
+    [FIX + 950, 372, at(L[1]), at(R[1])], [FIX + 1100, 372, at(L[1]), at(R[1])],
+    [FIX + 1550, 300, at(L[1]), at(BAD)], [FIX + 1700, 300, at(L[1]), at(BAD)],
+    [FIX + 2150, 214, at(L[2]), at(BAD)], [DOWN, 214, at(L[2]), at(BAD)],
+    [DOWN + 400, 260, rel(-96, -96), rel(96, -96)], [D - 500, 442, rel(-100, -60), rel(100, -60)], [D, 442, at(L[0]), at(R[1])],
+  ];
+  // the loop opens with the climber caught, so the card shows the point when it first loads
+  const START = 3200;
+  window.FIGURE = { width: 1200, height: 630, duration: D, fps: 20, quality: 80, outWidth: 1200, still: 300 };
+  await document.fonts.ready;
+
+  const limb = (x0, y0, x1, y1, bend) => { const mx = (x0 + x1) / 2 + bend, my = (y0 + y1) / 2 + Math.abs(bend) * 0.5; return `M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`; };
+  window.render = (t) => {
+    t = (((t + START) % D) + D) % D;
+    let i = poses.length - 2; while (poses[i][0] > t) i--;
+    const [ta, ya, la, ra] = poses[i], [tb, yb, lb, rb] = poses[i + 1];
+    const raw = prog(t, ta, tb - ta), falling = ta === SLIP, k = falling ? raw * raw : ease(raw);
+    const since = t - SLIP - 300, hanging = since > 0 && t < FIX + 500;
+    const settle = 1 - prog(since, 0, 1200); // a full stop, not an endless sway: still frames cost nothing
+    const swing = hanging ? Math.sin(since / 230) * 9 * settle * settle : 0;
+    const y = lerp(ya, yb, k) + (hanging ? Math.sin(since / 120) * 16 * settle ** 4 : 0), x = X + swing * 1.6;
+    const put = (h) => (h.rel ? [x + h.x, y + h.y] : [h.x, h.y]);
+    const hand = (a, b) => { const p = put(a), q = put(b); return [lerp(p[0], q[0], k), lerp(p[1], q[1], k)]; };
+    const hl = hand(la, lb), hr = hand(ra, rb);
+    const kick = Math.sin(t / 90) * (falling ? 12 : 0);
+    $("body").setAttribute("transform", `translate(${x} ${y}) rotate(${swing * 0.7}) scale(${S})`);
+    $("al").setAttribute("d", limb(x - 58, y - 4, hl[0], hl[1], -16)); $("ar").setAttribute("d", limb(x + 58, y - 4, hr[0], hr[1], 16));
+    const loose = t > SLIP && t < FIX + 700 || t > DOWN + 100;
+    $("ll").setAttribute("d", limb(x - 34, y + 66, x - (loose ? 38 : 66) + kick, y + 146, -18)); $("lr").setAttribute("d", limb(x + 34, y + 66, x + (loose ? 44 : 60) + kick, y + (loose ? 136 : 150), 18));
+    $("rope").setAttribute("d", `M${X} -20L${x} ${y - 146 * S}`);
+    // hanging, it looks up at the hold that broke
+    const look = ease(prog(t, SLIP + 1000, 250)) * (1 - ease(prog(t, FIX + 500, 300)));
+    $("eyes").setAttribute("transform", `translate(${look * 12} ${look * -12})`);
+    const shock = t > SLIP - 60 && t < SLIP + 1000, joy = (t > FIX + 1900 && t < DOWN + 900);
+    $("eyes").style.display = shock || joy ? "none" : ""; $("shock").style.display = shock ? "" : "none"; $("joy").style.display = joy ? "" : "none";
+    // the hold gives way, falls, and a better one goes in for good
+    const f = Math.max(0, t - SLIP) / 1000, gone = t > SLIP + 900, reset = ease(prog(t, D - 420, 380));
+    $("bad").setAttribute("transform", gone ? `translate(${BAD[0]} ${BAD[1]}) scale(${reset})` : `translate(${BAD[0] + f * 90} ${BAD[1] + 1100 * f * f}) rotate(${f * 160})`);
+    $("stub").style.display = t > SLIP && t < FIX + 120 ? "" : "none";
+    const g = prog(t, FIX, 380);
+    $("good").setAttribute("transform", `translate(${BAD[0]} ${BAD[1]}) rotate(${(1 - g) * -90}) scale(${g > 0 ? back(g) * (1 - reset) : 0})`);
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>

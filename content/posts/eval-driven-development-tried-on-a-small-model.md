@@ -4,6 +4,7 @@ description: Eval-driven development on a small LLM. Spec and cases before the p
 published: 2026-11-18
 cover: /images/blog/eval-driven-development.jpg
 coverAnimated: /images/blog/eval-driven-development/cover.webp
+coverCard: /images/blog/eval-driven-development/cover.card.webp
 tags: [evals, llm, testing, ai-agents]
 projects: [Plico]
 ---
