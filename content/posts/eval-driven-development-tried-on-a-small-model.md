@@ -3,6 +3,7 @@ title: Eval-driven development, tried on a small model
 description: Eval-driven development on a small LLM. Spec and cases before the prompt, five trials per case, one change per version, then the same eval in Plico.
 published: 2026-11-18
 cover: /images/blog/eval-driven-development.jpg
+coverAnimated: /images/blog/eval-driven-development/cover.webp
 tags: [evals, llm, testing, ai-agents]
 projects: [Plico]
 ---

@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=block" />
+<style>
+  /* Cover for "Eval-driven development, tried on a small model" (COVERS.md).
+     "A single pass tells you very little." The same shot, five times: four bullseyes, one miss.
+     A case only passes if all five do, so 4 out of 5 is a fail.
+     Three reads: the title, the bullseyes, the one that missed. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #ffb9cf; }
+  svg { display: block; } text { font-family: "Inter", system-ui, sans-serif; font-weight: 800; }
+</style>
+<div id="fig"><svg id="s" width="1200" height="630" viewBox="0 0 1200 630"></svg></div>
+<script>window.READY = false;</script>
+<script type="module">
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const prog = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const back = (v) => { const c = 1.7; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  const INK = "#32113f", CREAM = "#fff4e4", RED = "#f5402c", RING = "#7a4bf0";
+  const CX = 958, CY = 330;
+  // where each shot lands and the angle it came in at; the last one hits the wall and drops
+  const shots = [[990, 318, 6], [952, 380, -24], [964, 286, 22], [984, 350, -8], [650, 400, 18]];
+  const arrow = (i) => `<g id="a${i}"><g class="w"><path d="M-4 0H-172" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M-122 0L-146-20H-192L-174 0L-192 20H-146z" fill="${i === 4 ? RED : "#ffc531"}"/><path d="M-170 0H-122" stroke="${INK}" stroke-width="6"/>${i === 4 ? `<path d="M8 0L-24-15V15z" fill="${INK}"/>` : ""}</g></g>`;
+  const mark = (i) => `<g id="m${i}"><circle r="33" fill="${i === 4 ? RED : INK}"/><path d="${i === 4 ? "M-11-11L11 11M11-11L-11 11" : "M-13 1l9 9L14-10"}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const MX = (i) => 96 + i * 82, MY = 540;
+
+  document.getElementById("s").innerHTML = `
+    <g id="target"><circle cx="${CX + 14}" cy="${CY + 14}" r="288" fill="#e88fab"/><circle cx="${CX}" cy="${CY}" r="288" fill="${CREAM}"/><circle cx="${CX}" cy="${CY}" r="216" fill="${RING}"/><circle cx="${CX}" cy="${CY}" r="146" fill="${CREAM}"/><circle cx="${CX}" cy="${CY}" r="80" fill="${RING}"/></g>
+    <g fill="${INK}" font-size="102" letter-spacing="-4.8"><text x="58" y="124">Eval-driven</text><text x="58" y="222">development</text></g>
+    ${shots.map((_, i) => `<circle cx="${MX(i)}" cy="${MY}" r="30" fill="none" stroke="${INK}" stroke-opacity=".28" stroke-width="6"/>`).join("")}
+    ${shots.map((_, i) => arrow(i)).join("")}${shots.map((_, i) => mark(i)).join("")}`;
+  const $ = (id) => document.getElementById(id);
+
+  const D = 7400, AT = [500, 1250, 1950, 2600, 3700], FLY = 240, RESET = D - 550;
+  // the loop opens on the finished scene, so the card is never empty when it first loads
+  const START = 5300;
+  window.FIGURE = { width: 1200, height: 630, duration: D, fps: 20, quality: 80, outWidth: 1200, still: 300 };
+  await document.fonts.ready;
+
+  window.render = (t) => {
+    t = (((t + START) % D) + D) % D;
+    const gone = ease(prog(t, RESET, 380));
+    shots.forEach(([x, y, r], i) => {
+      const a = AT[i], k = prog(t, a, FLY), hit = a + FLY, rad = (r * Math.PI) / 180;
+      const d = (1 - k) * 1250 + gone * 1500; // back along the way it came
+      const wob = Math.sin((t - hit) / 28) * 5 * (1 - prog(t, hit, 380)) * (t > hit ? 1 : 0);
+      const f = i === 4 ? prog(t, hit + 260, 420) : 0, drop = f * f; // the miss loses its grip and falls
+      $(`a${i}`).setAttribute("transform", `translate(${x - Math.cos(rad) * d + drop * 30} ${y - Math.sin(rad) * d + drop * 186}) rotate(${lerp(r + wob, 4, drop)})`);
+      $(`a${i}`).style.opacity = t < a ? 0 : 1;
+      const m = prog(t, hit + (i === 4 ? 420 : 60), 320);
+      $(`m${i}`).setAttribute("transform", `translate(${MX(i)} ${MY}) scale(${m > 0 ? back(m) * (1 - gone) : 0})`);
+    });
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>

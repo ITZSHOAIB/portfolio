@@ -17,6 +17,7 @@ The post decides the direction. Not the last cover, and not a house style.
 | MCP Apps are the future of SaaS | Your product's pieces show up inside the chat | Product cards fly into an AI chat, one question at a time |
 | Your subagent is a tool call | A subagent is one call that runs its own loop | A call card bursts into its subagents' work, then folds back into one result |
 | My Light Software Factory | Agents do the work, I decide twice | A moving wall of pull requests that stops for me at two kinds of tile |
+| Eval-driven development | "A single pass tells you very little." | The same shot five times: four bullseyes, and one miss that fails the case |
 | Intent routing isn't multi-agent | "It looks like a team. It isn't one." | An office cut open: agents sealed in separate rooms, one guess lights one of them |
 
 Use the post's own example too. The intent-routing cover's two notes, "Plan my move" and "Get me into Jira", are the message the post opens its argument with.
@@ -55,6 +56,7 @@ Draw the idea, then take things away. The first version is nearly always too bus
 
 - The motion is the idea acted out: set-up, the moment, the result, a beat to read it, a clean reset. 5–10 seconds.
 - Keep the title still and readable for the whole loop.
+- Open the loop on a full frame, not an empty stage. The first frame is what a visitor sees when the card loads.
 - Don't show the ending early. A label such as "never called" can't be there before the call was skipped.
 - Ease every move, and hold still between moves. Constant drift is distracting and makes a WebP huge.
 - The still must tell the whole story by itself. It's also the link preview.
