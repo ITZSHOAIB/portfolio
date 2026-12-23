@@ -92,6 +92,8 @@ export type BlogPost = {
   cover?: string;
   /** Animated version of the cover for the cards; `cover` is still used for link previews and reduced motion. */
   coverAnimated?: string;
+  /** Smaller copy of the cover, about 960px wide, which the cards load instead of it. */
+  coverCard?: string;
   /** Former slugs. /blog/<alias> redirects permanently to the post (see /_redirects). */
   aliases: string[];
   readingMinutes: number;

@@ -13,6 +13,7 @@ import { parseFrontmatter, parseTags } from "$lib/content/frontmatter";
 //   cover: /images/blog/x.svg (optional, thumbnail under content/public/ for the blog list card)
 //   coverAnimated: /images/blog/x.webp or .mp4 (optional, an animated cover the cards play; `cover` stays the
 //                  still, for link previews and readers who prefer reduced motion)
+//   coverCard: /images/blog/x.card.webp (optional, a 960px copy of `cover` the cards load, so the page is quick)
 //   aliases: [old-slug]      (optional, former slugs; they redirect to this post)
 //   draft: true              (optional, hides the post everywhere)
 //   ---
@@ -53,6 +54,7 @@ const entries: BlogEntry[] = Object.entries(files).flatMap(([path, raw]) => {
       projects: parseTags(data.projects),
       cover: data.cover || undefined,
       coverAnimated: data.coverAnimated || undefined,
+      coverCard: data.coverCard || undefined,
       aliases: parseTags(data.aliases),
       readingMinutes: Math.max(
         1,

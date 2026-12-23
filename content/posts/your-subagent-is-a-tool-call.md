@@ -6,6 +6,7 @@ tags: [ai-agents, multi-agent]
 projects: [Plico]
 cover: /images/blog/your-subagent-is-a-tool-call.jpg
 coverAnimated: /images/blog/your-subagent-is-a-tool-call/cover.webp
+coverCard: /images/blog/your-subagent-is-a-tool-call/cover.card.webp
 ---
 
 [Intent routing isn't a multi-agent architecture](/blog/intent-routing-isnt-multi-agent) ended with a main agent in a loop, calling specialists as tools. The next question is always the same: how do you build that?

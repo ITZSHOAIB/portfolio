@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=block" />
+<style>
+  /* Cover for "Package by feature, when an agent writes the code" (COVERS.md).
+     The same files, first spread over a folder per layer, then together in one feature folder.
+     Three reads: the title on the folder, the blue files standing in it, the layers they left. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #ff8a3c; }
+  svg { display: block; } text { font-family: "Inter", system-ui, sans-serif; font-weight: 800; }
+</style>
+<div id="fig"><svg id="s" width="1200" height="630" viewBox="0 0 1200 630"></svg></div>
+<script>window.READY = false;</script>
+<script type="module">
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const prog = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  const INK = "#2a1206", CREAM = "#fff1dc", BACK = "#f0d3a8", BLUE = "#1d45f0", LAYER = "#e8691a", LBACK = "#c9540e", PALE = "#ffb27c";
+  const layers = ["controllers", "services", "data", "tests"];
+  const LX = (i) => 60 + i * 280, LW = 240, LY = 118; // the layer folders' fronts
+  const home = (i) => [LX(i) + [92, 28, 78, 44][i], 66, [3, -3, 2, -2][i]]; // where each file stands in its layer
+  const feature = (i) => [346 + i * 192, [272, 258, 278, 264][i], [-3, 2, -1.5, 3][i]]; // and in the feature
+
+  const file = (fill, line) => `<path d="M0 10a10 10 0 0 1 10-10h84l36 36v110h-130z" fill="${fill}"/><path d="M94 0l36 36h-26a10 10 0 0 1-10-10z" fill="${line}"/><path d="M22 34h48M22 58h84" stroke="${line}" stroke-width="9" stroke-linecap="round"/>`;
+  const blue = file(BLUE, "#a9bcff");
+  document.getElementById("s").innerHTML = `
+    ${layers.map((_, i) => `<path d="M${LX(i)} 98a12 12 0 0 1 12-12h70l18 18h${LW - 112}a12 12 0 0 1 12 12v100h-${LW}z" fill="${LBACK}"/><g transform="translate(${LX(i) + [18, 98, 14, 96][i]} 84) rotate(${[-3, 3, -2, 4][i]})">${file(PALE, "#f0935a")}</g>`).join("")}
+    ${layers.map((_, i) => `<g id="a${i}">${blue}</g>`).join("")}
+    ${layers.map((l, i) => `<rect x="${LX(i)}" y="${LY + 14}" width="${LW}" height="112" rx="12" fill="${LAYER}"/><text x="${LX(i) + 22}" y="${LY + 80}" font-size="30" letter-spacing="-.6" fill="${INK}">${l}</text>`).join("")}
+    <path d="M60 318a16 16 0 0 1 16-16h178a16 16 0 0 1 14 8l18 32h838a16 16 0 0 1 16 16v300H60z" fill="${BACK}"/>
+    <text x="84" y="352" font-size="36" letter-spacing="-.8" fill="${INK}">checkout</text>
+    ${layers.map((_, i) => `<g id="b${i}">${blue}</g>`).join("")}
+    <rect x="44" y="386" width="1112" height="300" rx="18" fill="${CREAM}"/>
+    <text x="88" y="552" font-size="112" letter-spacing="-5.4" fill="${INK}">Package by <tspan fill="${BLUE}">feature</tspan></text>`;
+  const $ = (id) => document.getElementById(id);
+
+  const D = 7600, GO = 1100, GAP = 330, FLY = 760, RESET = 6500;
+  // the loop opens on the finished folder, so the card is never empty when it first loads
+  const START = 3400;
+  window.FIGURE = { width: 1200, height: 630, duration: D, fps: 20, quality: 80, outWidth: 1200, still: 300 };
+  await document.fonts.ready;
+
+  window.render = (t) => {
+    t = (((t + START) % D) + D) % D;
+    layers.forEach((_, i) => {
+      const [x0, y0, r0] = home(i), [x1, y1, r1] = feature(i);
+      const k = ease(prog(t, GO + i * GAP, FLY)) * (1 - ease(prog(t, RESET + i * 60, 640)));
+      const up = clamp(k / 0.28), down = clamp((k - 0.28) / 0.72), apex = -58;
+      const y = k < 0.28 ? lerp(y0, apex, up) : lerp(apex, y1, down);
+      const at = `translate(${lerp(x0, x1, down)} ${y}) rotate(${lerp(r0, r1, down) + Math.sin(Math.PI * down) * 9})`;
+      const out = k >= 0.28;
+      $(`a${i}`).setAttribute("transform", at); $(`b${i}`).setAttribute("transform", at);
+      $(`a${i}`).style.display = out ? "none" : ""; $(`b${i}`).style.display = out ? "" : "none";
+    });
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>

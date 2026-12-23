@@ -6,6 +6,7 @@ tags: [ai-agents, software-development, code-review, agent-skills]
 projects: [Dev Skills, Plico]
 cover: /images/blog/light-ai-software-factory-human-in-the-loop.jpg
 coverAnimated: /images/blog/software-factory/cover.mp4
+coverCard: /images/blog/software-factory/cover.card.webp
 ---
 Where does a human actually need to be in AI-driven software development?
 
