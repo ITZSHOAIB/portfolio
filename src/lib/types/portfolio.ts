@@ -109,6 +109,8 @@ export type SkillSummary = {
 export type AgentQuestion = {
   /** A suggested question in the command bar. */
   ask: string;
+  /** The small picture beside it. */
+  icon?: "shipped" | "scale" | "code" | "contact";
   /** What it points at: a selected-work card or a project card (by its name, or part of
    * it), or your email link, which it also copies. */
   show:
