@@ -1,0 +1,116 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=block" />
+<style>
+  /* Cover for "Intent routing isn't a multi-agent architecture" (DESIGN.md, section 9).
+     "It looks like a team. It isn't one." An office cut open: the router upstairs, every agent
+     sealed in its own room with no doors. A message asks for two things. The router's one guess
+     lights one room; that half is answered, and the other half stays on the desk. Kept bare on
+     purpose: the title, the one lit room and the forgotten note are all a reader should see. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #fig { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #12143a; }
+  svg { display: block; } text { font-family: "Inter", system-ui, sans-serif; }
+</style>
+<div id="fig"><svg id="s" width="1200" height="630" viewBox="0 0 1200 630"></svg></div>
+<script>window.READY = false;</script>
+<script type="module">
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const prog = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const fall = (v) => v * v;
+  const back = (v) => { const c = 1.6; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], k))).join(",")})`; };
+
+  // each colour has a lights-off and a lights-on value; a room blends between them
+  const PAL = { wall: ["#2a3192", "#ffc93c"], floor: ["#1e2369", "#e2951a"], furn: ["#3d47b4", "#ffffff"], bot: ["#5a66dc", "#ff6242"], bot2: ["#4a55c6", "#e04a2c"], face: ["#1a1e5c", "#1b1230"], eye: ["#8b95f5", "#ffffff"], sign: ["#1e2369", "#1b1230"], signt: ["#9aa3ff", "#ffffff"] };
+  const v = (n) => `var(--${n})`;
+
+  const W = 364, WALL = 20, L = 34, TOP = 344, BOT = 602, MID = W / 2;
+  // only the two rooms the message needed are named
+  const rooms = ["ONBOARDING", "ACCESS", ""];
+  const rx = (i) => L + i * (W + WALL);
+
+  const bot = (x, y, extra = "") => `<g transform="translate(${x} ${y})">
+    <rect x="-3" y="-84" width="6" height="16" fill="${v("bot2")}"/><circle cy="-88" r="7" fill="${v("bot")}"/>
+    <path d="M-44 62V34a30 30 0 0 1 30-30h28a30 30 0 0 1 30 30v28z" fill="${v("bot2")}"/>
+    <g class="head"><rect x="-46" y="-70" width="92" height="74" rx="26" fill="${v("bot")}"/>
+      <rect x="-34" y="-54" width="68" height="40" rx="17" fill="${v("face")}"/>
+      <g class="open"><circle cx="-14" cy="-34" r="7" fill="${v("eye")}"/><circle cx="14" cy="-34" r="7" fill="${v("eye")}"/></g>
+      <g class="shut" fill="none" stroke="${v("eye")}" stroke-width="4" stroke-linecap="round"><path d="M-21-33q7 6 14 0M7-33q7 6 14 0"/></g></g>${extra}</g>`;
+
+  const POSE = ["", "rotate(-7)", "translate(6 12) rotate(11)"];
+  const room = (name, i) => `<g id="r${i}" transform="translate(${rx(i)} ${TOP})">
+    <rect width="${W}" height="${BOT - TOP}" rx="6" fill="${v("wall")}"/>
+    <path d="M0 216H${W}V252a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z" fill="${v("floor")}"/>
+    <clipPath id="k${i}"><rect width="${W}" height="192"/></clipPath><g clip-path="url(#k${i})"><g transform="translate(${MID} 146) scale(1.2)"><g transform="${POSE[i]}">${bot(0, 0)}</g></g></g>
+    <rect x="${MID - 134}" y="186" width="268" height="14" rx="5" fill="${v("furn")}"/><path d="M${MID - 120} 200h240v58h-240z" fill="${v("sign")}"/>
+    <text x="${MID}" y="237" text-anchor="middle" font-size="22" font-weight="800" letter-spacing="1.8" fill="${v("signt")}">${name}</text>
+  </g>`;
+
+  // one thin line under the router's floor; it only lights up behind the ask that travels it
+  const PY = 328, IN = 1106, OUT = L + 60;
+  const LINE = `M${IN} 312V${PY}H${OUT}V${TOP + 26}`;
+  const pipe = `<path d="${LINE}" fill="none" stroke="#ffc93c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" id="line"/>`;
+
+  const note = (id, w, fill, txt) => `<g id="${id}"><rect x="${-w / 2}" y="-22" width="${w}" height="44" rx="10" fill="${fill}"/><text y="7.5" text-anchor="middle" font-size="20" font-weight="800" letter-spacing="-.4" fill="#1b1230">${txt}</text></g>`;
+
+  document.getElementById("s").innerHTML = `
+    <g id="up"><rect x="${L}" y="28" width="1132" height="284" rx="6" fill="${v("wall")}"/>
+      <rect x="${L}" y="284" width="1132" height="28" fill="${v("floor")}"/>
+      <g font-weight="800" fill="#1b1230" letter-spacing="-4.6"><text x="72" y="146" font-size="98">Intent routing</text><text x="72" y="244" font-size="98"><tspan fill="#d2321a">isn't</tspan> multi-agent</text></g>
+      <g id="router"><g transform="translate(1000 168) scale(1.12)">${bot(0, 0)}</g></g>
+      <rect x="846" y="222" width="308" height="16" rx="6" fill="#fff"/><path d="M860 238h280v74H860z" fill="#1b1230"/>
+      <text x="1000" y="284" text-anchor="middle" font-size="26" font-weight="800" letter-spacing="3" fill="#ffc93c">ROUTER</text>
+    </g>
+    ${rooms.map(room).join("")}
+    ${pipe}
+    ${note("n2", 176, "#5fe3bd", "Get me into Jira")}
+    ${note("n1", 150, "#ffffff", "Plan my move")}
+    <g id="reply"><circle r="29" fill="#fff"/><path d="M-12 1l8.500 8.500L13-9" fill="none" stroke="#0e8a4c" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+
+  const $ = (id) => document.getElementById(id);
+  const paint = (el, k) => { for (const n in PAL) el.style.setProperty(`--${n}`, mix(PAL[n][0], PAL[n][1], k)); };
+  const eyes = (el, open) => { el.querySelector(".open").style.display = open ? "" : "none"; el.querySelector(".shut").style.display = open ? "none" : ""; };
+  paint($("up"), 1);
+  // the router is navy, so coral belongs only to the agent that got the job
+  $("router").style.setProperty("--bot", "#3a45b8");
+  $("router").style.setProperty("--bot2", "#2a3192");
+
+  const D = 7600;
+  const T = { n1: 300, n2: 650, spin: 1400, land: 2700, send: 2900, arrive: 3900, reply: 4400, reset: D - 600 };
+  window.FIGURE = { width: 1200, height: 630, duration: D, fps: 20, quality: 80, outWidth: 1200, still: 5600 };
+  await document.fonts.ready;
+  const LEN = $("line").getTotalLength();
+  // the guess: lights flick from room to room, then stop on one
+  const SPIN = [[1400, 2], [1600, 1], [1800, 0], [2020, 2], [2260, 1], [2700, 0]];
+  const at = (el, x, y, r = 0, s = 1, o = 1) => { el.setAttribute("transform", `translate(${x} ${y}) rotate(${r}) scale(${s})`); el.style.opacity = o; };
+
+  window.render = (t) => {
+    t = ((t % D) + D) % D;
+    const gone = ease(prog(t, T.reset, 400));
+    const cur = t < T.spin ? -1 : SPIN.filter(([a]) => t >= a).at(-1)[1];
+    rooms.forEach((_, i) => {
+      const lit = i === cur ? (i === 0 && t >= T.land ? 1 - gone : 0.9) : 0;
+      paint($(`r${i}`), lit);
+      eyes($(`r${i}`), i === 0 && t >= T.land && t < T.reset);
+    });
+    eyes($("router"), t > T.n1 && t < T.arrive + 300);
+    // two asks land on the router's desk
+    const k1 = prog(t, T.n1, 380), k2 = prog(t, T.n2, 380), s = ease(prog(t, T.send, 300));
+    at($("n1"), lerp(1086, IN, s), lerp(-30, 200, fall(k1)) + s * 50, lerp(5, 0, s), 1 - s * 0.85, t < T.n1 || s >= 1 ? 0 : 1);
+    at($("n2"), 926, lerp(-30, 201, fall(k2)), -4, 1, t < T.n2 ? 0 : 1 - gone);
+    // one of them goes down the line: a short streak from the desk to the lit room
+    const c = ease(prog(t, T.send + 200, T.arrive - T.send - 200)) * (LEN + 190);
+    $("line").style.strokeDasharray = `190 ${LEN + 400}`;
+    $("line").style.strokeDashoffset = 190 - c;
+    $("line").style.opacity = t < T.send + 200 || t > T.arrive ? 0 : 1;
+    const r = prog(t, T.reply, 380);
+    at($("reply"), L + MID + 96, TOP + 62, 0, back(r), t < T.reply ? 0 : 1 - gone);
+  };
+  window.render(0);
+  window.READY = true;
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = (n) => { window.render((n - t0) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
