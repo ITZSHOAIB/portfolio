@@ -2,6 +2,7 @@
 title: "My Light Software Factory: AI Agents Ship, I Decide"
 description: "How I built a light AI software factory with Claude Code skills: agents plan, build, test and review PRs, but a human still makes the decisions and merges."
 published: 2026-12-17
+updated: 2026-12-24
 tags: [ai-agents, software-development, code-review, agent-skills]
 projects: [Dev Skills, Plico]
 cover: /images/blog/light-ai-software-factory-human-in-the-loop.jpg
@@ -78,7 +79,7 @@ By October 2026 that had become [dev-skills](https://github.com/ITZSHOAIB/dev-sk
 
 I think about it like a restaurant kitchen. An order comes in, the line cooks it, someone tastes it, and the chef checks every plate at the pass before it goes out. The agents are the line. I'm at the pass.
 
-![Animated swimlane diagram. Top lane, you: gate 1, the grill, Decide: scope and trade-offs, once; and gate 2, the pass, Merge: only a human can merge. Bottom lane, agents: refine (Plan, sized ready tickets), ship (Build, test first then code), limits.mjs (Check limits: size, risky paths, deps) and guided-review (Review: fresh context, up to 3 rounds). A dot drops from Decide onto Build, a highlight moves along Build, Check limits and Review, and a second dot rises from Review to Merge. A dashed arrow from Check limits goes up to needs you: questions, conflicts, failed checks. A dashed loop runs from Review back to Build: fix, re-check, re-review.](/images/blog/software-factory/two-gates.webp "I'm needed at two gates: the grill and the pass. The line between them runs on its own, and sends work back up when it needs me.")
+![Animated swimlane diagram. Top lane, you: gate 1, the grill, Decide: scope and trade-offs, once; and gate 2, the pass, Merge: only a human can merge. Bottom lane, agents: refine (Plan, sized ready tickets), cook (Build, test first then code), limits.mjs (Check limits: size, risky paths, deps) and guided-review (Review: fresh context, up to 3 rounds). A dot drops from Decide onto Build, a highlight moves along Build, Check limits and Review, and a second dot rises from Review to Merge. A dashed arrow from Check limits goes up to needs you: questions, conflicts, failed checks. A dashed loop runs from Review back to Build: fix, re-check, re-review.](/images/blog/software-factory/two-gates.webp "I'm needed at two gates: the grill and the pass. The line between them runs on its own, and sends work back up when it needs me.")
 
 ### The order: to-epics and refine
 
@@ -93,9 +94,13 @@ Slices stay as one-liners until it's their turn. Then [`refine`](https://github.
 
 It sizes the slice to one PR a reviewer can read in about 15 minutes, and splits it if it's bigger. Refining one slice at a time, just before it's built, means each slice uses what the merged ones taught. Nothing gets posted until I approve the text.
 
-### The cook: ship
+### At the stove: cook
 
-[`/ship #42`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/ship) takes a ready ticket to a reviewed PR. Here's what it does, in order:
+[`/cook #42`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/cook) takes a ready ticket to a reviewed PR.
+
+> **`cook` used to be called `ship`.** Then Claude Code got [its own `/ship`](https://code.claude.com/docs/en/ship-command), which takes a change you've already made and gets its PR ready to merge. It also [reserves the name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name), so where that command is available, a skill of yours called `ship` doesn't load. I typed `/ship` and theirs ran instead of mine. This step was already the cook in my kitchen, so that's its name now. If you installed `ship`, here's [how to switch](https://github.com/ITZSHOAIB/dev-skills/blob/main/skills/cook/README.md#renamed-from-ship).
+
+Here's what it does, in order:
 
 1. **Claims the ticket.** It assigns the ticket to me, and stops if someone else already has it. With two people on a repo, nobody builds the same thing twice.
 2. **Grills me, once.** Open decisions come one at a time, each with a recommendation, and it's the last time the run asks anything. My answers go back onto the ticket as `## Decisions`, written down rather than lost in a chat.
@@ -103,9 +108,9 @@ It sizes the slice to one PR a reviewer can read in about 15 minutes, and splits
 4. **Checks locally**, then runs the **hard-limit gate**.
 5. **Opens a draft PR** with a body written for a one-minute review: a summary, deliberate choices a reviewer would otherwise flag, evidence, and how risky the merge is.
 
-![Animation of one /ship run in an agent terminal. The user types /ship #11. The agent claims issue 11, Read routes end to end, and says some decisions are open and this is the last time the run asks anything. A grill question asks whether forbidden request headers from the component should be dropped or the request refused, recommending drop them, since the server drops them again; the user answers drop them. Then: wrote the Decisions section to issue 11 with 9 decisions; tests first, bridge.server.test.ts, 13 failed, tool orders__fetch not found; built, unit 123 passed and e2e 14 passed, typecheck and lint clean; limits.mjs ok, 13 files, 397 lines; draft PR 28 opened; review round 1 on claude-sonnet-5-5 with one nit, a bad %zz escape threw instead of route_denied, fixed in 5d8c820; review round 2 clean. Finally: PR 28 is ready for review, merging is yours.](/images/blog/software-factory/ship-run.webp "One run, start to finish: the only question comes first, and the run ends at my merge. (Reconstructed from to-mcp-app issue #11 and PR #28: the results are real; the question is reworded from a real decision.)")
+![Animation of one /cook run in an agent terminal. The user types /cook #11. The agent claims issue 11, Read routes end to end, and says some decisions are open and this is the last time the run asks anything. A grill question asks whether forbidden request headers from the component should be dropped or the request refused, recommending drop them, since the server drops them again; the user answers drop them. Then: wrote the Decisions section to issue 11 with 9 decisions; tests first, bridge.server.test.ts, 13 failed, tool orders__fetch not found; built, unit 123 passed and e2e 14 passed, typecheck and lint clean; limits.mjs ok, 13 files, 397 lines; draft PR 28 opened; review round 1 on claude-sonnet-5-5 with one nit, a bad %zz escape threw instead of route_denied, fixed in 5d8c820; review round 2 clean. Finally: PR 28 is ready for review, merging is yours.](/images/blog/software-factory/cook-run.webp "One run, start to finish: the only question comes first, and the run ends at my merge. (Reconstructed from to-mcp-app issue #11 and PR #28: the results are real; the question is reworded from a real decision.)")
 
-The hard-limit gate is the part I'm most opinionated about. A small script ([`limits.mjs`](https://github.com/ITZSHOAIB/dev-skills/blob/main/skills/ship/limits.mjs)) measures the real diff and stops the run if:
+The hard-limit gate is the part I'm most opinionated about. A small script ([`limits.mjs`](https://github.com/ITZSHOAIB/dev-skills/blob/main/skills/cook/limits.mjs)) measures the real diff and stops the run if:
 
 - it's over **25 files or 600 lines** of non-test code,
 - it touches paths only a human should change: **migrations, auth, permissions, payments, secrets, CI or infra**, or
@@ -116,7 +121,7 @@ The limits live in the repo's [`AGENTS.md`](https://agents.md) and are read from
 
 ### The tasting: an AI code review loop
 
-Once the draft PR's checks are green, `ship` hands it to [`guided-review`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/guided-review) in headless mode, on **a different model** and in a fresh context. Whatever model or agent builds the change, a different one reviews it. On to-mcp-app you'll see both: Opus reviewing Sonnet's code, and Sonnet reviewing Opus's. A model reviewing its own work in the same context tends to agree with itself.
+Once the draft PR's checks are green, `cook` hands it to [`guided-review`](https://github.com/ITZSHOAIB/dev-skills/tree/main/skills/guided-review) in headless mode, on **a different model** and in a fresh context. Whatever model or agent builds the change, a different one reviews it. On to-mcp-app you'll see both: Opus reviewing Sonnet's code, and Sonnet reviewing Opus's. A model reviewing its own work in the same context tends to agree with itself.
 
 The reviewer is strict about what counts:
 
@@ -140,7 +145,7 @@ So where exactly is the human in the loop? In two places, by design:
 1. **The grill**, where decisions get made. Scope, trade-offs, anything the ticket left open.
 2. **The pass**, where I merge.
 
-![A screenshot of the Decisions section of to-mcp-app issue 11 on GitHub, headed From /ship grilling, with nine decisions such as GET only, two bridge errors and UTF-8 text bodies only. The heading is highlighted with the note: gate 1, the grill, my answers written back onto the ticket; every later agent reads them from here. The last decision is highlighted too: the E2E fixture uses fetch and a raw XMLHttpRequest, no axios, and two new dependencies, @mswjs/interceptors 0.45.15 and path-to-regexp 9.0.1, pinned exactly, with the note: agreed here, the only new dependencies the gate will let through.](/images/blog/software-factory/grill-decisions.webp "Gate 1 on a real ticket: the grill's answers, written back to to-mcp-app issue #11 by ship. Screenshot: GitHub.")
+![A screenshot of the Decisions section of to-mcp-app issue 11 on GitHub, headed From /ship grilling, with nine decisions such as GET only, two bridge errors and UTF-8 text bodies only. The heading is highlighted with the note: gate 1, the grill, my answers written back onto the ticket; every later agent reads them from here; /ship is called /cook now. The last decision is highlighted too: the E2E fixture uses fetch and a raw XMLHttpRequest, no axios, and two new dependencies, @mswjs/interceptors 0.45.15 and path-to-regexp 9.0.1, pinned exactly, with the note: agreed here, the only new dependencies the gate will let through.](/images/blog/software-factory/grill-decisions.webp "Gate 1 on a real ticket: the grill's answers, written back to to-mcp-app issue #11. It says /ship because that was the name of cook then. Screenshot: GitHub.")
 
 And the line sends work back to me whenever it hits something an agent shouldn't decide alone. The loop stops, the PR stays in draft, and a **Needs you** section in the PR body says why. That happens when:
 
@@ -185,7 +190,7 @@ The best test of a workflow is a second person. Since December, I've been buildi
 
 to-mcp-app lets you run your existing React components as [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) inside Claude and ChatGPT, without changing them. You add one config file per component and a build step, and the component's own `fetch` calls are routed through your MCP server, which checks each one against the routes you declared.
 
-We set the rules before any code existed. The [very first PR](https://github.com/ITZSHOAIB/to-mcp-app/pull/1) was the README: the full v1 API, reviewed before anything was built. [Another early PR](https://github.com/ITZSHOAIB/to-mcp-app/pull/6) made it a repo rule that agents never merge and a human merges every PR. `to-epics` split the work into three epics (App, Bridge and Release), and `refine` turns the next slice into a sub-issue when one of us is ready. We claim slices by assigning ourselves, so `ship` won't build what the other person has. When the Bridge work needed more room than the default limits, we raised them for `src/bridge/**` in `AGENTS.md`, through a [normal PR](https://github.com/ITZSHOAIB/to-mcp-app/pull/27). The slice didn't get to decide.
+We set the rules before any code existed. The [very first PR](https://github.com/ITZSHOAIB/to-mcp-app/pull/1) was the README: the full v1 API, reviewed before anything was built. [Another early PR](https://github.com/ITZSHOAIB/to-mcp-app/pull/6) made it a repo rule that agents never merge and a human merges every PR. `to-epics` split the work into three epics (App, Bridge and Release), and `refine` turns the next slice into a sub-issue when one of us is ready. We claim slices by assigning ourselves, so `cook` won't build what the other person has. When the Bridge work needed more room than the default limits, we raised them for `src/bridge/**` in `AGENTS.md`, through a [normal PR](https://github.com/ITZSHOAIB/to-mcp-app/pull/27). The slice didn't get to decide.
 
 The PR bodies are where it gets interesting, because every review round is right there:
 
@@ -221,10 +226,10 @@ Then, in a fresh agent session:
 
 ```text
 /refine #57      turn a rough ticket into a ready one
-/ship #57        build it test-first, open a PR, review it until clean
+/cook #57        build it test-first, open a PR, review it until clean
 ```
 
-Two things are worth setting up first: the merge deny rules from earlier, and `SHIP_REVIEWER`, pointed at a different model from the one you implement with. Start with something small. `/ship "add a --version flag" --no-pr` is a good first run.
+Two things are worth setting up first: the merge deny rules from earlier, and `COOK_REVIEWER`, pointed at a different model from the one you implement with. Start with something small. `/cook "add a --version flag" --no-pr` is a good first run.
 
 None of this came from nowhere. It's built on ideas from [Matt Pocock's skills](https://github.com/mattpocock/skills), [Anthropic's code-review plugin](https://claude.com/plugins/code-review), [obra's superpowers](https://github.com/obra/superpowers) and [HumanLayer's skills](https://github.com/humanlayer/skills).
 
