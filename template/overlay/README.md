@@ -64,7 +64,7 @@ When the list is empty it prints `check-content: ok`. It also catches broken lin
 
 - **Content as files.** Prose in Markdown, structured data (experience, skills, projects) as typed TypeScript with a comment above every field.
 - **Blog.** Markdown posts, tags, RSS and JSON feeds, reading progress, generated Open Graph images, redirects for renamed posts.
-- **Prompts readers can use.** A `prompt` code block gets Copy, Claude and ChatGPT buttons, and a menu with other assistants, from [remark-prompt](https://github.com/ITZSHOAIB/remark-prompt).
+- **Prompts readers can use.** A `prompt` code block gets Copy, Claude and ChatGPT buttons, and a menu with other assistants, from [remark-prompt](https://www.npmjs.com/package/remark-prompt).
 - **Written for AI readers too.** `/llms.txt`, `/llms-full.txt`, a `.md` version of every post, and a read-only **MCP server** at `/mcp` so an agent can search and read your portfolio.
 - **Ask AI.** Buttons that open Claude or ChatGPT with a prefilled question about you.
 - **Static by default.** Pages are prerendered at build time. Analytics are optional and cookie-free (Cloudflare Web Analytics).
