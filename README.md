@@ -193,8 +193,8 @@ Posts are plain markdown with a few extensions. The source stays readable as mar
 
 ::figure harness-anatomy
 
-```prompt title="Try it with your agent"
-A prompt readers can copy or open in Claude or ChatGPT.
+```prompt title="Try it with your agent" open
+A prompt readers can copy, or open in Claude, ChatGPT and other assistants.
 ```
 
 ![Alt text](/images/diagram.png "A titled image becomes a captioned figure")
