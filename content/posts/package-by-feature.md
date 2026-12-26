@@ -73,7 +73,7 @@ A small repo (one source puts the line at about 10K lines), a throwaway script, 
 - Move its files together, keep the role suffixes, and add its `AGENTS.md`.
 - Add the import rule and let CI fail on the first deep import.
 
-```prompt title="Audit your repo's boundaries"
+```prompt title="Audit your repo's boundaries" open
 Map the features in this repository: for each one, list its files and where they live. Then find imports that reach into another feature's internals instead of its public entry, and anything in shared/ that contains business logic. Suggest where a boundary rule or a feature AGENTS.md would help most, but don't change any code yet.
 ```
 

@@ -136,7 +136,7 @@ When it fits, consider whether you need an LLM at all. A form field or a keyword
 - For each specialist, ask what happens when it can't do the job. If the answer is "the user starts again", you have a one-way router.
 - Look at your router prompt's history. If most changes are fixes for one intent leaking into another, the prompt isn't the problem.
 
-```prompt title="Audit your router"
+```prompt title="Audit your router" open
 Read the routing code and prompts in this repository. Draw the path a message takes from input to reply, and tell me whether control ever returns to a coordinating agent. Then take these three messages and trace each one: an ambiguous one ("I can't get into the finance dashboard"), one with two intents ("I'm moving to the payments team on Monday. What do I need to do, and can you get me into their Jira?") and one that changes topic on the second turn. For each, say which agent handles it, what gets dropped, and what would recover. Suggest the smallest change that gives control back, but don't edit anything yet.
 ```
 

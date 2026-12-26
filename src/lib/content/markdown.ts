@@ -7,6 +7,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
+import remarkPrompt, { type RemarkPromptOptions } from "remark-prompt";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
@@ -15,7 +16,8 @@ import {
   rehypeFeedCodeGroups,
   rehypeFigures,
   rehypeMedia,
-  rehypePromptBlocks,
+  promptTitle,
+  remarkFeedPrompts,
   type RenderMode,
 } from "$lib/content/rehype-blog";
 
@@ -49,6 +51,16 @@ function collectToc(toc: TocItem[]) {
   };
 }
 
+const promptOptions: RemarkPromptOptions = {
+  buttons: [
+    "copy",
+    "claude",
+    "chatgpt",
+    { menu: ["gemini", "cursor", "github-copilot", "copilot", "grok", "perplexity", "mistral"] },
+  ],
+  labels: { title: promptTitle },
+};
+
 // `url` is the post's absolute URL; feeds link figures back to it.
 export async function renderMarkdown(
   markdown: string,
@@ -60,6 +72,7 @@ export async function renderMarkdown(
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkCodeGroup)
+    .use(mode === "page" ? [[remarkPrompt, promptOptions]] : [remarkFeedPrompts])
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeSlug)
     .use(collectToc(toc))
@@ -70,7 +83,6 @@ export async function renderMarkdown(
     })
     .use(rehypeCallouts)
     .use(rehypeFigures(mode, url))
-    .use(rehypePromptBlocks(mode))
     .use(rehypeMedia(mode))
     // The blog page loads the tab script and styles; an inline <script> in {@html} would not run.
     .use(rehypeCodeGroup, { assets: "none" })
