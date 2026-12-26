@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Root, Text } from "hast";
+import type remarkPrompt from "remark-prompt";
 import { SKIP, visit } from "unist-util-visit";
-import { aiTargets, chatUrl } from "$lib/ai/links";
 import { figures } from "$content/figures";
 import { FIGURE_LINE } from "$lib/content/figures";
 import variants from "$content/illustrations/variants.json";
@@ -11,6 +11,9 @@ import variants from "$content/illustrations/variants.json";
 // "page" renders for the site; "feed" renders for RSS and JSON Feed, where
 // components and buttons cannot run.
 export type RenderMode = "page" | "feed";
+
+// The title of a prompt that has none.
+export const promptTitle = "Try it with your agent";
 
 const el = (
   tagName: string,
@@ -92,58 +95,20 @@ export function rehypeFigures(mode: RenderMode, postUrl: string) {
   };
 }
 
-// A ```prompt fence becomes a copyable prompt with "Open in" links.
-// Must run before Shiki, which does not know the `prompt` language.
-export function rehypePromptBlocks(mode: RenderMode) {
-  return () => (tree: Root) => {
-    visit(tree, "element", (node, index, parent) => {
-      if (node.tagName !== "pre" || !parent || index === undefined) return;
-      const code = node.children[0];
-      if (code?.type !== "element" || code.tagName !== "code") return;
-      const classes = code.properties.className;
-      if (!Array.isArray(classes) || !classes.includes("language-prompt")) return;
-
-      const meta = String((code.data as { meta?: string } | undefined)?.meta ?? "");
-      const title = meta.match(/title="([^"]+)"/)?.[1] ?? "Try it with your agent";
-      const prompt = textContent(code).trim();
-
-      const actions =
-        mode === "page"
-          ? [
-              el("div", { className: ["prompt-actions"] }, [
-                el("button", { type: "button", className: ["prompt-action"], dataPromptCopy: "" }, [
-                  text("Copy"),
-                ]),
-                ...aiTargets.map((target) =>
-                  el(
-                    "a",
-                    {
-                      className: ["prompt-action"],
-                      ariaLabel: `Open in ${target.label}`,
-                      href: chatUrl(target.id, prompt),
-                      target: "_blank",
-                      rel: ["noopener", "noreferrer"],
-                    },
-                    [
-                      el("svg", { viewBox: "0 0 24 24", width: 14, height: 14, ariaHidden: "true" }, [
-                        el("path", { d: target.path, fill: "currentColor" }),
-                      ]),
-                      text(target.label),
-                    ],
-                  ),
-                ),
-              ]),
-            ]
-          : [];
-
-      parent.children[index] = el("div", { className: ["prompt-box"] }, [
-        el("div", { className: ["prompt-head"] }, [
-          el("p", { className: ["prompt-title"] }, [text(title)]),
-          ...actions,
-        ]),
-        el("pre", { className: ["prompt-text"] }, [el("code", {}, [text(prompt)])]),
-      ]);
-      return SKIP;
+// Feeds cannot run remark-prompt's buttons, so there a ```prompt fence becomes
+// its title and its text.
+export function remarkFeedPrompts(): ReturnType<typeof remarkPrompt> {
+  return (tree) => {
+    visit(tree, "code", (node, index, parent) => {
+      if (node.lang !== "prompt" || !parent || index === undefined) return;
+      const title = node.meta?.match(/title="([^"]+)"/)?.[1] ?? promptTitle;
+      parent.children.splice(
+        index,
+        1,
+        { type: "paragraph", children: [{ type: "strong", children: [{ type: "text", value: title }] }] },
+        { type: "code", value: node.value },
+      );
+      return [SKIP, index + 2];
     });
   };
 }

@@ -41,9 +41,9 @@ Fenced code is syntax highlighted:
 export const greet = (name: string) => `Hello, ${name}!`;
 ```
 
-A `prompt` block is a prompt readers can copy or open in Claude or ChatGPT:
+A `prompt` block is a prompt readers can copy, or open in Claude, ChatGPT and other assistants. `open` shows it right away:
 
-```prompt title="Try it with your agent"
+```prompt title="Try it with your agent" open
 Explain what a callout is and when to use one in a blog post.
 ```
 

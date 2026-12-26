@@ -183,7 +183,7 @@ How fast? I don't know. MCP Apps has been an official extension for less than a 
 - For each one, ask whether a person needs to see something to do it well. Those are your first apps.
 - Pick the one screen people open most, and imagine it opening in Claude with the right data already in it. What does it need to show, and what can go?
 
-```prompt title="Map your product to an MCP server with apps"
+```prompt title="Map your product to an MCP server with apps" open
 Read this codebase and list the jobs a user does with this product, as one sentence each, the way they would ask an AI assistant. For each job, propose one MCP tool: a name, a one-sentence description written for a model, and its inputs. Then mark which jobs need an MCP App (an interactive view inside the chat) because the user has to see, compare or check something, and say why. For those, point me to the existing UI components that could render the app, and flag every tool that writes data and should show a preview before it does. Finally, list what works best in the full app and should link there. Don't change anything yet.
 ```
 

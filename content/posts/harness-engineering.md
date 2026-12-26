@@ -52,7 +52,7 @@ My `pr` skill in [dev-skills](https://github.com/ITZSHOAIB/dev-skills) grew the 
 - Prefer a check you can run. A failing test beats a sentence in a prompt.
 - Make failures say what to do next.
 
-```prompt title="Audit your AGENTS.md"
+```prompt title="Audit your AGENTS.md" open
 Read the AGENTS.md (or CLAUDE.md) in this repository. For each rule, tell me which repeated mistake it prevents, and whether a test, lint rule or script could enforce it instead. Flag rules with no clear mistake behind them. Suggest the three most useful changes, but don't edit anything yet.
 ```
 

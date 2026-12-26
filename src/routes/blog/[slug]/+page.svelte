@@ -2,6 +2,8 @@
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
   import { initCodeGroups } from "rehype-code-group/client";
   import "rehype-code-group/styles.css";
+  import "remark-prompt/client";
+  import "remark-prompt/styles.css";
   import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
   import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
   import readingFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
@@ -17,7 +19,6 @@
   import TableOfContents from "$lib/components/blog/TableOfContents.svelte";
   import TagLine from "$lib/components/blog/TagLine.svelte";
   import { socialImagePath } from "$lib/content/social-image";
-  import { copyText } from "$lib/utils/clipboard";
   import { formatDate } from "$lib/utils/date";
   import { profile } from "$content/profile";
   import type { PageData } from "./$types";
@@ -25,7 +26,6 @@
   let { data }: { data: PageData } = $props();
 
   let article: HTMLElement | undefined = $state();
-  let announcement = $state("");
 
   // Code-group tabs are plain HTML from the markdown renderer. Re-run when
   // client-side navigation swaps in another post.
@@ -33,21 +33,6 @@
     void data.segments;
     if (article) return initCodeGroups(article);
   });
-
-  // Copy buttons in ```prompt boxes are plain HTML from the markdown renderer.
-  async function onArticleClick(event: MouseEvent) {
-    const button = (event.target as Element).closest<HTMLButtonElement>("[data-prompt-copy]");
-    const prompt = button?.closest(".prompt-box")?.querySelector(".prompt-text")?.textContent;
-    if (!button || !prompt) return;
-    if (await copyText(prompt)) {
-      button.textContent = "Copied";
-      announcement = "Prompt copied to clipboard";
-      setTimeout(() => {
-        button.textContent = "Copy";
-        announcement = "";
-      }, 1600);
-    }
-  }
 
   const path = $derived(`/blog/${data.post.slug}`);
   const image = $derived(`${data.site.url}${socialImagePath(data.post)}`);
@@ -110,7 +95,6 @@
 </svelte:head>
 
 <ReadingProgress />
-<p class="sr-only" role="status">{announcement}</p>
 <AskSelection root={article} post={{ title: data.post.title, url: data.url }} />
 
 <BlogShell width="max-w-5xl">
@@ -133,8 +117,7 @@
 
       <div class="mt-8 xl:hidden"><TableOfContents items={data.toc} variant="inline" /></div>
 
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="prose-post mt-10" bind:this={article} onclick={onArticleClick}>
+      <div class="prose-post mt-10" bind:this={article}>
         {#each data.segments as segment}
           {#if segment.type === "html"}
             {@html segment.html}

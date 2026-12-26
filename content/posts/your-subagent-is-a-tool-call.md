@@ -150,7 +150,7 @@ It also isn't the right shape when you know the order. "Draft, review, revise un
 - Ask a subagent to do a job using only the task string your main agent sent it. If it can't, the bug is in the task, not the subagent.
 - Make one subagent fail on purpose. Check that the main agent sees a tool error and recovers, and that the run doesn't just end.
 
-```prompt title="Audit your delegation"
+```prompt title="Audit your delegation" open
 Find every place in this repository where one agent calls another. For each one, show me exactly what the called agent receives (its instructions, its input, and any conversation history), what it returns to the caller, and what happens when it fails or runs too long. Then answer three questions: can a delegation loop forever, does an approval inside a subagent reach a person, and are the subagent's tokens counted in the caller's total? Suggest the smallest change for each "no", but don't edit anything yet.
 ```
 

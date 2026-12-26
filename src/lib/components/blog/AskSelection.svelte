@@ -12,7 +12,7 @@
   }: { root: HTMLElement | undefined; post: { title: string; url: string } } = $props();
 
   // Selecting inside these is interaction with the widget, not reading.
-  const IGNORE = ".prompt-box, .blog-figure, .post-actions";
+  const IGNORE = ".remark-prompt, .blog-figure, .post-actions";
 
   let text = $state("");
   let position = $state<{ top: number; left: number } | null>(null);

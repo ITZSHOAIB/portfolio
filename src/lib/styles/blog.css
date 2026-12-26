@@ -139,25 +139,17 @@
 .callout-warning { --callout: light-dark(#b45309, #fcd34d); }
 .callout-caution { --callout: light-dark(#dc2626, #f87171); }
 
-/* ```prompt boxes: copyable, with "Open in" links. */
-.blog-page .prose-post .prompt-box {
-  overflow: hidden;
-  border: 1px solid var(--color-ink-9);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+/* Prompts (remark-prompt), in the blog's colors. */
+.blog-page .remark-prompt {
+  --remark-prompt-accent: var(--accent-ink);
+  --remark-prompt-background: var(--color-surface);
+  --remark-prompt-border: var(--color-ink-9);
+  --remark-prompt-header-background: transparent;
+  --remark-prompt-button-background: var(--color-control);
+  font-size: 1rem;
 }
-.blog-page .prose-post .prompt-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-ink-9);
-  padding: 0.6rem 0.9rem;
-}
-.blog-page .prose-post .prompt-title { font-size: 0.85rem; font-weight: 600; color: var(--color-ink-17); }
-.blog-page .prose-post .prompt-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.blog-page .prose-post .prompt-action,
+
+/* Links and buttons that open a post in an assistant. */
 .post-action {
   display: inline-flex;
   align-items: center;
@@ -175,23 +167,7 @@
   text-decoration: none;
   transition: border-color 150ms, color 150ms;
 }
-.blog-page .prose-post .prompt-action:hover,
 .post-action:hover { border-color: var(--color-ink-11); background: var(--color-control-hover); color: var(--color-ink-17); }
-.blog-page .prose-post .prompt-text {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-family: inherit;
-  white-space: pre-wrap;
-  font-size: 0.875rem;
-}
-/* A prompt is prose, so it reads in the body font. */
-.blog-page .prose-post .prompt-text code {
-  font-family: inherit;
-  font-size: 0.92rem;
-  line-height: 1.7;
-  color: var(--color-ink-15);
-}
 
 /* Interactive figures and captioned images. */
 .blog-page .prose-post .blog-figure,
