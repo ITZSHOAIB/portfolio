@@ -11,9 +11,11 @@ async function findPrompts(request: APIRequestContext) {
   const prompts: Prompt[] = [];
   for (const { url } of items) {
     const slug = new URL(url).pathname.split("/").at(-1)!;
-    const markdown = await (await request.get(`/blog/${slug}.md`)).text();
-    for (const [, text] of markdown.matchAll(/^```prompt[^\n]*\n([\s\S]*?)\n```$/gm)) {
-      prompts.push({ slug, text });
+    // A Windows checkout serves `\r\n` too.
+    const markdown = (await (await request.get(`/blog/${slug}.md`)).text()).replaceAll("\r\n", "\n");
+    // Whole fences, so a prompt shown as an example inside a longer fence isn't taken for one.
+    for (const [, , info, text] of markdown.matchAll(/^(`{3,})([^\n]*)\n([\s\S]*?)\n\1$/gm)) {
+      if (/^prompt\b/.test(info)) prompts.push({ slug, text });
     }
   }
   return prompts;
@@ -60,7 +62,8 @@ test("feeds show a prompt as text, without buttons", async ({ request }) => {
   };
   const html = items.find(({ url }) => url.endsWith(`/${first.slug}`))!.content_html;
   expect(html).toContain(first.text.slice(0, 40));
-  expect(html).not.toMatch(/<button|<form|remark-prompt|language-prompt/);
+  // The class names, not the words: a post may write about remark-prompt.
+  expect(html).not.toMatch(/<button|<form|class="[^"]*(remark|language)-prompt/);
 });
 
 for (const theme of ["dark", "light"] as const) {

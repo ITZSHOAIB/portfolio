@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=JetBrains+Mono:wght@500&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Trust: the two pages as they were just before the fix (Plico 9548872, 26 December 2026), captured
+     from that commit's docs site. Only the highlight and the labels are added. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  window.READY = false;
+  const S = 620 / 441;
+  const panel = (y, h, page, says, color, shot, shotH, tint, marks) => `<rect x="28" y="${y}" width="664" height="${h}" rx="18" fill="#f7f9f8"/>
+    ${big(50, y + 52, 32, K.deep, page)}${big(670, y + 52, 32, color, says, "end")}
+    <image href="shots/${shot}.png" x="48" y="${y + 78}" width="620" height="${shotH * S}"/>
+    ${marks.map(([x, m, w]) => `<rect x="${48 + x * S - 5}" y="${y + 78 + m * S - 18}" width="${w * S + 10}" height="36" rx="6" fill="${tint}" style="mix-blend-mode:multiply"/>`).join("")}`;
+  figure({ width: 720, height: 616 }, () => `<rect width="720" height="616" fill="${K.deep}"/>
+    ${panel(28, 182, "The evals page", "It fails", K.hot, "old-evals", 57, K.peach, [[4, 13.5, 409.8], [4, 42.5, 226.9]])}
+    ${face({ x: 108, y: 282, z: 100, c: K.mint, e: K.deep, mood: "wide", look: [6, -14] })}${big(180, 268, 32, "#fff", "Same test.")}${big(360, 268, 32, K.mint, "Which is it?")}
+    ${panel(316, 272, "The refund example", "It passes", K.green, "old-refund", 114, "#a9ecd3", [[256.3, 71.5, 168], [4, 100.5, 255]])}`);
+  Promise.all([document.fonts.ready, ...[...document.querySelectorAll("image")].map((i) => { const im = new Image(); im.src = i.getAttribute("href"); return im.decode(); })]).then(() => { window.READY = true; });
+</script>

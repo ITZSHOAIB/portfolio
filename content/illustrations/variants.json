@@ -1,4 +1,22 @@
 {
+  "/images/blog/docs-for-agents/cover.webp": {
+    "still": "/images/blog/docs-for-agents/cover.still.webp"
+  },
+  "/images/blog/docs-for-agents/green-before.webp": {
+    "still": "/images/blog/docs-for-agents/green-before.still.webp"
+  },
+  "/images/blog/docs-for-agents/loud-and-quiet.webp": {
+    "still": "/images/blog/docs-for-agents/loud-and-quiet.still.webp"
+  },
+  "/images/blog/docs-for-agents/the-bill.webp": {
+    "still": "/images/blog/docs-for-agents/the-bill.still.webp"
+  },
+  "/images/blog/docs-for-agents/the-day.webp": {
+    "still": "/images/blog/docs-for-agents/the-day.still.webp"
+  },
+  "/images/blog/docs-for-agents/three-guesses.webp": {
+    "still": "/images/blog/docs-for-agents/three-guesses.still.webp"
+  },
   "/images/blog/eval-driven-development/cover.webp": {
     "still": "/images/blog/eval-driven-development/cover.still.webp"
   },
@@ -20,6 +38,9 @@
   "/images/blog/package-by-feature/cover.webp": {
     "still": "/images/blog/package-by-feature/cover.still.webp"
   },
+  "/images/blog/software-factory/cook-run.webp": {
+    "still": "/images/blog/software-factory/cook-run.still.webp"
+  },
   "/images/blog/software-factory/cover.mp4": {
     "still": "/images/blog/software-factory/cover.still.webp"
   },
@@ -28,9 +49,6 @@
   },
   "/images/blog/software-factory/review-rounds.webp": {
     "still": "/images/blog/software-factory/review-rounds.still.webp"
-  },
-  "/images/blog/software-factory/cook-run.webp": {
-    "still": "/images/blog/software-factory/cook-run.still.webp"
   },
   "/images/blog/software-factory/two-gates.webp": {
     "still": "/images/blog/software-factory/two-gates.still.webp"

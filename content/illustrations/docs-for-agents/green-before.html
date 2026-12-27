@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Check: the old test passes with and without the fix. The new one fails until the fix is in. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  const mark = (x, y, ok, on) => `<rect x="${x}" y="${y}" width="200" height="136" rx="16" fill="${on ? (ok ? K.green : K.deep) : "#efe9da"}"/>${on ? `<path d="${ok ? `M${x + 68} ${y + 70}l22 24 42 -48` : `M${x + 74} ${y + 42}l52 52M${x + 126} ${y + 42}l-52 52`}" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>` : ""}`;
+  figure({ width: 720, height: 500, duration: 7000, fps: 15, quality: 82, still: 4500, outWidth: 1440 }, (t) => {
+    const before = t > 700, after = t > 2300, verdict = t > 3200;
+    return `<rect width="720" height="500" fill="${K.paper}"/>
+      ${big(364, 62, 27, K.deep, "Before the fix", "middle")}${big(584, 62, 27, K.deep, "After the fix", "middle")}
+      ${big(28, 138, 32, K.deep, "Old test")}${small(28, 172, 23, K.deep, "proves nothing")}${mark(264, 88, true, before)}${mark(484, 88, true, after)}
+      ${big(28, 290, 32, K.deep, "New test")}${small(28, 324, 23, K.deep, "proves the fix")}${mark(264, 240, false, before)}${mark(484, 240, true, after)}
+      <rect y="412" width="720" height="8" fill="${K.deep}"/>${face({ x: 92, y: 442, z: 116, c: K.hot, look: verdict ? [4, -20] : [10, -20], mood: verdict ? "wide" : "open" })}
+      <g opacity="${prog(t, 3200, 300) * (1 - prog(t, 6600, 300))}">${big(178, 470, 27, K.deep, "Green before you start proves nothing.")}</g>`;
+  });
+</script>

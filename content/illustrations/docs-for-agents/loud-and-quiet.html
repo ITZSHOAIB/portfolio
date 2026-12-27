@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Trust: GitBook's experiment. A missing step stopped the agents; a backwards value didn't. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  const ground = (y, end) => `<path d="M0 ${y}H${end}l-10 26 12 22 -14 30H0z" fill="${K.deep}"/>`;
+  figure({ width: 720, height: 700, duration: 8000, fps: 15, quality: 75, still: 5200, outWidth: 1080 }, (t) => {
+    const out = prog(t, 7300, 400), show = prog(t, 3600, 300) * (1 - out);
+    const loudX = lerp(-80, 236, prog(t, 200, 2200)), quietX = lerp(-80, 448, prog(t, 200, 3300)), a = t < 2400, b = t < 3500;
+    const stat = (y, line1, line2) => `<g opacity="${show}">${big(694, y, 52, K.deep, "12 of 12", "end")}${small(694, y + 34, 23, K.deep, line1, "end")}${small(694, y + 62, 23, K.deep, line2, "end")}</g>`;
+    return `<rect width="720" height="346" fill="${K.paper}"/><rect y="354" width="720" height="346" fill="${K.mint}"/><rect y="346" width="720" height="8" fill="#fff"/>
+      ${big(28, 58, 34, K.deep, "A loud mistake")}${small(28, 92, 23, K.deep, "A step was missing")}
+      ${ground(282, 740)}<rect x="326" y="190" width="13" height="92" fill="${K.deep}"/><rect x="432" y="190" width="13" height="92" fill="${K.deep}"/>
+      <clipPath id="b"><rect x="306" y="176" width="160" height="42" rx="7"/></clipPath><g clip-path="url(#b)"><rect x="306" y="176" width="160" height="42" fill="#fff"/>${[0, 1, 2, 3].map((i) => `<path d="M${298 + i * 46} 218l24 -42h23l-24 42z" fill="${K.hot}"/>`).join("")}</g><rect x="306" y="176" width="160" height="42" rx="7" fill="none" stroke="${K.deep}" stroke-width="4"/>
+      <g opacity="${1 - out}">${walker({ x: loudX, y: 282, z: 100, c: K.hot, step: a ? t / 95 : null, look: [9, 0], mood: a ? "open" : "wide" })}</g>
+      ${stat(150, "failed,", "and knew it")}
+      ${big(28, 412, 34, K.deep, "A quiet one")}${small(28, 446, 23, K.deep, "A value was backwards")}
+      ${ground(636, 356)}<rect x="247" y="552" width="12" height="84" fill="${K.deep}"/><path d="M176 488H300l34 32 -34 32H176a8 8 0 0 1 -8 -8v-48a8 8 0 0 1 8 -8z" fill="${K.paper}" stroke="${K.deep}" stroke-width="4"/>${big(238, 530, 27, K.deep, "This way", "middle")}
+      <g opacity="${1 - out}">${walker({ x: quietX, y: 636, z: 100, c: K.hot, step: b ? t / 95 : null, look: b ? [9, 0] : [0, 0], mood: b ? "open" : "happy" })}</g>
+      <g opacity="${show}"><path d="M452 408h100a14 14 0 0 1 14 14v36a14 14 0 0 1 -14 14h-76l-20 18v-18h-4a14 14 0 0 1 -14 -14v-36a14 14 0 0 1 14 -14z" fill="#fff"/>${big(502, 450, 28, K.deep, "Done!", "middle")}</g>
+      ${stat(556, "wrong,", "said it worked")}`;
+  });
+</script>

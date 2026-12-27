@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Read: the agent gets one section of a page. What it needed sat in the parts it never saw. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  const dim = "#1a4439", line = "#2c5f51", soft = "#9ed3c2";
+  const bar = (x, y, w, f = line) => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="${f}"/>`;
+  figure({ width: 720, height: 640 }, () => `<rect width="720" height="640" fill="${K.deep}"/>
+    <rect x="28" y="28" width="356" height="584" rx="14" fill="${dim}"/>
+    ${big(54, 82, 28, soft, "Warning")}${bar(54, 104, 300)}${bar(54, 126, 250)}
+    <rect x="54" y="176" width="116" height="42" rx="9" fill="${line}"/>${small(112, 204, 22, "#fff", "Python", "middle")}<rect x="181" y="177" width="92" height="40" rx="9" fill="none" stroke="${line}" stroke-width="2"/>${small(227, 204, 22, soft, "Node", "middle")}
+    ${bar(54, 240, 280)}${bar(54, 262, 220)}
+    <path d="M384 312L574 378V390L384 456z" fill="${K.paper}" opacity=".22"/><rect x="28" y="312" width="356" height="144" fill="${K.paper}"/>
+    ${big(54, 366, 34, K.deep, "Step 1")}${bar(54, 390, 300, K.mint)}${bar(54, 414, 240, K.mint)}
+    <rect x="54" y="484" width="304" height="104" rx="10" fill="${line}"/><path d="M78 566l56 -52 38 30 34 -22 60 44z" fill="${dim}"/><circle cx="306" cy="514" r="11" fill="${dim}"/>
+    ${[96, 197, 536].map((y) => `<path d="M396 ${y}H430" stroke="${K.mint}" stroke-width="3"/>`).join("")}
+    ${big(444, 92, 25, "#fff", "The warning")}${small(444, 122, 22, soft, "too far up the page")}
+    ${big(444, 194, 25, "#fff", "The language")}${small(444, 224, 22, soft, "only on the tab")}
+    ${big(444, 532, 25, "#fff", "The setting")}${small(444, 562, 22, soft, "only in the image")}
+    ${face({ x: 634, y: 384, z: 128, c: K.mint, e: K.deep, look: [-15, 0] })}`);
+</script>

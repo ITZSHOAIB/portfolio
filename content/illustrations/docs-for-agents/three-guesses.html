@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Search: three addresses an agent guessed on Plico's docs, and what each one answered. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  const doors = [["404", "/docs/", "approvals.md"], ["404", "/docs/", "human-in-the-loop"], ["301", "/docs/", "getting-started"]];
+  const X = (i) => 24 + i * 232, W = 208, TOP = 40, FLOOR = 400;
+  figure({ width: 720, height: 520, duration: 8000, fps: 20, quality: 80, still: 6000, outWidth: 1440 }, (t) => {
+    // where the agent stands: in front of each door in turn, then inside the third
+    const moves = [[300, 900, -90, X(0) + W / 2], [2000, 700, X(0) + W / 2, X(1) + W / 2], [3500, 700, X(1) + W / 2, X(2) + W / 2]];
+    let x = -90, walking = false;
+    for (const [at, d, a, b] of moves) if (t >= at) { x = lerp(a, b, ease(prog(t, at, d))); walking = t < at + d; }
+    const leave = prog(t, 7300, 400), open = ease(prog(t, 4350, 500)) * (1 - leave);
+    const answer = [1350, 2850, 4300], wrong = (t > 1350 && t < 2000) || (t > 2850 && t < 3500), inside = t > 4850;
+    const door = ([code, , name], i) => {
+      const shown = t > answer[i] && !leave, x0 = X(i), last = i === 2;
+      return `<rect x="${x0}" y="${TOP}" width="${W}" height="${FLOOR - TOP}" rx="16" fill="${last ? K.paper : K.deep}"/>
+        ${last ? `<rect x="${x0}" y="${TOP}" width="${W * (1 - open) + 0.01}" height="${FLOOR - TOP}" rx="16" fill="${K.deep}"/>` : ""}
+        ${last && open > 0.5 ? "" : `<circle cx="${x0 + (last ? W * (1 - open) : W) - 26}" cy="250" r="8" fill="${K.mint}"/>`}
+        ${shown ? big(x0 + W / 2, 124, 68, last && open > 0.6 ? K.green : "#fff", code, "middle") : ""}
+        ${small(x0 + W / 2, 446, 22, K.deep, "/docs/", "middle")}${big(x0 + W / 2, 476, 23, K.deep, name, "middle")}`;
+    };
+    const shake = wrong ? Math.sin(t / 45) * 5 : 0;
+    return `<rect width="720" height="520" fill="${K.mint}"/>${doors.map(door).join("")}<rect y="${FLOOR}" width="720" height="8" fill="${K.deep}"/>
+      <g opacity="${1 - leave}">${walker({ x: x + shake, y: FLOOR, z: 118, c: K.hot, step: walking ? t / 85 : null, look: walking ? [9, 0] : [0, 0], mood: wrong ? "wide" : inside ? "happy" : "open" })}</g>`;
+  });
+</script>

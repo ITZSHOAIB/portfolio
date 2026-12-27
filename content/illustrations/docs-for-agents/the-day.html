@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- The blueprint: the agent's day, and what the docs need at each stop. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  const stops = [["Arrive", "a door and a map"], ["Search", "guessable names"], ["Read", "whole sections"], ["Trust", "facts that agree"], ["Act", "a prompt"], ["Check", "a check that can fail"]];
+  const P = stops.map((_, i) => { const row = Math.floor(i / 2), left = row % 2 ? i % 2 === 1 : i % 2 === 0; return [left ? 180 : 540, 118 + row * 236]; });
+  figure({ width: 720, height: 720, duration: 9000, fps: 20, quality: 80, still: 7600, outWidth: 1440 }, (t) => {
+    const leave = prog(t, 8400, 400), leg = clamp((t - 700) / 6000) * 5, i = Math.min(4, Math.floor(leg)), k = ease(clamp(((leg - i) - 0.3) / 0.7));
+    // rows are straight; between rows the road bends around the end
+    const [a, b] = [P[i], P[i + 1]], bend = a[0] === b[0], ang = -Math.PI / 2 + Math.PI * k, side = a[0] > 360 ? 1 : -1;
+    const x = bend ? a[0] + side * Math.cos(ang) * 118 : lerp(a[0], b[0], k), y = bend ? a[1] + 118 + Math.sin(ang) * 118 : a[1];
+    const reached = t < 700 ? 0 : Math.floor(leg + 0.02), end = leg >= 4.99;
+    return `<rect width="720" height="720" fill="${K.mint}"/>
+      <path d="M180 118H540a118 118 0 0 1 0 236H180a118 118 0 0 0 0 236H540" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+      ${stops.map(([name, need], n) => { const [sx, sy] = P[n], on = n <= reached && !leave; return `<circle cx="${sx}" cy="${sy}" r="30" fill="${on ? K.deep : K.paper}" stroke="${K.deep}" stroke-width="5"/>${big(sx, sy + 11, 30, on ? "#fff" : K.deep, n + 1, "middle")}${big(sx, sy + 72, 32, K.deep, name, "middle")}${small(sx, sy + 102, 23, K.deep, need, "middle")}`; }).join("")}
+      <g opacity="${1 - leave}">${face({ x: x + (bend ? side * 14 * Math.cos(ang) : 0), y: y - 62 * (bend ? 1 - Math.cos(ang) : 1), z: 84, c: K.hot, look: end ? [0, 0] : [b[0] >= a[0] ? 6 : -6, 0], mood: end ? "happy" : "open" })}</g>`;
+  });
+</script>

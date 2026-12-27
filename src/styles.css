@@ -129,6 +129,7 @@ img {
   color: var(--color-ink-15);
   font-size: 1.125rem;
   line-height: 1.7;
+  overflow-wrap: break-word; /* a bare link can be wider than a small phone */
 }
 /* About 74 characters a line. Only running text: images, code, tables and callouts keep the full column. */
 .prose-post > :is(p, ul, ol, blockquote, h2, h3) { max-width: 38rem; }
