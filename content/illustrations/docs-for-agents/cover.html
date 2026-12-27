@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Cover (COVERS.md). The post says agents are the readers now, so one peeks over the page and reads
+     the title line by line. Three reads: the title, the face, the line it is reading. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  figure({ width: 1200, height: 630, duration: 7000, fps: 20, quality: 80, outWidth: 1200, still: 4950 }, (t) => {
+    const first = ease(prog(t, 500, 2000)), second = ease(prog(t, 2800, 2000)), on2 = t > 2700, p = on2 ? second : first;
+    const done = t > 5150 && t < 6450, blink = (t > 2540 && t < 2680) || (t > 6450 && t < 6590);
+    const back = ease(prog(t, 6450, 450));
+    const look = done ? [0, -86] : [lerp(-58, 40, p) * (1 - back) - 58 * back, on2 ? lerp(-68, -80, back) : -80];
+    const mark = on2 ? [470, 132, 716] : [344, 126, 872];
+    return `<rect width="1200" height="630" fill="${K.mint}"/>
+      ${face({ x: 770, y: 262, z: 470, look, mood: done ? "happy" : "open", lid: blink ? 0.12 : 1 })}
+      <rect x="48" y="276" width="1104" height="400" rx="22" fill="${K.paper}"/>
+      <rect x="476" y="246" width="92" height="66" rx="30" fill="${K.deep}"/><rect x="972" y="246" width="92" height="66" rx="30" fill="${K.deep}"/>
+      <rect x="84" y="${mark[0]}" width="${mark[2] * p}" height="${mark[1]}" rx="12" fill="${K.peach}" opacity="${1 - back}"/>
+      ${big(96, 446, 124, K.deep, "Docs in the age")}${big(96, 572, 124, K.deep, "of AI agents")}`;
+  });
+</script>

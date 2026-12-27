@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Arrive: what one page costs an agent. 164,762 bytes as HTML, 5,683 as Markdown. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  const zig = (top, bottom) => `M0 ${top}H400` + Array.from({ length: 13 }, (_, i) => `L${400 - (i * 400) / 12} ${bottom + (i % 2 ? 0 : 16)}`).join("") + "z";
+  const bars = [0, 10, 16, 30, 36, 50, 64, 70, 84, 92, 106, 120, 126, 140, 152, 160, 176, 184, 198, 206, 222, 230, 244, 258, 264, 280, 292, 300, 316, 328, 336];
+  const rule = (y) => `<path d="M28 ${y}H372" stroke="${K.deep}" stroke-width="4" stroke-dasharray="10 9"/>`;
+  figure({ width: 720, height: 600, duration: 8000, fps: 15, quality: 72, still: 5000, outWidth: 1080 }, (t) => {
+    let out = 90;
+    for (const [at, to] of [[500, 190], [1000, 268], [1500, 346], [2100, 520]]) out = lerp(out, to, ease(prog(t, at, 320)));
+    const fall = ease(prog(t, 7000, 700)), shock = t > 2400 && t < 7000, y = out - 520, top = fall ? 0 : -560;
+    const paper = zig(top, out), row = (yy, a, b) => big(28, yy, 33, K.deep, a) + big(372, yy, 33, K.deep, b, "end");
+    return `<rect width="720" height="600" fill="${K.hot}"/>
+      <g transform="translate(36 ${fall * 640})"><path d="${paper}" transform="translate(12 10)" fill="${K.shade}"/><path d="${paper}" fill="${K.paper}"/>
+        <g transform="translate(0 ${y})">${big(200, 86, 46, K.deep, "One page", "middle")}${rule(122)}${row(180, "The words", "5,683")}${row(236, "The rest", "159,079")}${rule(270)}
+        ${big(28, 322, 32, K.deep, "Total bytes")}${big(24, 408, 90, K.hot, "164,762")}${bars.map((b, i) => `<rect x="${28 + b}" y="444" width="${i % 3 ? 4 : 8}" height="50" fill="${K.deep}"/>`).join("")}</g></g>
+      <rect x="14" y="-10" width="444" height="30" rx="10" fill="${K.deep}"/>
+      <g opacity="${prog(t, 2700, 300) * (1 - prog(t, 6900, 300))}">${big(580, 176, 116, "#fff", "29×", "middle")}${small(580, 222, 27, "#fff", "the words", "middle")}</g>
+      ${face({ x: 580, y: 484, z: 190, look: shock ? [-20, -22] : [-16, -26], mood: shock ? "wide" : "open", rot: shock ? -7 : 0 })}`;
+  });
+</script>
