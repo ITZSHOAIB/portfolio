@@ -19,7 +19,7 @@ I started asking this about [Plico](https://plico.sohab.dev), the agent library 
 
 On many developer docs sites, this reader is no longer the odd visitor. Fern, which hosts docs, compared the same 90 sites over time. Agents went from 13.5% of requests in January 2026 to 51.7% in September. It depends a lot on the site: under 10% on some, over 90% on others.
 
-So let's spend a day in the agent's shoes. The scenes below are put together from things I could check: live requests to Plico's docs, published studies, and a small test of my own.
+So let's spend a day in the agent's shoes. The scenes below are put together from things I could check: live requests to my docs and other people's, published studies, and a small test of my own. Where my docs fall short, I'll show you someone who does it better.
 
 ## Arrive: which door is open?
 
@@ -30,7 +30,7 @@ GET /docs/approvals                              164,762 bytes of HTML
 GET /docs/approvals   Accept: text/markdown        5,683 bytes of Markdown
 ```
 
-Same page, same words. One is 29 times bigger, and most of it is menus, styles and scripts. You have a limited amount of attention, and you'd rather spend it on the approval rules.
+Same page, same words. One is 29 times bigger, and most of it is menus, styles and scripts. You have a limited amount of attention, and you'd rather spend it on the approval rules. Plico isn't special here: Stripe's refunds page is about 1 MB as HTML and 26 KB as Markdown.
 
 **Step back.** Not every agent asks the same way. On Evil Martians' site, Claude Code asked for Markdown 88% of the time, and ChatGPT's fetcher 0.7%. That's one site, but it shows why you need both: a Markdown version for coding agents, and clean, server-rendered HTML for everyone else.
 
@@ -38,11 +38,13 @@ The other half of arriving is knowing where you are. A person who lands on a dee
 
 People argue about whether that file does anything. Ahrefs found that 97% of the ones it checked got no requests at all in May 2026. Mintlify gave coding agents tasks on 20 docs sites and found that one link to it meant about 90% fewer dead addresses. The answers didn't get more correct, the agents just got lost less. I think both studies are right. Nobody goes looking for the map. They use it when you hand it to them.
 
-Handing it over can be one line at the top of every Markdown page:
+**Who does it well:** [Claude Code's docs](https://code.claude.com/docs) and [Next.js](https://nextjs.org/docs) both start their Markdown pages by pointing to the full list. It takes one line:
 
 ```md
-> All docs pages: https://plico.sohab.dev/llms.txt
+> All docs pages: https://example.com/llms.txt
 ```
+
+My own docs have the list, but most of their pages don't point to it.
 
 > [!TIP] Design this
 > Serve Markdown, and put a link to the index on every page, including the 404 page.
@@ -61,14 +63,18 @@ The second one is a fair guess. The page is titled "Human-in-the-loop approvals"
 
 **Step back.** People click links. Agents often type addresses. On the docs sites DeveloperHub hosts, 12% of Claude's fetches were for pages that don't exist. For ChatGPT it was 0.4%.
 
-Those misses are cheap to fix, because they're in your logs. Each one is a reader telling you what they expected a page to be called. On Cloudflare Pages, where Plico's docs live, a fix is one line in a `_redirects` file:
+Those misses are cheap to fix, because they're in your logs. Each one is a reader telling you what they expected a page to be called. A fix can be one line in your redirects:
 
 ```text
 /docs/human-in-the-loop   /docs/approvals   301
 ```
 
+You won't catch every guess, so make the miss useful too.
+
+**Who does it well:** ask [Cloudflare](https://developers.cloudflare.com)'s docs or Next.js for a page that doesn't exist, as an agent would. You get a real 404, in Markdown, with a link to the full list. Claude Code's docs also suggest related pages. Plico's 404 page doesn't mention the list at all.
+
 > [!TIP] Design this
-> Name pages after the task. Read your 404 log once a month, and redirect the guesses that make sense.
+> Name pages after the task. Redirect the guesses that make sense, and let the 404 page point to the way back.
 
 ## Read: you may never see the whole page
 
@@ -79,6 +85,8 @@ For most pages, Claude Code doesn't put the whole text in front of the model doi
 Now imagine what gets lost. The warning was three screens above the code. The tab said "Python", but the heading inside it only said "Step 1". The important setting was in a screenshot.
 
 **Step back.** This changed how I think about a section. It isn't a chapter that follows the one before it. It's something that may be read alone, by someone who has seen nothing else.
+
+**Who does it well:** the Markdown version of [Next.js's installation page](https://nextjs.org/docs/app/getting-started/installation) lists what to read first, right at the top. Its tabs become separate blocks, each with its own label: pnpm, npm, yarn, bun. Nothing depends on what you clicked.
 
 > [!TIP] Design this
 > Put the warning next to the step it protects. Write headings that still make sense alone, like "Step 1 (Python)". Never keep an instruction only in an image.
@@ -111,13 +119,13 @@ Microsoft saw something similar with real mistakes in its own docs. When an old 
 
 People get this wrong too. But a person may have a bad feeling, or ask a colleague. In GitBook's 72 runs with docs, no agent ever doubted them.
 
-One line at the top of a page helps both kinds of reader decide how far to trust it:
+**Who does it well:** Next.js and Vercel put a `lastUpdated` date at the top of their Markdown pages. [Kubernetes](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) goes further, and shows the change behind the date.
+
+But "updated" may only mean that someone fixed a typo. I'd like to see one more line, and I haven't added it to my own docs yet:
 
 ```md
-> Applies to Plico 0.8. Last checked on 26 December 2026.
+> Applies to version 0.8. Last checked on 26 December 2026.
 ```
-
-Change that date only when someone has really checked the page. Fixing a typo doesn't count.
 
 > [!IMPORTANT] Design this
 > Keep each fact in one place and link to it. Say which version a page describes, and when someone last checked it. Then look for the lines that could be wrong without anyone noticing: defaults, units, limits, and what a passing test means.
@@ -153,6 +161,8 @@ Add an `issue_refund` tool to this Plico project. …
 
 An agent reading the Markdown version of the page still gets plain text. And because the prompt is visible, a person can read it before handing it over. They should.
 
+**Who does it well:** [Expo](https://docs.expo.dev/get-started/create-a-project/)'s Markdown pages have a part written only for agents. It tells them how to report a mistake in the docs, and to show the person the message and get a yes before sending it. That last part is the one I'd copy.
+
 > [!TIP] Design this
 > On pages about a task, add a prompt with five things: the goal, the page to read, what not to change, how to check, and when to ask.
 
@@ -182,21 +192,29 @@ The old test is still happy. The new one tells you what's wrong.
 
 **Step back.** I had been treating this as a writing problem. Some of it was a product problem. When a page needs a paragraph to explain why a pass might not be a pass, the better fix is often a check that can't pass for the wrong reason. It's the same lesson as in [eval-driven development](/blog/eval-driven-development-tried-on-a-small-model): a pass only means the checks passed.
 
+**Who does it well:** Kubernetes ends its `kubectl` install page with a command to run, what you should see, and the error you'll get if it isn't set up. My [remark-prompt quick start](https://remark-prompt.sohab.dev/docs/quick-start/) does the same in two sentences:
+
+> If you see a plain code block instead, the plugin isn't running. If the block is there but Copy does nothing, the script isn't loaded.
+
+An agent can work with that. It says what failure looks like, and which step to go back to.
+
 > [!TIP] Design this
 > End every how-to with a check, and show what a failure looks like. Then skip the step yourself. If the check still passes, fix the check.
 
 ## The blueprint
 
-Here's the whole day in one table, with an honest column for my own docs.
+Here's the whole day in one table, with a place to see each part working.
 
-| The agent… | Design this | Plico today |
+| The agent… | Design this | See it done |
 | --- | --- | --- |
-| Arrives | Markdown versions, and a link to the index on every page | Markdown yes. Most pages don't link to the index, and neither does the 404 page |
-| Searches | Names based on tasks, redirects for likely guesses | A few redirects. Adding `.md` to an address still fails |
-| Reads | Sections that make sense alone | Mostly. The pages are short |
-| Trusts | One place per fact, a version, a last-checked date | The contradiction is fixed. No dates or versions on pages yet |
-| Acts | A complete example and a prompt | On two pages |
-| Checks | A check that fails when the step is skipped | Yes, for denied approvals, since 0.8.0 |
+| Arrives | Markdown versions, and a link to the index on every page | Claude Code, Next.js |
+| Searches | Names based on tasks, redirects, a 404 that helps | Cloudflare, Next.js |
+| Reads | Sections that make sense alone, labelled tabs | Next.js |
+| Trusts | One place per fact, a version, a last-checked date | Next.js, Vercel and Kubernetes, for the dates |
+| Acts | A complete example and a prompt | Plico's refund page, Expo |
+| Checks | A check that fails when the step is skipped | Kubernetes, remark-prompt, Plico since 0.8.0 |
+
+I don't follow all of it yet. Most of Plico's pages don't link to the index, and adding `.md` to an address fails. remark-prompt has a Markdown copy of every page, but sends HTML even when you ask for Markdown. Neither has a last-checked date. Writing this post gave me my own to-do list.
 
 None of this makes the docs worse for people. A clear heading, a true page and a check you can run were always good docs. Agents only make it more expensive to skip them.
 
@@ -247,4 +265,5 @@ So don't only ask whether an agent can read your docs. Ask what happens if it be
 - Claude Code docs, [Tools reference](https://code.claude.com/docs/en/tools-reference): how it reads web pages
 - GitBook, [Docs defect experiment](https://www.gitbook.com/research/docs-defect-experiment) (October 2026)
 - Microsoft, [Do inconsistent docs hurt AI coding agents?](https://developer.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/) (November 2026)
+- Docs I tested on 27 December 2026: [Claude Code](https://code.claude.com/docs), [Cloudflare](https://developers.cloudflare.com), [Expo](https://docs.expo.dev), [Kubernetes](https://kubernetes.io/docs), [Next.js](https://nextjs.org/docs), [Stripe](https://docs.stripe.com/refunds), [Vercel](https://vercel.com/docs), [Plico](https://plico.sohab.dev/docs) and [remark-prompt](https://remark-prompt.sohab.dev/docs/). I looked at a page or two on each, not the whole site.
 - The Plico changes: [the docs fix](https://github.com/ITZSHOAIB/plico/pull/282) and [the new check](https://github.com/ITZSHOAIB/plico/pull/283)
