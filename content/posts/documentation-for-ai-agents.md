@@ -1,6 +1,6 @@
 ---
-title: Designing Documentation Sites in the Age of AI Agents
-description: "Documentation for AI agents, seen from the agent's side: how it arrives, searches, reads, trusts, acts and checks, and what to design for each step."
+title: How to Design Documentation for AI Agents
+description: "How AI agents actually read docs, and how to make your docs site agent friendly: six steps, examples to copy, and a mistake from my own docs."
 published: 2026-12-27
 tags: [ai-agents, documentation, evals]
 projects: [Plico]
@@ -19,7 +19,27 @@ I started asking this about [Plico](https://plico.sohab.dev), the agent library 
 
 On many developer docs sites, this reader is no longer the odd visitor. Fern, which hosts docs, compared the same 90 sites over time. Agents went from 13.5% of requests in January 2026 to 51.7% in September. It depends a lot on the site: under 10% on some, over 90% on others.
 
-So let's spend a day in the agent's shoes. The scenes below are put together from things I could check: live requests to Plico's docs, published studies, and a small test of my own.
+So let's spend a day in the agent's shoes. By the end you'll know how an agent reads docs, and what to change on your site first. The scenes are put together from things I could check: live requests to Plico's docs, published studies, and a small test of my own.
+
+## How agents actually read docs
+
+It's easy to picture an agent reading your site from top to bottom. What I found looks more like this:
+
+1. **It fetches one page**, usually the one in its prompt. It often starts work without looking at the rest of the site.
+2. **It may get an answer instead of the page.** For most pages, Claude Code asks a question, and a separate model call reads the page and replies.
+3. **It guesses the next address** when nothing on the page points to it.
+4. **It believes what it finds**, then writes code from it.
+5. **It looks for a sign that it worked**, and reports back.
+
+What it receives also depends on which agent it is. This is how Fern describes it:
+
+| Reader | What it asks for |
+| --- | --- |
+| Claude Code, Cursor, GitHub Copilot | Markdown, by sending an `Accept: text/markdown` header |
+| Codex CLI | HTML first, then the Markdown link in the page head |
+| ChatGPT, Gemini, Perplexity | HTML only |
+
+So "agent friendly" isn't one feature you switch on. Each of those steps can go wrong in its own way, and each has its own fix.
 
 ## Arrive: which door is open?
 
@@ -32,14 +52,35 @@ GET /docs/approvals   Accept: text/markdown        5,683 bytes of Markdown
 
 Same page, same words. One is 29 times bigger, and most of it is menus, styles and scripts. You have a limited amount of attention, and you'd rather spend it on the approval rules.
 
-**Step back.** Not every agent asks the same way. On Evil Martians' site, Claude Code asked for Markdown 88% of the time, and ChatGPT's fetcher 0.7%. That's one site, but it shows why you need both: a Markdown version for coding agents, and clean, server-rendered HTML for everyone else.
+**Step back.** The other half of arriving is knowing where you are. A person who lands on a deep page can look at the sidebar. An agent reading Markdown has no sidebar. That's the job of `llms.txt`, a plain list of your pages with a line about each.
 
-The other half of arriving is knowing where you are. A person who lands on a deep page can look at the sidebar. An agent reading Markdown has no sidebar. That's the job of `llms.txt`, a plain list of your pages with a line about each.
+People argue about whether that file does anything. Ahrefs found that 97% of them got no requests at all in May 2026. Mintlify gave coding agents tasks on 20 docs sites and found that one link to it meant about 90% fewer dead addresses. The answers didn't get more correct, the agents just got lost less. I think both studies are right. Nobody goes looking for the map. They use it when you hand it to them.
 
-People argue about whether that file does anything. Ahrefs found that 97% of the ones it checked got no requests at all in May 2026. Mintlify gave coding agents tasks on 20 docs sites and found that one link to it meant about 90% fewer dead addresses. The answers didn't get more correct, the agents just got lost less. I think both studies are right. Nobody goes looking for the map. They use it when you hand it to them.
+Here's a small one. Say what each page answers, not only what it's called:
+
+```md title="llms.txt"
+# Plico
+
+> A TypeScript library for building AI agents with a few files.
+
+- [Approvals](https://plico.sohab.dev/llms.mdx/docs/approvals/content.md): Hold a tool call until a person approves or denies it.
+- [Evals](https://plico.sohab.dev/llms.mdx/docs/evals/content.md): Test an agent without an API key.
+```
+
+Then hand it over. Put this at the top of every Markdown page:
+
+```md
+> All docs pages: https://plico.sohab.dev/llms.txt
+```
+
+And put this in the head of every HTML page, for the agents that look there:
+
+```html
+<link rel="alternate" type="text/markdown" href="/llms.mdx/docs/approvals/content.md">
+```
 
 > [!TIP] Design this
-> Serve Markdown, and put a link to the index on every page, including the 404 page.
+> Serve Markdown as well as clean, server-rendered HTML. Link to the index from every page, including the 404 page.
 
 ## Search: you guess the address
 
@@ -55,16 +96,19 @@ The second one is a fair guess. The page is titled "Human-in-the-loop approvals"
 
 **Step back.** People click links. Agents often type addresses. On the docs sites DeveloperHub hosts, 12% of Claude's fetches were for pages that don't exist. For ChatGPT it was 0.4%.
 
-Those misses are cheap to fix, because they're in your logs. Each one is a reader telling you what they expected a page to be called.
+Those misses are cheap to fix, because they're in your logs. Each one is a reader telling you what they expected a page to be called. On Cloudflare Pages, for example, the fix is one line per guess:
+
+```text title="_redirects"
+/docs/human-in-the-loop   /docs/approvals                          301
+/docs/approvals.md        /llms.mdx/docs/approvals/content.md      301
+```
 
 > [!TIP] Design this
 > Name pages after the task. Read your 404 log once a month, and redirect the guesses that make sense.
 
 ## Read: you may never see the whole page
 
-You have the right page. But "reading" may not mean what the author thinks.
-
-For most pages, Claude Code doesn't put the whole text in front of the model doing your task. It asks a question about the page, and a separate model call reads the page and answers. So the agent may be working from an answer *about* your docs.
+You have the right page. But remember step two: the model doing your task may never see it. It sees an *answer* about it, based on the question it asked.
 
 Now imagine what gets lost. The warning was three screens above the code. The tab said "Python", but the heading inside it only said "Step 1". The important setting was in a screenshot.
 
@@ -95,11 +139,19 @@ I wrote both pages. The wrong one was the page people read to learn how to write
 - When a **required step was missing**, all 12 runs failed, and the agents knew it.
 - When a **value was explained backwards**, all 12 runs got it wrong and reported success.
 
-Microsoft saw something similar with real mistakes in its own docs. When an old address returned an error, every agent recovered. When the mistake stayed silent, one model sometimes handed back a broken file and said the work was done. That was 3 runs out of 12, so treat it as a sign and not as proof.
+Microsoft saw the same pattern with real mistakes in its own docs. When an old address returned an error, every agent recovered. When the mistake stayed silent, one model handed back a broken file in 3 of 12 runs and said the work was done. That's a sign, not proof.
 
 **A loud mistake costs an agent a retry. A quiet one ships.**
 
 People get this wrong too. But a person may have a bad feeling, or ask a colleague. In GitBook's 72 runs with docs, no agent ever doubted them.
+
+You can make a page easier to check with one line at the top:
+
+```md
+> Applies to Plico 0.8. Last checked on 26 December 2026.
+```
+
+Only change that date when someone has really checked the page. Fixing a typo doesn't count.
 
 > [!IMPORTANT] Design this
 > Keep each fact in one place and link to it. Say which version a page describes, and when someone last checked it. Then look for the lines that could be wrong without anyone noticing: defaults, units, limits, and what a passing test means.
@@ -182,14 +234,28 @@ Here's the whole day in one table, with an honest column for my own docs.
 
 None of this makes the docs worse for people. A clear heading, a true page and a check you can run were always good docs. Agents only make it more expensive to skip them.
 
-## Try it tomorrow
+## Where to start
 
-- Ask for one of your pages with `Accept: text/markdown`. Can you find the next page from what you get?
-- Guess three addresses for your most used feature.
-- Pick one fact, like a default or a limit, and search your docs for every place that mentions it. Do they agree?
-- Take one how-to, skip the important step, and run its check.
+You don't need all of it at once. This is the order I'd do it in.
 
-Or let an agent do the first pass:
+**Today: help it find its way**
+
+- Ask for one of your pages with `curl -H "Accept: text/markdown" <url>`. Can you find the next page from what you get?
+- Link the index from every page and from the 404 page.
+- Guess three addresses for your most used feature, and redirect the ones that fail.
+
+**This week: make the facts agree**
+
+- Pick five facts that would be wrong quietly: a default, a limit, a unit, a version, and what a passing test means.
+- Search your docs for every place that mentions each one. Keep it in one place, and link to it from the others.
+- Add the version and the last-checked date to those pages first.
+
+**This month: help it finish the job**
+
+- Give your most used how-to pages a prompt with the five parts.
+- End each one with a check. Skip the important step, run the check, and make sure it fails.
+
+To get your own list, let an agent do the first pass:
 
 ```prompt title="Audit my docs as an agent" open
 Read the documentation site at <DOCS_URL> as a coding agent that has never seen this product. Don't change anything.
@@ -215,12 +281,11 @@ Put quiet problems first: the ones where nobody would see an error. For each one
 
 The agent in this story did its job. It read the code, doubted the test and added the approval. The page it could have trusted was the one I wrote, and I was sure it was right.
 
-So don't only ask whether an agent can read your docs. Ask what happens if it believes them.
+Making docs AI-first doesn't mean writing them for machines. It means writing them for a reader who can't look around, can't ask you, and will act on every word. So don't only ask whether an agent can read your docs. Ask what happens if it believes them.
 
 ## Sources
 
-- Fern, [State of docs](https://buildwithfern.com/post/state-of-docs) (2026): agent traffic on the same 90 sites
-- Evil Martians, [Which AI actually reads your site](https://evilmartians.com/chronicles/which-ai-actually-reads-your-site-two-months-of-llm-traffic-measured) (2026): Markdown requests by client
+- Fern, [State of docs](https://buildwithfern.com/post/state-of-docs) (November 2026): agent traffic on the same 90 sites, and what each agent asks for
 - Ahrefs, [We analyzed 137K sites: 97% of llms.txt files never get read](https://ahrefs.com/blog/llmstxt-study/) (June 2026)
 - Mintlify, [llms.txt agent benchmark](https://www.mintlify.com/blog/llms-txt-agent-benchmark) (2026)
 - DeveloperHub, [AI docs report 2026](https://developerhub.io/reports/ai-docs-report-2026): fetches for pages that don't exist
