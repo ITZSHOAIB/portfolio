@@ -14,22 +14,22 @@ You don't remember yesterday. You have never seen this project. You can't see th
 
 You are the reader now. So how good are the docs?
 
-I thought I knew the answer. I've built the docs sites for four of my open-source libraries. One of those libraries, [rehype-code-group](https://rehype-code-group.sohab.dev), exists to make docs better: it adds the tabs you click to switch between npm and pnpm. [react-admin uses it](https://github.com/marmelab/react-admin/blob/master/docs_headless/astro.config.mjs) in one of its docs sites, and npm counted [about 42,000 downloads](https://api.npmjs.org/downloads/point/2026-11-27:2026-12-26/rehype-code-group) in the last 30 days.
+I thought I knew the answer. I've built the docs sites for four of my open-source libraries. One of those libraries, [rehype-code-group](https://rehype-code-group.sohab.dev), exists to make docs better: it adds the tabs you click to switch between npm and pnpm. [react-admin uses it](https://github.com/marmelab/react-admin/blob/master/docs_headless/astro.config.mjs) in one of its docs sites, and npm counted [about 42,000 downloads](https://www.npmjs.com/package/rehype-code-group) in the last 30 days.
 
 Then I read my own docs the way a coding agent would. I started with [Plico](https://plico.sohab.dev), the agent library I'm building, and expected small things to tidy. I also found a page that was wrong about the one check that mattered.
 
 Agents aren't rare visitors any more. Fern, which hosts docs, [compared the same 90 sites over time](https://buildwithfern.com/post/state-of-docs). They went from 13.5% of requests in January 2026 to 51.7% in September. It varies a lot: under 10% on some sites, over 90% on others.
 
-So let's spend a day in the agent's shoes.
+So let's spend a day in the agent's shoes, and see what good documentation for AI agents looks like from there.
 
 > [!TLDR]
 > - Agents read docs differently from people. They ask for Markdown, guess addresses, read parts of a page, and believe what they read.
 > - A loud mistake in your docs costs an agent a retry. A quiet one ships.
-> - Agent-friendly docs need six things: a door, a map, sections that work alone, facts that agree, a prompt, and a check that can fail.
+> - Agent-friendly documentation needs six things: a door, a map, sections that work alone, facts that agree, a prompt, and a check that can fail.
 
 The agent's log is made up. The facts aren't: they come from live requests to real docs, published studies, and a small test of my own. Every number from someone else links to its source. My own docs go first as examples: Plico, rehype-code-group, and remark-prompt, a newer Markdown plugin. Where they fall short, you'll see someone who does it better.
 
-## Arrive: give agents Markdown and a map
+## Arrive: give agents Markdown and llms.txt
 
 > **Agent's log.** I asked for one page. I got the page, plus 28 pages' worth of everything else.
 
@@ -208,7 +208,7 @@ An agent reading the Markdown version of the page still gets plain text. And bec
 > [!TIP] Design this
 > On pages about a task, add a prompt with five things: the goal, the page to read, what not to change, how to check, and when to ask.
 
-## Check: it was green before you started
+## Check: write a check that can fail
 
 > **Agent's log.** All tests pass. They also passed before I arrived. Hmm.
 
@@ -303,7 +303,7 @@ So don't only ask whether an agent can read your docs. Ask what happens if it be
 
 ## Sources
 
-The same links as above, in one place:
+Everything behind this post, in one place:
 
 - Fern, [State of docs](https://buildwithfern.com/post/state-of-docs) (2026): agent traffic on the same 90 sites
 - Evil Martians, [Which AI actually reads your site](https://evilmartians.com/chronicles/which-ai-actually-reads-your-site-two-months-of-llm-traffic-measured) (2026): Markdown requests by client
@@ -315,4 +315,5 @@ The same links as above, in one place:
 - GitBook, [Docs defect experiment](https://www.gitbook.com/research/docs-defect-experiment) (October 2026)
 - Microsoft, [Do inconsistent docs hurt AI coding agents?](https://developer.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/) (November 2026)
 - Docs I tested on 27 December 2026: [Claude Code](https://code.claude.com/docs), [Cloudflare](https://developers.cloudflare.com), [Expo](https://docs.expo.dev), [Kubernetes](https://kubernetes.io/docs), [Next.js](https://nextjs.org/docs), [Stripe](https://docs.stripe.com/refunds), [Vercel](https://vercel.com/docs), [Plico](https://plico.sohab.dev/docs), [rehype-code-group](https://rehype-code-group.sohab.dev) and [remark-prompt](https://remark-prompt.sohab.dev/docs/). I looked at a page or two on each, not the whole site.
+- npm, [download count for rehype-code-group](https://api.npmjs.org/downloads/point/2026-11-27:2026-12-26/rehype-code-group), 27 November to 26 December 2026: 41,904
 - The Plico changes: [the docs fix](https://github.com/ITZSHOAIB/plico/pull/282) and [the new check](https://github.com/ITZSHOAIB/plico/pull/283)

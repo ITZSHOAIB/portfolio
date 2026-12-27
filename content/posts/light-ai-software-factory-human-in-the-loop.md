@@ -208,7 +208,7 @@ This isn't magic, and I don't want to pretend it is.
 
 **Feeling fast isn't the same as being fast.** In [METR's 2025 study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), experienced open-source developers using AI took 19% longer on their tasks, while believing afterwards that AI had sped them up by about 20%. METR's [2026 follow-up](https://metr.org/blog/2026-02-24-uplift-update/) suggests newer tools are closing that gap, though they say their own data is too noisy to give a clean number. The lesson for me: trust evidence over vibes. That's why every PR carries its test runs and review rounds.
 
-**Reviewers have blind spots too.** A different model catches a lot of what the implementer misses, but two models can still miss the same thing. The review loop doesn't replace tests, and it doesn't replace me at the pass.
+**Reviewers have blind spots too.** A different model catches a lot of what the implementer misses, but two models can still miss the same thing. Tests have blind spots as well: while [making my docs agent-friendly](/blog/documentation-for-ai-agents), I found one that passed before the fix went in. The review loop doesn't replace tests, and it doesn't replace me at the pass.
 
 **Tokens cost money.** Up to three review rounds on a second model add up. Small slices help here too.
 

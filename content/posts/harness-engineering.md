@@ -56,7 +56,7 @@ My `pr` skill in [dev-skills](https://github.com/ITZSHOAIB/dev-skills) grew the 
 Read the AGENTS.md (or CLAUDE.md) in this repository. For each rule, tell me which repeated mistake it prevents, and whether a test, lint rule or script could enforce it instead. Flag rules with no clear mistake behind them. Suggest the three most useful changes, but don't edit anything yet.
 ```
 
-Some of this isn't solved yet. Böckeler points out that a harness has nothing like code coverage, and that when sensors never fire, you can't tell good code from weak detection. Someone still has to notice the mistake. For now, that's you.
+Some of this isn't solved yet. Böckeler points out that a harness has nothing like code coverage, and that when sensors never fire, you can't tell good code from weak detection. I hit that myself while writing about [documentation for AI agents](/blog/documentation-for-ai-agents): one of my tests was green before the fix went in. Someone still has to notice the mistake. For now, that's you.
 
 ## Sources
 
