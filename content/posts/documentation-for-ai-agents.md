@@ -176,7 +176,7 @@ Look again at what you were given: "Make refunds wait for my approval." It doesn
 
 **Step back.** In Microsoft's study, [agents rarely reached the right docs page unless the prompt linked to it](https://developer.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/). So I now think a good how-to page should also give the reader a prompt. It carries the link, the limits and the check. Here's the one on [Plico's refund page](https://plico.sohab.dev/docs/refund-agent):
 
-```prompt title="Add a refund tool that waits for approval" open cursor
+```prompt title="Add a refund tool that waits for approval" open
 Add an `issue_refund` tool to this Plico project. A person must approve every refund before the tool runs.
 
 Read https://plico.sohab.dev/llms.mdx/docs/refund-agent/content.md first, and follow its tool and evals.
@@ -192,7 +192,7 @@ Read https://plico.sohab.dev/llms.mdx/docs/refund-agent/content.md first, and fo
 Plico's docs used to have a prompt in a plain quote, with nothing to click. I wanted it to be as easy to write as a code block, so I made a small Markdown plugin for it, [remark-prompt](https://remark-prompt.sohab.dev). The block above is written like this:
 
 ````md
-```prompt title="Add a refund tool that waits for approval" open cursor
+```prompt title="Add a refund tool that waits for approval" open
 Add an `issue_refund` tool to this Plico project. …
 ```
 ````
