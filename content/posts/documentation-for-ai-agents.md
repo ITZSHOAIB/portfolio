@@ -3,7 +3,7 @@ title: Designing Documentation Sites in the Age of AI Agents
 description: "Documentation for AI agents, seen from the agent's side: how it arrives, searches, reads, trusts, acts and checks, and what to design for each step."
 published: 2026-12-27
 tags: [ai-agents, documentation, evals]
-projects: [Plico]
+projects: [Plico, Rehype Code Group]
 draft: true
 ---
 
@@ -19,7 +19,7 @@ I started asking this about [Plico](https://plico.sohab.dev), the agent library 
 
 On many developer docs sites, this reader is no longer the odd visitor. Fern, which hosts docs, compared the same 90 sites over time. Agents went from 13.5% of requests in January 2026 to 51.7% in September. It depends a lot on the site: under 10% on some, over 90% on others.
 
-So let's spend a day in the agent's shoes. The scenes below are put together from things I could check: live requests to my docs and other people's, published studies, and a small test of my own. Where my docs fall short, I'll show you someone who does it better.
+So let's spend a day in the agent's shoes. The scenes below are put together from things I could check: live requests to real docs, published studies, and a small test of my own. I'll use my own docs as examples first: Plico and two Markdown plugins, remark-prompt and rehype-code-group. Where mine fall short, I'll show you someone who does it better.
 
 ## Arrive: which door is open?
 
@@ -38,13 +38,17 @@ The other half of arriving is knowing where you are. A person who lands on a dee
 
 People argue about whether that file does anything. Ahrefs found that 97% of the ones it checked got no requests at all in May 2026. Mintlify gave coding agents tasks on 20 docs sites and found that one link to it meant about 90% fewer dead addresses. The answers didn't get more correct, the agents just got lost less. I think both studies are right. Nobody goes looking for the map. They use it when you hand it to them.
 
-**Who does it well:** [Claude Code's docs](https://code.claude.com/docs) and [Next.js](https://nextjs.org/docs) both start their Markdown pages by pointing to the full list. It takes one line:
+Handing it over takes one line at the top of each Markdown page:
 
 ```md
-> All docs pages: https://example.com/llms.txt
+> All pages: https://remark-prompt.sohab.dev/llms.txt
 ```
 
-My own docs have the list, but most of their pages don't point to it.
+**See it done:**
+
+- **[remark-prompt](https://remark-prompt.sohab.dev/docs/)** starts its Markdown pages with that line, and answers in Markdown when an agent asks for it.
+- **[rehype-code-group](https://rehype-code-group.sohab.dev)** links to its list from the head of its HTML pages.
+- **[Claude Code](https://code.claude.com/docs)** and **[Next.js](https://nextjs.org/docs)** put the pointer at the top of the page too. Plico has the list, but most of its pages don't mention it yet.
 
 > [!TIP] Design this
 > Serve Markdown, and put a link to the index on every page, including the 404 page.
@@ -71,7 +75,11 @@ Those misses are cheap to fix, because they're in your logs. Each one is a reade
 
 You won't catch every guess, so make the miss useful too.
 
-**Who does it well:** ask [Cloudflare](https://developers.cloudflare.com)'s docs or Next.js for a page that doesn't exist, as an agent would. You get a real 404, in Markdown, with a link to the full list. Claude Code's docs also suggest related pages. Plico's 404 page doesn't mention the list at all.
+**See it done:**
+
+- **Plico** redirects `/docs/getting-started`, a very likely guess, to the quickstart.
+- **remark-prompt** answers an agent's wrong address with a real 404, in Markdown, that links to the full list. **rehype-code-group**'s 404 page has the link in its head.
+- **[Cloudflare](https://developers.cloudflare.com)** and **Next.js** do the same, and Claude Code's docs also suggest related pages.
 
 > [!TIP] Design this
 > Name pages after the task. Redirect the guesses that make sense, and let the 404 page point to the way back.
@@ -86,7 +94,11 @@ Now imagine what gets lost. The warning was three screens above the code. The ta
 
 **Step back.** This changed how I think about a section. It isn't a chapter that follows the one before it. It's something that may be read alone, by someone who has seen nothing else.
 
-**Who does it well:** the Markdown version of [Next.js's installation page](https://nextjs.org/docs/app/getting-started/installation) lists what to read first, right at the top. Its tabs become separate blocks, each with its own label: pnpm, npm, yarn, bun. Nothing depends on what you clicked.
+**See it done:**
+
+- **rehype-code-group**'s [getting started page](https://rehype-code-group.sohab.dev/docs/getting-started/) says what you need before the first step: the Node.js version, and that it only works with `import`. In Markdown, its tabs keep their names, like `labels=[npm, pnpm]`.
+- **remark-prompt**'s [Nextra page](https://remark-prompt.sohab.dev/docs/setup/nextra/) lists the exact errors a new site can show, each with its fix. An agent that sees one can match it.
+- **[Next.js](https://nextjs.org/docs/app/getting-started/installation)** lists what to read first at the top of the page, and turns each tab into its own labelled block.
 
 > [!TIP] Design this
 > Put the warning next to the step it protects. Write headings that still make sense alone, like "Step 1 (Python)". Never keep an instruction only in an image.
@@ -119,9 +131,13 @@ Microsoft saw something similar with real mistakes in its own docs. When an old 
 
 People get this wrong too. But a person may have a bad feeling, or ask a colleague. In GitBook's 72 runs with docs, no agent ever doubted them.
 
-**Who does it well:** Next.js and Vercel put a `lastUpdated` date at the top of their Markdown pages. [Kubernetes](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) goes further, and shows the change behind the date.
+**See it done:**
 
-But "updated" may only mean that someone fixed a typo. I'd like to see one more line, and I haven't added it to my own docs yet:
+- **Plico**'s [evals page](https://plico.sohab.dev/docs/evals) now says which versions don't have the new check, right beside the check. That's what I should have done from the start.
+- **Next.js** and **[Vercel](https://vercel.com/docs)** put a `lastUpdated` date at the top of their Markdown pages.
+- **[Kubernetes](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)** also shows the change behind the date.
+
+But "updated" may only mean that someone fixed a typo. I'd like to see one more line. I haven't added it to my own docs yet:
 
 ```md
 > Applies to version 0.8. Last checked on 26 December 2026.
@@ -161,7 +177,11 @@ Add an `issue_refund` tool to this Plico project. …
 
 An agent reading the Markdown version of the page still gets plain text. And because the prompt is visible, a person can read it before handing it over. They should.
 
-**Who does it well:** [Expo](https://docs.expo.dev/get-started/create-a-project/)'s Markdown pages have a part written only for agents. It tells them how to report a mistake in the docs, and to show the person the message and get a yes before sending it. That last part is the one I'd copy.
+**See it done:**
+
+- **remark-prompt**'s [quick start](https://remark-prompt.sohab.dev/docs/quick-start/) opens with a prompt that sets it up for you, and asks the agent to say which files it changed.
+- **rehype-code-group**'s setup prompt tells the agent to change only what's needed, and to say which guide it followed.
+- **[Expo](https://docs.expo.dev/get-started/create-a-project/)** tells agents how to report a mistake in the docs, and to get a yes from the person before sending it. That's the one I'd copy.
 
 > [!TIP] Design this
 > On pages about a task, add a prompt with five things: the goal, the page to read, what not to change, how to check, and when to ask.
@@ -192,11 +212,11 @@ The old test is still happy. The new one tells you what's wrong.
 
 **Step back.** I had been treating this as a writing problem. Some of it was a product problem. When a page needs a paragraph to explain why a pass might not be a pass, the better fix is often a check that can't pass for the wrong reason. It's the same lesson as in [eval-driven development](/blog/eval-driven-development-tried-on-a-small-model): a pass only means the checks passed.
 
-**Who does it well:** Kubernetes ends its `kubectl` install page with a command to run, what you should see, and the error you'll get if it isn't set up. My [remark-prompt quick start](https://remark-prompt.sohab.dev/docs/quick-start/) does the same in two sentences:
+**See it done:**
 
-> If you see a plain code block instead, the plugin isn't running. If the block is there but Copy does nothing, the script isn't loaded.
-
-An agent can work with that. It says what failure looks like, and which step to go back to.
+- **remark-prompt**'s quick start ends with what failure looks like: "If you see a plain code block instead, the plugin isn't running. If the block is there but Copy does nothing, the script isn't loaded." An agent knows which step to go back to.
+- **Plico**'s [page for coding agents](https://plico.sohab.dev/docs/agents) has a table of commands, with what each one proves.
+- **Kubernetes** ends its `kubectl` page with a command to run, what you should see, and the error you'll get if it isn't set up.
 
 > [!TIP] Design this
 > End every how-to with a check, and show what a failure looks like. Then skip the step yourself. If the check still passes, fix the check.
@@ -207,14 +227,14 @@ Here's the whole day in one table, with a place to see each part working.
 
 | The agent… | Design this | See it done |
 | --- | --- | --- |
-| Arrives | Markdown versions, and a link to the index on every page | Claude Code, Next.js |
-| Searches | Names based on tasks, redirects, a 404 that helps | Cloudflare, Next.js |
-| Reads | Sections that make sense alone, labelled tabs | Next.js |
-| Trusts | One place per fact, a version, a last-checked date | Next.js, Vercel and Kubernetes, for the dates |
-| Acts | A complete example and a prompt | Plico's refund page, Expo |
-| Checks | A check that fails when the step is skipped | Kubernetes, remark-prompt, Plico since 0.8.0 |
+| Arrives | Markdown versions, and a link to the index on every page | remark-prompt, rehype-code-group, Claude Code, Next.js |
+| Searches | Names based on tasks, redirects, a 404 that helps | Plico, remark-prompt, Cloudflare, Next.js |
+| Reads | Sections that make sense alone, labelled tabs | rehype-code-group, remark-prompt, Next.js |
+| Trusts | One place per fact, a version, a last-checked date | Plico for versions. Next.js, Vercel and Kubernetes for dates |
+| Acts | A complete example and a prompt | Plico, remark-prompt, rehype-code-group, Expo |
+| Checks | A check that fails when the step is skipped | Plico since 0.8.0, remark-prompt, Kubernetes |
 
-I don't follow all of it yet. Most of Plico's pages don't link to the index, and adding `.md` to an address fails. remark-prompt has a Markdown copy of every page, but sends HTML even when you ask for Markdown. Neither has a last-checked date. Writing this post gave me my own to-do list.
+None of my sites does all of it. Most of Plico's pages don't link to the index, and adding `.md` to an address fails. rehype-code-group still sends HTML when you ask for Markdown. None of them has a last-checked date. Writing this post gave me my own to-do list.
 
 None of this makes the docs worse for people. A clear heading, a true page and a check you can run were always good docs. Agents only make it more expensive to skip them.
 
@@ -247,7 +267,7 @@ Put quiet problems first: the ones where nobody would see an error. For each one
 ## What I'm not sure about
 
 - **My test was tiny.** One agent, one model, four runs, on a project with one tool. It's a story, not a statistic.
-- **Many of these numbers come from companies that sell docs tools.** Fern, GitBook, Mintlify and DeveloperHub all do. Microsoft was studying its own docs. I'm not neutral either: Plico and remark-prompt are mine.
+- **Many of these numbers come from companies that sell docs tools.** Fern, GitBook, Mintlify and DeveloperHub all do. Microsoft was studying its own docs. I'm not neutral either: Plico, remark-prompt and rehype-code-group are mine.
 - **"Agent" isn't one reader.** Coding agents and chat assistants behave differently, and both keep changing. Which ones ask for Markdown may be different by the time you read this.
 - **I don't know if the dates and versions will help agents.** No study I read tested that. I'm adding them because they'd help me.
 
@@ -265,5 +285,5 @@ So don't only ask whether an agent can read your docs. Ask what happens if it be
 - Claude Code docs, [Tools reference](https://code.claude.com/docs/en/tools-reference): how it reads web pages
 - GitBook, [Docs defect experiment](https://www.gitbook.com/research/docs-defect-experiment) (October 2026)
 - Microsoft, [Do inconsistent docs hurt AI coding agents?](https://developer.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/) (November 2026)
-- Docs I tested on 27 December 2026: [Claude Code](https://code.claude.com/docs), [Cloudflare](https://developers.cloudflare.com), [Expo](https://docs.expo.dev), [Kubernetes](https://kubernetes.io/docs), [Next.js](https://nextjs.org/docs), [Stripe](https://docs.stripe.com/refunds), [Vercel](https://vercel.com/docs), [Plico](https://plico.sohab.dev/docs) and [remark-prompt](https://remark-prompt.sohab.dev/docs/). I looked at a page or two on each, not the whole site.
+- Docs I tested on 27 December 2026: [Claude Code](https://code.claude.com/docs), [Cloudflare](https://developers.cloudflare.com), [Expo](https://docs.expo.dev), [Kubernetes](https://kubernetes.io/docs), [Next.js](https://nextjs.org/docs), [Stripe](https://docs.stripe.com/refunds), [Vercel](https://vercel.com/docs), [Plico](https://plico.sohab.dev/docs), [rehype-code-group](https://rehype-code-group.sohab.dev) and [remark-prompt](https://remark-prompt.sohab.dev/docs/). I looked at a page or two on each, not the whole site.
 - The Plico changes: [the docs fix](https://github.com/ITZSHOAIB/plico/pull/282) and [the new check](https://github.com/ITZSHOAIB/plico/pull/283)
