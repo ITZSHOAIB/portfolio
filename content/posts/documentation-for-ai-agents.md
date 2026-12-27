@@ -17,6 +17,8 @@ You don't remember yesterday. You've never seen this project, and you can't see 
 
 That's roughly how a coding agent meets your docs. So how good are they, from there?
 
+![The same address seen two ways. What you see: a screenshot of Plico's Human-in-the-loop approvals page, with its logo, search box, sidebar and buttons. What an agent gets: plain Markdown that starts with the heading Human-in-the-loop approvals, the path /docs/approvals, and the first lines of text.](/images/blog/docs-for-agents/two-readers.webp "Same address, two readers. Screenshot and Markdown from Plico's docs, 27 December 2026.")
+
 I thought I knew the answer for mine. I've built the docs sites for four of my open-source libraries, and one of those libraries, [rehype-code-group](https://rehype-code-group.sohab.dev), exists to make docs better: it adds the tabs you click to switch between npm and pnpm. [react-admin uses it](https://github.com/marmelab/react-admin/blob/master/docs_headless/astro.config.mjs) in one of its docs sites, and npm counted [about 42,000 downloads](https://www.npmjs.com/package/rehype-code-group) in the last 30 days.
 
 Then I read my own docs the way an agent would. I started with [Plico](https://plico.sohab.dev), the agent app kit I'm building, and expected a few small things to tidy. I found those. I also found a page that was wrong about the one check that mattered.
@@ -122,6 +124,8 @@ The project has a test for refunds. It says: someone denies the refund, so the r
 
 - **The evals page** said that if a tool doesn't need approval, a test that tries to approve or deny it fails.
 - **The refund example** said that this same test can still pass.
+
+![Screenshots of two pages of Plico's docs with one line highlighted in each. The evals page, marked It fails: An approval.decide step that does not follow a tool call needing approval fails the case. The refund example, marked It passes: If issue_refund has no approval gate, the case still passes.](/images/blog/docs-for-agents/two-answers.webp "Both pages as they were just before the fix. The highlights and labels are mine.")
 
 So I ran it. I took the approval off the refund tool, so refunds went straight through, and ran only that test. It passed.
 

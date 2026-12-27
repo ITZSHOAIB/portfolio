@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=JetBrains+Mono:wght@500&display=block" />
+<style>* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }</style>
+<!-- Opening: Plico's approvals page on 27 December 2026, as a screenshot and as the start of the
+     Markdown the same address sends an agent. The text is that response, word for word, wrapped to fit. -->
+<div id="fig"></div>
+<script src="agent.js"></script>
+<script>
+  window.READY = false;
+  const lines = ["# Human-in-the-loop approvals", "(/docs/approvals)", "", "> Human-in-the-loop (HITL) tool approval.", "Hold a tool call until a person approves", "or denies it.", "", "Approvals are Plico's human-in-the-loop", "(HITL) control: a tool that can do damage"];
+  figure({ width: 720, height: 846 }, () => `<rect width="720" height="846" fill="${K.mint}"/>
+    ${big(28, 62, 36, K.deep, "What you see")}
+    <clipPath id="w"><rect x="28" y="86" width="664" height="314" rx="16"/></clipPath><image href="shots/approvals-page.png" x="28" y="86" width="664" height="314" clip-path="url(#w)"/><rect x="28" y="86" width="664" height="314" rx="16" fill="none" stroke="${K.deep}" stroke-width="4"/>
+    ${big(28, 462, 36, K.deep, "What an agent gets")}
+    ${face({ x: 610, y: 470, z: 116, c: K.hot, look: [-6, 0] })}
+    <rect x="28" y="486" width="664" height="332" rx="16" fill="${K.deep}"/><rect x="532" y="474" width="34" height="26" rx="12" fill="${K.hot}"/><rect x="654" y="474" width="34" height="26" rx="12" fill="${K.hot}"/>
+    <g font-family="JetBrains Mono, monospace" font-size="25" font-weight="500">${lines.map((l, i) => `<text x="54" y="${538 + i * 33}" fill="${i < 2 ? K.mint : "#fff"}">${l.replace(">", "&gt;")}</text>`).join("")}</g>`);
+  Promise.all([document.fonts.ready, ...[...document.querySelectorAll("image")].map((i) => { const im = new Image(); im.src = i.getAttribute("href"); return im.decode(); })]).then(() => { window.READY = true; });
+</script>
