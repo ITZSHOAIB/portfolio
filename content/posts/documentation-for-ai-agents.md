@@ -4,7 +4,6 @@ description: "Documentation for AI agents, from the agent's side: how agents fin
 published: 2026-12-27
 tags: [ai-agents, documentation, evals]
 projects: [Plico, Rehype Code Group]
-draft: true
 ---
 
 You wake up. You have one sentence and a URL.
