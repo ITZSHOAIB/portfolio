@@ -15,11 +15,11 @@ You don't remember yesterday. You have never seen this project. You can't see th
 
 You are the reader now. So how good are the docs?
 
-I thought I knew the answer. I've built the docs sites for four of my open-source libraries. One of those libraries, [rehype-code-group](https://rehype-code-group.sohab.dev), exists to make docs better: it adds the tabs you click to switch between npm and pnpm. [react-admin uses it](https://github.com/marmelab/react-admin/blob/master/docs_headless/astro.config.mjs) in one of its docs sites, and npm counted [about 42,000 downloads](https://www.npmjs.com/package/rehype-code-group) in the last month.
+I thought I knew the answer. I've built the docs sites for four of my open-source libraries. One of those libraries, [rehype-code-group](https://rehype-code-group.sohab.dev), exists to make docs better: it adds the tabs you click to switch between npm and pnpm. [react-admin uses it](https://github.com/marmelab/react-admin/blob/master/docs_headless/astro.config.mjs) in one of its docs sites, and npm counted [about 42,000 downloads](https://api.npmjs.org/downloads/point/2026-11-27:2026-12-26/rehype-code-group) in the last 30 days.
 
 Then I read my own docs the way a coding agent would. I started with [Plico](https://plico.sohab.dev), the agent library I'm building, and expected small things to tidy. I also found a page that was wrong about the one check that mattered.
 
-This reader isn't a rare visitor any more. Fern, which hosts docs, [compared the same 90 sites over time](https://buildwithfern.com/post/state-of-docs). Agents went from 13.5% of requests in January 2026 to 51.7% in September. It varies a lot: under 10% on some sites, over 90% on others.
+Agents aren't rare visitors any more. Fern, which hosts docs, [compared the same 90 sites over time](https://buildwithfern.com/post/state-of-docs). They went from 13.5% of requests in January 2026 to 51.7% in September. It varies a lot: under 10% on some sites, over 90% on others.
 
 So let's spend a day in the agent's shoes.
 
